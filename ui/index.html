@@ -879,8 +879,11 @@ input:focus,select:focus{border-color:var(--accent)}
 input.opt,select.opt{background:color-mix(in srgb,var(--ink) 6%,var(--card));border-style:dashed}
 /* Lot field with an inset "Nil" toggle: fills the lot as Nil for items without one */
 .lotWrap{position:relative;display:block}
-.lotWrap>input{padding-right:46px}
-.nilBtn{position:absolute;top:5px;right:5px;bottom:5px;display:inline-flex;align-items:center;padding:0 8px;border:0;border-radius:max(0px,calc(var(--radius-sm) - 4px));background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--muted);font:inherit;font-size:11px;font-weight:650;line-height:1;cursor:pointer;transition:background .12s,color .12s}
+/* The app wraps inputs with its own × clear button (.inlineClearWrap); park it just left of Nil. */
+.lotWrap input{padding-right:44px!important}
+.lotWrap .inlineClearWrap.hasValue>input{padding-right:66px!important}
+.lotWrap .inlineClearBtn{right:42px}
+.nilBtn{position:absolute;z-index:4;top:5px;right:5px;bottom:5px;display:inline-flex;align-items:center;padding:0 8px;border:0;border-radius:max(0px,calc(var(--radius-sm) - 4px));background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--muted);font:inherit;font-size:11px;font-weight:650;line-height:1;cursor:pointer;transition:background .12s,color .12s}
 .nilBtn:hover{background:color-mix(in srgb,var(--ink) 11%,var(--card));color:var(--ink)}
 .nilBtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .nilBtn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--accent)}
@@ -3129,9 +3132,9 @@ $('#bulkScan').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefau
 $('#clearBulkRef').onclick=()=>{$('#bulkRef').value='';bulkSelectedItemId='';updateBulkActions();$('#bulkRef').focus()};
 /* Inset "Nil" toggle on lot fields: sets the lot to Nil, or clears it if already Nil. */
 const NIL_LOT='Nil',isNilLot=v=>/^nil$/i.test((v||'').trim());
-function syncNilBtn(inp){const b=inp?.parentElement?.querySelector('.nilBtn');if(b)b.setAttribute('aria-pressed',String(isNilLot(inp.value)))}
-document.addEventListener('click',e=>{const b=e.target.closest('.nilBtn');if(!b)return;const inp=b.parentElement.querySelector('input');if(!inp)return;inp.value=isNilLot(inp.value)?'':NIL_LOT;syncNilBtn(inp);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))});
-document.addEventListener('input',e=>{if(e.target.matches?.('.lotWrap>input'))syncNilBtn(e.target)});
+function syncNilBtn(inp){const b=inp?.closest?.('.lotWrap')?.querySelector('.nilBtn');if(b)b.setAttribute('aria-pressed',String(isNilLot(inp.value)))}
+document.addEventListener('click',e=>{const b=e.target.closest('.nilBtn');if(!b)return;const inp=b.closest('.lotWrap').querySelector('input');if(!inp)return;inp.value=isNilLot(inp.value)?'':NIL_LOT;syncNilBtn(inp);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))});
+document.addEventListener('input',e=>{if(e.target.matches?.('.lotWrap input'))syncNilBtn(e.target)});
 /* Fields filled from code (scan parse, lot chips, reset, edit dialog) skip input events, so watch their value setter too. */
 {const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');['bulkLot','inLot','heLot'].forEach(id=>{const el=document.getElementById(id);if(el)Object.defineProperty(el,'value',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v);syncNilBtn(this)}})})}
 $('#clearBulkScan').onclick=()=>{bulkLastParsed=null;bulkSelectedItemId='';['bulkScan','bulkRef','bulkLot','bulkExp','bulkRemarks'].forEach(id=>$('#'+id).value='');$('#bulkQty').value=1;$('#bulkDate').value=today();$('#bulkScanResult').className='scanResult scanResultSlot';$('#bulkScanResult').innerHTML='';updateBulkActions();$('#bulkScan').focus()};
