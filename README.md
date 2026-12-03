@@ -118,8 +118,8 @@ Running clients pick the release up on their next check.
   cream selection rows and gold diamonds; both use their own typefaces.
   There is no typeface picker: Claude uses Claude Sans, the rest SF Pro. ZZZ is a port of the Zenless UI component kit
   (ChrisChan13/zenless-ui): glossy black panels, hard black outlines, blue
-  primary controls, checkerboard button fills, pill inputs, hazard striping and
-  the ZZZ wordmark, based on
+  primary controls, checkerboard button fills, pill inputs, hazard striping,
+  the 印品鸿蒙体 typeface and the ZZZ wordmark, based on
   [ChrisChan13/zenless-ui](https://github.com/ChrisChan13/zenless-ui) and its
   [component docs](https://chrischan13.github.io/zenless-ui/). Liquid follows
   Apple's [Human Interface Guidelines materials](https://developer.apple.com/design/human-interface-guidelines/materials):

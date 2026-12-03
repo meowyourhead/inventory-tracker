@@ -45,6 +45,8 @@ const CYBERPUNK_LOGO: &[u8] = include_bytes!("../assets/cyberpunk-logo.svg");
 const GENSHIN_LOGO: &[u8] = include_bytes!("../assets/genshin-logo.svg");
 const ZZZ_LOGO: &[u8] = include_bytes!("../assets/zzz-logo.png");
 const UI_FONT: &[u8] = include_bytes!("../zh-cn.ttf");
+// ZZZ theme face: 印品鸿蒙体 (inpin hongmengti), single weight, Latin + CJK.
+const ZZZ_FONT: &[u8] = include_bytes!("../fonts/yinpin-hongmeng.ttf");
 const RAJDHANI_500: &[u8] = include_bytes!("../fonts/rajdhani-latin-500-normal.woff2");
 const RAJDHANI_600: &[u8] = include_bytes!("../fonts/rajdhani-latin-600-normal.woff2");
 const RAJDHANI_700: &[u8] = include_bytes!("../fonts/rajdhani-latin-700-normal.woff2");
@@ -279,6 +281,7 @@ fn static_asset(path: &str) -> Option<(&'static [u8], &'static str)> {
         "/theme/genshin-logo.svg" => (GENSHIN_LOGO, "image/svg+xml"),
         "/theme/zzz-logo.png" => (ZZZ_LOGO, "image/png"),
         "/fonts/zh-cn.ttf" => (UI_FONT, "font/ttf"),
+        "/fonts/yinpin-hongmeng.ttf" => (ZZZ_FONT, "font/ttf"),
         "/fonts/rajdhani-500.woff2" => (RAJDHANI_500, "font/woff2"),
         "/fonts/rajdhani-600.woff2" => (RAJDHANI_600, "font/woff2"),
         "/fonts/rajdhani-700.woff2" => (RAJDHANI_700, "font/woff2"),

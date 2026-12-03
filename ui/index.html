@@ -8,6 +8,8 @@
 <style>
 /* Genshin's in-game face (HYWenHei-85W) travels inside the executable. */
 @font-face{font-family:"Genshin UI";src:url("/fonts/zh-cn.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+/* ZZZ's face: 印品鸿蒙体 (single regular weight; 600+ is synthesised bold). */
+@font-face{font-family:"ZZZ UI";src:url("/fonts/yinpin-hongmeng.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 /* Kanban reference faces, embedded so the themes look identical on any PC. */
 @font-face{font-family:"Rajdhani";src:url("/fonts/rajdhani-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
 @font-face{font-family:"Rajdhani";src:url("/fonts/rajdhani-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
@@ -469,6 +471,7 @@ html[data-family=genshin] nav button:active{transform:scale(.985)}
    Port of the Zenless Zone Zero component language: glossy black panels with
    hard black outlines, blue primary actions, checkerboard button texture,
    pill inputs, hazard striping and zero-corner cards. */
+html[data-family=zzz],html[data-family=zzz] body,html[data-family=zzz] button,html[data-family=zzz] input,html[data-family=zzz] select,html[data-family=zzz] textarea{font-family:"ZZZ UI","印品鸿蒙体","inpin hongmengti","Segoe UI",system-ui,sans-serif}
 html[data-family=zzz] body{font-weight:500;letter-spacing:.01em;background:repeating-linear-gradient(40deg,transparent 0 26px,var(--zzz-stripe) 26px 52px),radial-gradient(70% 55% at 50% -10%,rgba(0,139,255,.18),transparent 70%),linear-gradient(180deg,#0c0c0e,#020203 70%) fixed}
 html[data-family=zzz][data-mode=light] body{background:repeating-linear-gradient(40deg,transparent 0 26px,var(--zzz-stripe) 26px 52px),radial-gradient(70% 55% at 50% -10%,rgba(0,139,255,.14),transparent 70%),linear-gradient(180deg,#f4f6f9,#e6eaf0 70%) fixed}
 html[data-family=zzz] body::before{opacity:.55;background-image:linear-gradient(65deg,var(--zzz-grid) 12%,transparent 0 88%,var(--zzz-grid) 0),linear-gradient(65deg,var(--zzz-grid) 12%,transparent 0 88%,var(--zzz-grid) 0),linear-gradient(115deg,var(--zzz-grid) 12%,transparent 0 88%,var(--zzz-grid) 0),linear-gradient(115deg,var(--zzz-grid) 12%,transparent 0 88%,var(--zzz-grid) 0);background-position:0 0,4px 7px,0 0,4px 7px;background-size:8px 14px;background-repeat:repeat}

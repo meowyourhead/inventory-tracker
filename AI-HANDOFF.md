@@ -610,8 +610,10 @@ library is involved.
   `https://chrischan13.github.io/zenless-ui/#/component/backtop`): black glossy
   panels, hard black outlines, `#008bff` primary controls, checkerboard button
   fills, 3 px pill inputs, hazard-striped background and 20 px/zero-corner
-  cards and modals. It uses the default SF Pro stack (unlike
-  Cyberpunk/Genshin). The wordmark is `assets/zzz-logo.png`, embedded in the exe
+  cards and modals. Its face is 印品鸿蒙体 (`rust\fonts\yinpin-hongmeng.ttf`,
+  family `inpin hongmengti`, one regular weight, so 600+ is synthesised bold),
+  embedded with `include_bytes!` and aliased as `"ZZZ UI"`, served at
+  `/fonts/yinpin-hongmeng.ttf`. The wordmark is `assets/zzz-logo.png`, embedded in the exe
   and served at `/theme/zzz-logo.png` for the Settings swatch. ZZZ light mode
   uses a darker muted/accent/cyan ramp and explicit dark-teal clock time
   (`#06566c`) and date (`#3f444b`) colours so the top bar stays readable on its
