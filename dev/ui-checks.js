@@ -42,6 +42,21 @@ const groups = {
     check(out, 'Batch delete hidden in card view', $('#batchDeleteBtn').classList.contains('hide'));
     prefs.catView = 'table'; renderItems(); await tick();
     check(out, 'Batch delete shown in table view', !$('#batchDeleteBtn').classList.contains('hide'));
+    if (more && menu && typeof setUiScaleFactor === 'function') {
+      const prevScale = getUiScaleFactor();
+      for (const scale of [1, 1.4]) {
+        await setUiScaleFactor(scale);
+        for (const v of ['card', 'table']) {
+          prefs.catView = v; renderItems(); await tick();
+          more.click(); await tick();
+          const m = menu.getBoundingClientRect();
+          check(out, `More menu inside viewport at ${scale * 100}% ${v} view`,
+            m.width > 0 && m.left >= 0 && m.right <= innerWidth + 1, [m.left, m.right].map(Math.round));
+          closeTransientPopups();
+        }
+      }
+      await setUiScaleFactor(prevScale);
+    }
     prefs.catView = prev; renderItems();
     if ($('#expandAll')) {
       if (more && menu) { more.click(); await tick(); }

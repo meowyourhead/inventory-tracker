@@ -95,15 +95,20 @@ Running clients pick the release up on their next check.
 - Scan/Catalog tab: choosing an item shows its open lots (earliest expiry
   first); click one to fill Lot and Expiry. Quantity has −/+ steppers and
   "By" shows who is recorded when left blank.
+- The Dashboard toolbar is a single row: Cards/Table, category chips, search,
+  Sort (cards) or Columns (table), and a **⋯** menu with **Print** and **Open
+  all items**.
 - Dashboard table view supports checkbox selection, a **Batch delete** button
-  beside the search field, and a compact single-line layout with **Balance**
-  after **Status**. Dashboard cards use dense spacing and compact quantity
-  bars. Printing always outputs the compact reagent table, even from card
-  view, with the rest of the interface removed.
+  beside the search field (shown only in Table view), and a compact
+  single-line layout with **Balance** after **Status**. Dashboard cards use
+  dense spacing and compact quantity bars. Printing (⋯ → Print) always outputs
+  the compact reagent table, even from card view, with the rest of the
+  interface removed.
 - Catalog **Batch edit** applies category/colour, shipment task, pack, par
   level, lead time and no-expiry status to every item matching the current
   search/filter, including pages not shown, with undo.
-- FEFO/FIFO quick log-out, par levels and expiry warnings.
+- FEFO/FIFO quick log-out (set in **Settings → Workspace → Quick logout
+  order**), par levels and expiry warnings.
 - Catalog items can be marked **No expiry**; their log-in form defaults to
   31 Dec 9999.
 - Every popup dialog closes with **Esc** without saving or applying changes.
@@ -120,7 +125,7 @@ Running clients pick the release up on their next check.
   title band, framed panels and pill buttons with icon medallions (light mode
   uses navy chrome over frosted blue paper). Its **Blurred backdrop** switch
   (Settings → Appearance, Genshin only, stored per computer) shows a soft,
-  out-of-focus landscape behind the menus; it is off on Low graphics, and the
+  out-of-focus landscape behind the menus; it is off when Effects is Low, and the
   backdrop and animations stop while the window is minimized.
   There is no typeface picker: Claude uses Claude Sans, the rest SF Pro. ZZZ is a port of the Zenless UI component kit
   (ChrisChan13/zenless-ui): glossy black panels, hard black outlines, blue
@@ -148,13 +153,12 @@ Running clients pick the release up on their next check.
   compact four-chart grid occupies the bottom (~45%). 1-month usage and Stock
   cover become two narrow, full-height columns; Expiry status and Stock level
   keep their original half-width, half-height positions stacked on the right.
-  The dashboard search box is centred and the chart row sits slightly lower
-  with extra breathing room under the cards. 1-month usage and Stock cover place
+  The chart row sits slightly lower with extra breathing room under the cards. 1-month usage and Stock cover place
   their search/filter/detail controls on the same row as the title, aligned to
   the chart's right edge. Low-stock cards are tinted red instead of carrying a
   separate Low stock label. Dashboard cards keep a small top gap so the hover
   lift never clips the first row.
-- **Open all items in a large window** opens a wide, fixed-height All items
+- **Open all items** (Dashboard ⋯ menu) opens a wide, fixed-height All items
   window. Its title, close button and a search / category filter bar stay
   pinned while the card grid or table scrolls with a visible themed scrollbar;
   a live count shows how many items match. Opening a reagent here and closing
@@ -182,14 +186,16 @@ Running clients pick the release up on their next check.
   full-height 44 px window buttons flush to the top-right corner. History
   times, lock/backup times and count-sheet timestamps use a 12-hour clock with
   AM/PM.
-- Cyberpunk/Genshin motion (HUD sweep/flicker, drifting Genshin glints) with a
-  **Motion override** switch in Settings → Theme for systems that enable
-  reduced motion. The Genshin background no longer follows the cursor, Genshin
-  glints choose a new random position and path after every drift, and theme
-  animation pauses while the window is unfocused.
-- **Graphics** selector in Settings → Theme with **Low** and **High** quality.
-  Low turns off decorative overlays, backdrop blur, shadows and theme animation
-  for slower computers; the choice is stored per computer.
+- **Effects** in Settings → Appearance, stored per computer: **Low** turns off
+  decorative overlays, backdrop blur, shadows and theme animation for slower
+  computers; **Standard** shows the full theme and follows Windows' reduced
+  motion setting; **Full** also runs theme animation when Windows asks for
+  reduced motion. It replaces the separate Graphics and Motion override
+  controls and keeps each computer's earlier choice.
+- Cyberpunk/Genshin motion (HUD sweep/flicker, drifting Genshin glints). The
+  Genshin background no longer follows the cursor, Genshin glints choose a new
+  random position and path after every drift, and theme animation pauses while
+  the window is unfocused.
 - Genshin uses the `gi.zip` embedded cursor set and picks one of seven elemental
   colourways each day in light mode. All ordinary UI targets use a Genshin
   cursor, including text fields, clickable cards, chart hover areas and drag
@@ -206,8 +212,9 @@ Running clients pick the release up on their next check.
   its own visible 9 px scrollbar; a large **Top** button sits at the bottom of
   that pane, just left of the scrollbar, and appears only when the cards are
   scrolled.
-- Dashboard chart toggle tokens were removed; all four dashboard charts and all
-  six Charts-tab charts are always shown. Global data scope applies to Dashboard
+- Dashboard chart toggles and their saved per-chart flags were removed; all four
+  dashboard charts and all six Charts-tab charts are always shown and kept up
+  to date. Global data scope applies to Dashboard
   history, Scan history, usage and stock-level charts; in-stock items remain
   visible.
 - Configurable automatic-backup folder with **Choose folder** and **Open

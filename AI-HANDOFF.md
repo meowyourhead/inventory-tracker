@@ -380,9 +380,32 @@ SheetJS code:
   scaling/translating the button on press moves its top edge away from the window
   edge, so a click at y=0 misses and lands on `.top`. Cyberpunk and Genshin used
   to have that transform and were the only themes with the bug.
-- Dashboard chart toggle tokens are hidden (`#dashTokens{display:none}`); the
-  four Dashboard charts are always shown, and all six Charts-tab charts are
-  always shown. The legacy `prefs.charts` flags still exist but are not exposed.
+- The four Dashboard charts are always shown and always rendered, and all six
+  Charts-tab charts are always shown. The old chart-toggle row (`#dashTokens`,
+  `#chartsPick`, `renderChartsPick`, `applyChartToggles`) and the
+  `prefs.charts` flags were removed (2026-12-05): an old saved "off" flag used
+  to stop a Dashboard chart re-rendering. Old files may still carry
+  `settings.preferences.charts`; it is ignored. The `.chartOff` CSS remains as
+  a harmless leftover.
+- Dashboard toolbar (`.viewBar`) is one row: Cards/Table (`#viewToggle`),
+  category chips (`#catFilter`), search (`.dashSearchWrap` › `#dashSearch`,
+  flex 140–340 px), `#batchDeleteBtn` (Table view only: `renderItems()`
+  toggles `.hide`), Columns (`#colBtn`, table) or Sort (`#sortBtn`, cards),
+  and a ⋯ menu (`.moreWrap` › `#moreBtn` / `#moreMenu.colPick`) holding
+  `#printBtn` and `#expandAll` ("Open all items") as `.sortOpt.moreOpt` rows.
+  The menu closes on outside mousedown and Escape like every `.colWrap
+  .colPick`; `closeMoreMenu()` runs before Print and Open all items. The old
+  separate `.dashSearchRow` is gone; the row wraps cleanly at 1080 px / 140%.
+- FEFO/FIFO lives in Settings ▸ Workspace as **Quick logout order**
+  (`.qlOrderBlock` › `#qlMode`, full grid row). It is still the shared
+  `settings.quickLogoutMode`; `renderQuickLogout()` and the `#qlMode` click
+  handler are unchanged. It has no `write` class, so a read-only session
+  previews the choice without saving, as before.
+- UI checks: `python dev/preview_server.py [--readonly]` serves the real
+  `ui/index.html` at `http://localhost:8765/` with an in-memory `/api` stub
+  (reads `inventory.json` beside the exe, never writes it). In that page,
+  `(await import('/dev/ui-checks.js?'+Date.now())).run()` runs the DOM checks
+  (groups `smoke`, `toolbar`, `qlorder`, `effects`, `charts`).
 - Genshin widens the sidebar to 112 px (`html[data-family=genshin] .app`) so
   `Dashboard` and the longer nav labels fit; the ≤1000 px layout still collapses
   to one column.
@@ -423,8 +446,7 @@ SheetJS code:
   left, `.pTools` right-aligned to the panel content edge. The search shrinks
   (76 px max / 44 px min) and the period select uses `3 mo`/`6 mo`/`12 mo`;
   stock cover uses compact `Months` and `Least` labels. The dashboard hides
-  `#monthlyTotal` so everything fits the narrow columns. The dashboard search row is centred, with Batch delete
-  pinned to the right. `#items` uses `align-content:start`,
+  `#monthlyTotal` so everything fits the narrow columns. `#items` uses `align-content:start`,
   `grid-auto-rows:max-content` and `scrollbar-gutter:stable`, so a sparse
   search result keeps normal card sizes and width. `body:has(#dashboard.active) .top{flex:0 0 auto}` preserves the
   original header spacing (title top 21 px, Dashboard top 92 px). Chart panel subtitles are hidden, controls are 22 px, and rows use
@@ -463,8 +485,8 @@ SheetJS code:
   counted / Differences. Apply shows a per-item change table, then writes
   adjustment transactions and `db.settings.countHistory` (shown in the
   collapsible `<details id="scHistCard">`).
-- Dashboard table view adds `dashSel` checkboxes and `#batchDeleteBtn` beside
-  the search field; batch delete logs one `cat_remove` per removed item and can
+- Dashboard table view adds `dashSel` checkboxes and shows `#batchDeleteBtn`
+  beside the search field (hidden in card view); batch delete logs one `cat_remove` per removed item and can
   restore the whole batch. Catalog `#bulkEditBtn` uses `scanCatFiltered()` to
   apply category/colour, shipment, pack, par level, lead time and no-expiry
   status to all matching rows and logs a `cat_bulk_edit` entry with snapshots
@@ -477,7 +499,7 @@ SheetJS code:
   removed. Global data scope is now applied in `renderHist()` (both the row
   filter and the filter-dropdown source `activeTx`), `renderScanRecent()` and
   `stockPoints()`; usage/monthly/top/cover already use `usedInMonths()` scope.
-  In-stock items still remain visible outside the scope date. The dashboard Print button (and
+  In-stock items still remain visible outside the scope date. The dashboard ⋯ menu Print item (and
   browser print) calls `prepareDashboardPrint()`, forces table view, adds
   `body.print-dash`, and prints only the flattened reagent table; `afterprint`
   restores the previous card/table view. The print table hides selection and
@@ -523,15 +545,24 @@ SheetJS code:
 - Genshin action buttons use `--g-btn-bg`/`--g-btn-fg` off-white/ivory with dark
   text and only switch to the daily elemental deep colour on hover; danger
   buttons stay red.
-- Graphics quality: Settings → Theme has `#graphicsMode` (**Low** / **High**),
-  persisted as `localStorage.invGraphics` (`low` or `high`). Low sets
+- Effects: Settings → Appearance has one per-device control, `#effectsMode`
+  (**Low** / **Standard** / **Full**), which replaced the separate Graphics
+  (`#graphicsMode`) and Motion override (`#motionToggle`) controls on
+  2026-12-05. It still stores the two old keys, so older builds read the same
+  choice: Low = `invGraphics=low` + `invMotionOverride=0`; Standard =
+  `high` + `0`; Full = `high` + `1`. `effectsLevel()` derives the level
+  (`invGraphics=low` always reads as Low, even with a stored override),
+  `setEffectsLevel(lvl)` writes both keys and applies them, `initEffects()`
+  runs at start-up. `motionOverrideOn()`, `graphicsQuality()`, `applyMotion()`
+  and `applyGraphics()` remain and are used elsewhere.
+- Graphics quality (`invGraphics`): Low sets
   `html[data-graphics="low"]`, hides `#genshinStars` and the `body`/`.app`
   decorative pseudo-elements, and disables backdrop blur, shadows, text shadows,
   transitions and animations. It is a per-device preference so a slower client
   does not change shared settings. The Genshin starfield checks
-  `data-graphics` and is rebuilt when switching back to High.
-- Motion override: Settings → Theme has `#motionToggle`, persisted as
-  `localStorage.invMotionOverride`, which sets `html[data-motion="on|auto"]`.
+  `data-graphics` and is rebuilt when switching back to Standard/Full.
+- Motion override (`invMotionOverride`, Effects ▸ Full) sets
+  `html[data-motion="on|auto"]`.
   Cyberpunk/Genshin motion (HUD sweep/flicker and Genshin glints) is skipped
   when `prefers-reduced-motion: reduce` and the override is off. The
   reduced-motion rules must include `*::before` and `*::after`, because the
@@ -624,7 +655,7 @@ library is involved.
   (colours from `--gs-*`) blurred with a CSS filter under the starfield.
   Shown when `data-gblur="on"` (localStorage `invGenshinBlur`, default on,
   toggle `#genshinBlurToggle` in Settings, visible only on Genshin) and not on
-  Low graphics. Panels turn translucent and `.top`/`nav` get backdrop blur.
+  Effects ▸ Low. Panels turn translucent and `.top`/`nav` get backdrop blur.
 - Minimized: `main.rs` hides the WebView on minimize (`webview.set_visible`),
   so the page is `document.hidden`; `syncMotionPause` then sets
   `data-motion-paused` and `data-app-hidden`, which pauses animations and
@@ -857,68 +888,42 @@ As of the last update (2026-10-28, release identified by build date/time):
 Keep this section short and current. It is the only part that should change
 every session.
 
-- **Date:** 2026-11-04
-- **Focus / requested change:** Replace the Emerald theme with a new **Liquid**
-  theme based on Apple's Human Interface Guidelines materials and foundations;
-  later add a portable direct-exe desktop shortcut script and include it in the
-  USB transfer; fix the cat icon missing from the running app's taskbar on
-  other computers.
-- **What was completed:** Removed Emerald from `FAMILIES` and added Liquid
-  (default dark, blue/cyan swatch, SF Pro on selection). Replaced the Emerald
-  CSS variables with Apple-inspired light/dark palettes and added a Liquid
-  surface system: ambient blue/violet/cyan content-layer gradients, regular
-  blur + vibrancy, lighter glass cards, stronger glass sidebar/header/modals,
-  specular rims and inset highlights, pill buttons/segments, 12 px glass inputs
-  and 24-26 px continuous radii. Forest/Emerald/contrast saved ids now migrate
-  to Liquid; `normalizeSettings()` treats Liquid as a dark-default theme.
-  Incidental fixes found during QA: the brand wordmark no longer truncates
-  (removed excess letter spacing) and the Settings global-scope chooser stacks
-  above the date fields below 1500 px so four buttons do not overlap their text.
-- **Follow-up:** Replaced the text glyph in every dialog close button with a
-  symmetric inline SVG cross and added
-  `.hd .btn[aria-label="Close"]{justify-content:center}`. Fixed-size close
-  buttons (chart details and All items) were previously left-aligned inside
-  their 32 px box because `.btn` centres vertically only. The X now measures
-  within 0.01 px of the button centre in every dialog.
-- **Follow-up:** On the Dashboard, 1-month usage and Stock cover now keep their
-  title on the left and their search/filter/detail controls on the same row,
-  right-aligned to the chart edge. The monthly search flexes between 76 and
-  44 px, the period select uses short `3/6/12 mo` labels, and Stock cover uses
-  compact `Months`/`Least` labels. Verified at 1200 and 1366 widths with no
-  overflow or title/control collision.
-- **Follow-up:** Added an independent search box to the 1-month usage detailed
-  view. `monthlyRows(qArg)` accepts a query override, and the detailed view
-  filters on `statMonthlyQuery` while ignoring the dashboard `monthlyQuery`;
-  the KPI totals/count and empty-state text follow the filtered rows. Focus and
-  caret are restored after the debounced re-render.
-- **Follow-up:** Added `Create-Direct-Shortcut.cmd`. It writes
-  `Desktop\Inventory.lnk` with the local `Inventory.exe` as the target, its
-  folder as the working directory and `Inventory.exe,0` as the icon, so the cat
-  icon is used. It avoids parenthesised IF blocks (the tested path contains
-  `(Rust)`) and refreshes Explorer icons with `ie4uinit.exe -show`.
-  `transfer-to-usb.ps1` now copies the script into every USB release folder and
-  its generated README documents it. Verified by running the script from the
-  parentheses path, reading back the `.lnk` target/icon, and doing a
-  `-NoBuild` transfer to a temp destination.
-- **Follow-up:** Added `.with_taskbar_icon(load_icon())` alongside
-  `.with_window_icon`. Tao's `with_window_icon` only calls
-  `WM_SETICON(ICON_SMALL)`; Windows taskbars use `ICON_BIG`, so other PCs could
-  keep a cached/generic taskbar icon even though the desktop shortcut and small
-  title-bar icon were correct. QA read `WM_GETICON` back from the running
-  window: big, small and small2 handles are all non-null and decode to the cat
-  PNG.
-- **Files changed:** `src/main.rs`, `ui/index.html`,
-  `Create-Direct-Shortcut.cmd`, `transfer-to-usb.ps1`, `TRANSFER-TO-USB.cmd`,
-  `make-ai-bundle.ps1`, `README.md`, `AI-HANDOFF.md`.
-- **Decisions / trade-offs:** Liquid uses one blue accent only for emphasis
-  (Apple color guidance), keeps content cards lighter than navigation/popovers
-  (materials guidance), and remains CSS-only so no new assets or JS theming
-  library are needed. The settings scope layout is now single-column below
-  1500 px; on wider screens it keeps the previous side-by-side placement.
-- **Known issues:** None known. QA at 1366x768 in dark and light: glass cards,
-  header, sidebar, item modal, settings grid and all controls rendered with no
-  JavaScript exceptions. A saved Emerald theme migrated to Liquid with its mode
-  and font preserved, and all 199 items loaded. The theme grid shows 14 themes
-  with Liquid replacing Emerald. Live `inventory.json` was not written by QA.
-- **Next step:** Ask the user for the next feature/bug fix, then update this
-  note and regenerate the bundle with `MAKE-AI-BUNDLE.cmd`.
+- **Date:** 2026-12-05
+- **Focus / requested change:** Make the UI less cluttered without changing
+  what it can do ("option A: tidy in place"). Design:
+  `docs/superpowers/specs/2026-12-05-declutter-design.md`; plan:
+  `docs/superpowers/plans/2026-12-05-declutter.md`.
+- **What was completed:**
+  - Dashboard toolbar is one row (search moved up, `.dashSearchRow` gone).
+  - Print and Open all items moved into a ⋯ menu (`#moreBtn`/`#moreMenu`).
+    `fitMoreMenu()` flips the menu to open rightwards when the wrapped row
+    puts ⋯ at the left edge (140% scale, Table view).
+  - Batch delete shows only in Table view.
+  - FEFO/FIFO moved to Settings ▸ Workspace as Quick logout order.
+  - Graphics + Motion override became one Effects control
+    (Low/Standard/Full); it uses the same storage keys.
+  - The hidden chart-toggle row and the `prefs.charts` flags were removed.
+    An old "off" flag had stopped a Dashboard chart re-rendering.
+  - Added `dev/preview_server.py` + `dev/ui-checks.js` (73 DOM checks).
+- **Files changed:** `ui/index.html`, `dev/preview_server.py`,
+  `dev/ui-checks.js`, `README.md`, `AI-HANDOFF.md`, `docs/superpowers/*`.
+- **Decisions / trade-offs:**
+  - ⋯ menu rows reuse `.sortOpt` styling, so themes style them like the
+    Sort menu.
+  - Theme `.token` CSS was left in place: it is now unused but shares
+    selector lists with live rules.
+  - Quick logout order has no `write` class, so read-only sessions preview
+    it without saving, as before.
+- **Known issues:**
+  - At 1080 px / 140% the header brand title overlaps the header icons.
+    This predates this work.
+  - Verification:
+    - In the preview: all 10 themes × light/dark × 100/140% × cards/table,
+      with no overlap or overflow, the menu inside the viewport, and no
+      console errors.
+    - Batch delete + Undo, and FEFO/FIFO.
+    - Read-only preview: no saves, Edit button shown.
+    - The real exe launched, showed its window, closed with code 0 and
+      released the lock.
+    - Live `inventory.json` was not written.
+- **Next step:** Ask the user for the next feature/bug fix.

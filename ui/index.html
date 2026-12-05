@@ -4030,7 +4030,8 @@ $('#stop').onclick=()=>stopEditing();
 $('#viewToggle').querySelectorAll('button').forEach(b=>b.onclick=()=>{prefs.catView=b.dataset.view;savePrefs();renderItems();renderAllModal()});
 $('#colBtn').onclick=e=>{e.stopPropagation();$('#colPick').classList.toggle('open')};
 function closeMoreMenu(){$('#moreMenu').classList.remove('open');$('#moreBtn').setAttribute('aria-expanded','false')}
-$('#moreBtn').onclick=e=>{e.stopPropagation();const open=!$('#moreMenu').classList.contains('open');$('#moreMenu').classList.toggle('open',open);$('#moreBtn').setAttribute('aria-expanded',String(open));if(open)$('#moreMenu .moreOpt')?.focus()};
+function fitMoreMenu(){const m=$('#moreMenu'),pane=m.closest('.dashCardsPane')||document.body;m.classList.remove('left');const p=pane.getBoundingClientRect();if(m.getBoundingClientRect().left<p.left+4)m.classList.add('left')}
+$('#moreBtn').onclick=e=>{e.stopPropagation();const open=!$('#moreMenu').classList.contains('open');$('#moreMenu').classList.toggle('open',open);$('#moreBtn').setAttribute('aria-expanded',String(open));if(open){fitMoreMenu();$('#moreMenu .moreOpt')?.focus()}};
 document.addEventListener('mousedown',e=>{$$('.colWrap').forEach(w=>{if(!w.contains(e.target)){const p=w.querySelector('.colPick');if(p)p.classList.remove('open')}});if(!e.target.closest('.moreWrap'))$('#moreBtn')?.setAttribute('aria-expanded','false');if(!e.target.closest('.notifWrap'))$('#notifPanel').classList.remove('open')});
 function closeTransientPopups(){
   if($('#stockItemMenu')?.classList.contains('open'))closeStockMenu();
