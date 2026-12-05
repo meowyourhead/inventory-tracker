@@ -1,6 +1,6 @@
 # Declutter the UI: tidy in place (design)
 
-Date: 2026-12-05 · Status: awaiting approval · Size: small change
+Date: 2026-12-05 · Status: approved 2026-12-05 · Size: small change
 
 ## Intent
 
