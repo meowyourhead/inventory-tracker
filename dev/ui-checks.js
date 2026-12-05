@@ -51,6 +51,19 @@ const groups = {
       $('#allClose').click(); await tick();
     }
   },
+
+  async qlorder(out) {
+    const ql = $('#qlMode');
+    check(out, '#qlMode inside Settings workspace card', ql && $('#settings .workspaceCard')?.contains(ql));
+    if (!ql) return;
+    const prev = db.settings.quickLogoutMode || 'fefo';
+    ql.querySelector('[data-mode=fifo]').click(); await tick();
+    check(out, 'FIFO click sets quickLogoutMode=fifo', db.settings.quickLogoutMode === 'fifo');
+    check(out, 'FIFO button active', ql.querySelector('[data-mode=fifo]').classList.contains('active'));
+    ql.querySelector('[data-mode=fefo]').click(); await tick();
+    check(out, 'FEFO click sets quickLogoutMode=fefo', db.settings.quickLogoutMode === 'fefo');
+    if (prev !== 'fefo') ql.querySelector(`[data-mode=${prev}]`).click();
+  },
 };
 
 export async function run(group) {

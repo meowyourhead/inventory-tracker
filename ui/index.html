@@ -1709,6 +1709,7 @@ body:has(#dashboard.active) .top,body:has(#charts.active) .top{flex:0 0 auto}
 .appearanceOptions .graphicsRow{margin:0;padding:0;border:0}
 .graphicsRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .workspaceGrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr);gap:18px;align-items:end}
+.workspaceGrid .qlOrderBlock{grid-column:1/-1}
 .workspaceBlock .scaleRow{margin-top:0}
 #settings .scopeBody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
 #settings .scopeChooser{display:flex;flex-direction:row;flex-wrap:wrap;gap:3px;width:auto;min-width:0;padding:3px}
@@ -2077,6 +2078,7 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
             <div class="workspaceGrid">
               <div class="workspaceBlock"><h3>Inventory name</h3><div class="row nameSaveRow"><input id="appName" maxlength="60" placeholder="Inventory" style="flex:1"><button id="saveAppName" class="btn primary write">Save</button></div></div>
               <div class="workspaceBlock"><h3 class="helpTitle">Display scale <button type="button" class="helpDot" data-help="Adjusts the size of text and controls. The window resizes to match, so everything keeps fitting without clipping or scrolling.">?</button></h3><div class="scaleRow"><div id="scaleMode" class="segToggle scaleToggle" role="group" aria-label="Display scale"><button type="button" data-scale="0.9">90%</button><button type="button" data-scale="1">100%</button><button type="button" data-scale="1.2">120%</button><button type="button" data-scale="1.4">140%</button></div></div></div>
+              <div class="workspaceBlock qlOrderBlock"><h3 class="helpTitle">Quick logout order <button type="button" class="helpDot" data-help="Sets which stock entry Quick Logout deducts first: FEFO uses earliest expiry; FIFO uses earliest logged-in entry." aria-expanded="false">?</button></h3><div class="segToggle" id="qlMode" role="group" aria-label="Quick logout order"><button type="button" data-mode="fefo">FEFO</button><button type="button" data-mode="fifo">FIFO</button></div></div>
             </div>
           </div>
         </div>
