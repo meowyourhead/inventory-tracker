@@ -104,6 +104,31 @@ const groups = {
     saved.m === null ? localStorage.removeItem('invMotionOverride') : localStorage.setItem('invMotionOverride', saved.m);
     if (typeof applyGraphics === 'function') { applyGraphics(); applyMotion(); }
   },
+
+  async charts(out) {
+    check(out, '#dashTokens removed', !$('#dashTokens'));
+    check(out, '#chartsPick removed', !$('#chartsPick'));
+    check(out, 'applyChartToggles removed', typeof applyChartToggles === 'undefined');
+    check(out, 'renderChartsPick removed', typeof renderChartsPick === 'undefined');
+    const saved = prefs.charts;
+    prefs.charts = { monthly: false, expiry: false, cover: false, stock: false };
+    go('dashboard'); await new Promise(r => setTimeout(r, 400));
+    const bodies = { monthly: '#monthly', expiry: '#expiry', cover: '#cover', stock: '#stockChart' };
+    for (const sel of Object.values(bodies)) $(sel).innerHTML = '';
+    render(); await new Promise(r => setTimeout(r, 600));
+    for (const [k, sel] of Object.entries(bodies)) {
+      const p = $(`#dashboard .panel[data-panel=${k}]`);
+      check(out, `dashboard ${k} visible despite old off flag`, p && p.offsetParent !== null);
+      check(out, `dashboard ${k} re-rendered despite old off flag`, $(sel).innerHTML.trim() !== '');
+    }
+    go('charts'); await new Promise(r => setTimeout(r, 400));
+    for (const k of ['usage', 'monthly', 'expiry', 'top', 'cover', 'stock']) {
+      const p = $(`#charts .panel[data-panel=${k}]`);
+      check(out, `charts tab ${k} visible`, p && p.offsetParent !== null);
+    }
+    go('dashboard');
+    if (saved === undefined) delete prefs.charts; else prefs.charts = saved;
+  },
 };
 
 export async function run(group) {

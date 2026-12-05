@@ -1080,14 +1080,6 @@ html{scrollbar-gutter:auto}
 .setCard{flex:0 0 auto;width:auto;max-width:100%;padding:14px 16px;display:flex;flex-direction:column}
 /* Dashboard display tokens live in the sidebar rail below the Settings label,
    visible only while the dashboard view is active (toggled by go()). */
-.sideTokens,.sideTokens #chartsPick{display:flex;flex-direction:column;gap:4px}
-.sideTokens{padding:8px 6px 2px}
-.sideTokens.hide{display:none}
-.sideTokens .token span{padding:5px 7px;font-size:10.5px;line-height:1.3;border-radius:9px;text-align:center;white-space:normal}
-.dashTokenRow{display:flex;justify-content:center;margin:12px 0;min-width:0;padding:0 4px}
-.dashTokenRow #chartsPick{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px}
-.dashTokenRow .token span{padding:5px 11px;font-size:11px;border-radius:99px;white-space:nowrap}
-.dashTokenRow.hide{display:none}
 .motionRow{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
 .graphicsRow .grLabel{font-size:12px;font-weight:700;color:var(--muted)}
 #effectsMode button{min-width:58px}
@@ -1585,7 +1577,7 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
   body.print-dash #items tr{break-inside:avoid}
   body.print-dash #items .pill,body.print-dash #items .categoryPill{background:#fff!important;color:#000!important;border:1px solid #777!important;box-shadow:none!important;padding:1px 4px!important;text-shadow:none!important}
 }
-@media(max-width:1000px){.dashPanels{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}nav{flex-direction:row;overflow-x:auto}.sideTokens,.sideTokens #chartsPick{flex-direction:row;flex-wrap:wrap}.sideTokens{padding:4px 7px}.modalbody{grid-template-columns:1fr}.paneWrap{min-height:0}}
+@media(max-width:1000px){.dashPanels{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}nav{flex-direction:row;overflow-x:auto}.modalbody{grid-template-columns:1fr}.paneWrap{min-height:0}}
 
 /* 110% visual scale, compact spacing */
 @media (prefers-reduced-transparency:reduce){html[data-family=glass] aside,html[data-family=glass] .card,html[data-family=glass] .modal,html[data-family=glass] .iconBtn,html[data-family=glass] .notifPanel,html[data-family=glass] .colPick,html[data-family=glass] .comboDropdown,html[data-family=glass] .expiryPopover,html[data-family=glass] .toast,html[data-family=glass] .scTableWrap th{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)!important}
@@ -1653,7 +1645,6 @@ body:has(#dashboard.active) .top,body:has(#charts.active) .top{flex:0 0 auto}
 .dashCardsPane #items::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 70%,var(--muted));border:2px solid transparent;background-clip:padding-box;border-radius:99px}
 .dashCardsPane #items::-webkit-scrollbar-thumb:hover{background:var(--accent);border:2px solid transparent;background-clip:padding-box}
 .dashChartsPane{flex:1 1 45%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-top:24px}
-.dashChartsPane #dashTokens{display:none!important}
 .dashChartsPane .dashPanels{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin:0;overflow:hidden}
 .dashChartsPane .panel{min-height:0;overflow:hidden;padding:6px 8px;display:flex;flex-direction:column}
 .dashChartsPane .panel .panelTitle{margin-bottom:3px;gap:4px;align-items:center}
@@ -1670,7 +1661,6 @@ body:has(#dashboard.active) .top,body:has(#charts.active) .top{flex:0 0 auto}
 .dashChartsPane .chartComboBtn{max-width:120px;height:22px;font-size:9.5px;padding:1px 5px}
 .dashChartsPane #stockRange{max-width:82px}
 .dashChartsPane .expandBtn{width:22px;height:22px;flex:none}
-.dashChartsPane .dashTokenRow .token span{padding:3px 8px;font-size:10px}
 .dashChartsPane .uRow{grid-template-columns:44px 1fr auto;gap:5px;margin-bottom:1px;font-size:9.5px;line-height:1.1}
 .dashChartsPane .uBar{height:8px}
 .dashChartsPane .topRow{grid-template-columns:minmax(64px,1fr) 2fr auto;gap:5px;margin-bottom:1px;font-size:9.5px;line-height:1.1;padding:0 2px}
@@ -1960,7 +1950,6 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
       <button id="backToTop" type="button" class="backToTopBtn" title="Back to top" aria-label="Back to top" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span>Top</span></button>
       </div>
       <div class="dashChartsPane">
-      <div id="dashTokens" class="dashTokenRow"><div id="chartsPick"></div></div>
       <div class="grid dashPanels">
         <div class="card panel" data-panel="usage"><div class="panelTitle"><div><h3>6-month usage</h3><span>Units logged out per month, by item</span></div><div class="pTools"><select id="usageCategory" class="miniSel" title="Filter usage by category"></select><span id="usageTotal" class="muted" style="font-size:11.5px"></span><button class="expandBtn" data-stat="usage" title="Detailed view"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button></div></div><div class="chartBody" id="usage"></div></div>
 
@@ -2370,9 +2359,9 @@ function fmtNum(n){n=+n||0;return n.toLocaleString('en-US')}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ACT_LABELS={in:'Log in',out:'Log out',cat_add:'Added',cat_remove:'Removed',cat_bulk_edit:'Batch edit'};
 const actionPill=(type,mini)=>{const cls=type==='in'?'good':type==='out'?'bad':type==='cat_add'||type==='cat_bulk_edit'?'info':'neutral';return `<span class="pill actionPill ${cls}${mini?' mini':''}">${ACT_LABELS[type]||type}</span>`};
-const PREFD={catView:'card',catFilter:'',catCols:{category:true,catalog:false,balance:true,earliestExp:true,earliestLot:true,latestExp:true,latestLot:true,status:true},catSort:{key:'name',dir:1},topRange:6,coverUnit:'months',coverSort:'cover-asc',stockRange:6,monthlyBasis:6,usageCategory:'',topCategory:'',coverCategory:'',charts:{usage:false,monthly:true,expiry:true,top:false,cover:true,stock:true},dataScope:'1y',scopeFrom:'',scopeTo:'',activityDensity:'compact',catalogDensity:'compact',idleWarnMin:15,idleGraceMin:15};
+const PREFD={catView:'card',catFilter:'',catCols:{category:true,catalog:false,balance:true,earliestExp:true,earliestLot:true,latestExp:true,latestLot:true,status:true},catSort:{key:'name',dir:1},topRange:6,coverUnit:'months',coverSort:'cover-asc',stockRange:6,monthlyBasis:6,usageCategory:'',topCategory:'',coverCategory:'',dataScope:'1y',scopeFrom:'',scopeTo:'',activityDensity:'compact',catalogDensity:'compact',idleWarnMin:15,idleGraceMin:15};
 let prefs=Object.assign({},PREFD);
-function hydratePrefs(){const p=db.settings?.preferences||{};prefs=Object.assign({},PREFD,p);prefs.catCols=Object.assign({},PREFD.catCols,p.catCols||{});prefs.catSort=Object.assign({},PREFD.catSort,p.catSort||{});prefs.charts=Object.assign({},PREFD.charts,p.charts||{});if(['today','7d','1m'].includes(prefs.dataScope))prefs.dataScope='all';if(typeof renderIdleSet==='function')renderIdleSet()}
+function hydratePrefs(){const p=db.settings?.preferences||{};prefs=Object.assign({},PREFD,p);prefs.catCols=Object.assign({},PREFD.catCols,p.catCols||{});prefs.catSort=Object.assign({},PREFD.catSort,p.catSort||{});if(['today','7d','1m'].includes(prefs.dataScope))prefs.dataScope='all';if(typeof renderIdleSet==='function')renderIdleSet()}
 let prefSaveTimer=null;
 function savePrefs(){db.settings??={};db.settings.preferences=JSON.parse(JSON.stringify(prefs));clearTimeout(prefSaveTimer);prefSaveTimer=setTimeout(async()=>{if(st.owned)await commit();else toast('Enable editing once to save this setting for every computer.',false,{title:'Setting not yet saved'})},180)}
 try{const a=JSON.parse(localStorage.invAct||'{}');if(a.filter)actFilter=Object.assign(actFilter,a.filter);if(a.sort)actSort=a.sort}catch{}
@@ -2518,7 +2507,7 @@ function render(){
   _alertCache=null;
   statusUI();computeItemColors();renderCatControls();
   const activeView=document.querySelector('.view.active')?.id;
-  if(activeView==='dashboard'){renderItems();scheduleIdle(()=>{if(prefs.charts.usage)renderUsage();if(prefs.charts.monthly)renderMonthly();if(prefs.charts.expiry)renderExpiry();if(prefs.charts.top)renderTop();if(prefs.charts.cover)renderCover();if(prefs.charts.stock)renderStock()});applyChartToggles();renderQuickLogout()}
+  if(activeView==='dashboard'){renderItems();scheduleIdle(()=>{renderMonthly();renderExpiry();renderCover();renderStock()});scheduleFitChartRows();renderQuickLogout()}
   renderAllModal();
   if(activeView==='charts')renderChartsView();
   if(activeView==='activity')renderHist();
@@ -2620,7 +2609,6 @@ let allQuery='',allCat='';
 function fillAllCategory(){const sel=$('#allCategory');if(!sel)return;const cats=distinctCategories();sel.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(allCat&&!cats.includes(allCat))allCat='';sel.value=allCat}
 function renderAllModal(){if(!$('#allModal').classList.contains('open'))return;fillAllCategory();$('#allTitle').textContent=prefs.catView==='table'?'All items — table':'All items — cards';const el=$('#allBody'),rows=itemsView(allCat,allQuery);$('#allCount').textContent=`${rows.length} item${rows.length===1?'':'s'}`;if(prefs.catView==='table')renderTableInto(el,rows);else renderCardsInto(el,rows)}
 function renderColPick(){$('#colPick').innerHTML=CAT_COLS.map(c=>`<label><input type="checkbox" data-col="${c.key}" ${prefs.catCols[c.key]?'checked':''}>${c.label}</label>`).join('');$('#colPick').querySelectorAll('input').forEach(cb=>cb.onchange=()=>{prefs.catCols[cb.dataset.col]=cb.checked;savePrefs();renderItems();renderAllModal()})}
-function renderChartsPick(){const names={monthly:'1-month usage',expiry:'Expiry status',cover:'Stock cover',stock:'Stock level'};$('#chartsPick').innerHTML=Object.keys(names).map(k=>`<label class="token"><input type="checkbox" data-chart="${k}" ${prefs.charts[k]?'checked':''}><span>${names[k]}</span></label>`).join('');$('#chartsPick').querySelectorAll('input').forEach(cb=>cb.onchange=()=>{prefs.charts[cb.dataset.chart]=cb.checked;savePrefs();applyChartToggles();constrainCoverHeight()})}
 function usageRows(n){ensureIdx();const sc=rangeFor(prefs.dataScope),per={};
  for(const t of db.transactions){if(t.type!=='out'||t.undone||!t.date)continue;if(sc.start&&t.date<sc.start)continue;if(sc.end&&t.date>sc.end)continue;
   if(prefs.usageCategory&&catOf(_idx.byId.get(t.itemId)||{})!==prefs.usageCategory)continue;
@@ -2857,7 +2845,6 @@ function drawStockChart(el,i,m,h){
   });
   catcher.addEventListener('mouseleave',hide);
 }
-function applyChartToggles(){['usage','monthly','expiry','top','cover','stock'].forEach(k=>{const p=document.querySelector(`.panel[data-panel="${k}"]`);if(p)p.classList.toggle('chartOff',!prefs.charts[k])});$$('#chartsPick input[data-chart]').forEach(cb=>cb.checked=!!prefs.charts[cb.dataset.chart]);scheduleFitChartRows()}
 /* ============ NOTIFICATIONS ============ */
 let _alertCache=null;
 function alertData(){if(_alertCache)return _alertCache;const expired=[],soon=[],low=[];db.items.filter(i=>!prefs.catFilter||catOf(i)===prefs.catFilter).forEach(i=>{const es=entries(i.id);const ex=es.filter(e=>days(e.exp)<0).reduce((s,e)=>s+e.left,0);if(ex)expired.push({i,units:ex});const sn=es.filter(e=>{const d=days(e.exp);return d>=0&&d<=30}).reduce((s,e)=>s+e.left,0);if(sn)soon.push({i,units:sn});if(isLow(i))low.push({i,units:bal(i.id)})});return _alertCache={expired,soon,low}}
@@ -3966,14 +3953,13 @@ function mountCharts(view){
 }
 function renderChartsView(){
   renderUsage();renderMonthly();renderExpiry();renderTop();renderCover();renderStock();
-  applyChartToggles();scheduleFitChartRows();
+  scheduleFitChartRows();
 }
 
 function go(view){
   document.body.classList.toggle('scanActive',view==='scanops');
   $$('nav button').forEach(y=>y.classList.toggle('active',y.dataset.v===view));
   $$('.view').forEach(y=>y.classList.toggle('active',y.id===view));
-  $('#dashTokens').classList.toggle('hide',view!=='dashboard');
   mountCharts(view);
   if(view==='charts'){fixViewportHeight();requestAnimationFrame(renderChartsView)}
   else if(view==='scanops'){
@@ -3984,7 +3970,7 @@ function go(view){
   }
   if(view==='activity'){fixViewportHeight();remeasureMainHist();requestAnimationFrame(renderHist)}
   if(view==='stockcount'){fixViewportHeight();renderStockCount()}
-  if(view==='dashboard'){renderItems();renderUsage();renderMonthly();renderExpiry();renderTop();renderCover();renderStock();applyChartToggles();renderQuickLogout()}
+  if(view==='dashboard'){renderItems();renderUsage();renderMonthly();renderExpiry();renderTop();renderCover();renderStock();scheduleFitChartRows();renderQuickLogout()}
   updateBackToTop();
 }
 function fixViewportHeight(){
@@ -4308,7 +4294,7 @@ function installInlineClearButtons(root=document){
   });
 }
 
-(async()=>{applyScale();initEffects();initGenshinBlur();fixViewportHeight();installInlineClearButtons();setupDelegation();initWindowChrome();renderBackupHealth();renderBackupDir();renderColPick();renderChartsPick();renderScaleSel();renderDensity();$('#inDate').value=$('#outDate').value=$('#inExp').value=$('#bulkDate').value=today();setBulkMode('in');updateBulkActions();if(window.desk?.resizeWindow){const f=getUiScaleFactor();if(Math.abs(f-1)>0.001){await desk.resizeWindow(f);fixViewportHeight()}}await load();scRestoreDraft();await tryEnableEdit(true);renderScopeSel()})();
+(async()=>{applyScale();initEffects();initGenshinBlur();fixViewportHeight();installInlineClearButtons();setupDelegation();initWindowChrome();renderBackupHealth();renderBackupDir();renderColPick();renderScaleSel();renderDensity();$('#inDate').value=$('#outDate').value=$('#inExp').value=$('#bulkDate').value=today();setBulkMode('in');updateBulkActions();if(window.desk?.resizeWindow){const f=getUiScaleFactor();if(Math.abs(f-1)>0.001){await desk.resizeWindow(f);fixViewportHeight()}}await load();scRestoreDraft();await tryEnableEdit(true);renderScopeSel()})();
 </script>
 </body>
 </html>
