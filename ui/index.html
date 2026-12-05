@@ -848,8 +848,11 @@ tr.clickRow{cursor:pointer}
 .searchWrap{position:relative;flex:1;min-width:170px;max-width:250px}
 .searchWrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:1.8}
 .searchWrap input{padding-left:32px}
-.dashSearchRow{display:flex;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap}
-.searchWrap.dashSearchWrap{max-width:340px;flex:0 1 340px}
+.searchWrap.dashSearchWrap{max-width:340px;min-width:140px;flex:1 1 220px}
+.moreBtn{padding-left:9px;padding-right:9px;justify-content:center}
+.moreBtn svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.moreMenu{min-width:190px;padding:5px}
+.moreMenu .moreOpt svg{visibility:visible;width:15px;height:15px;stroke-width:1.9}
 .dateCell{color:var(--ink);white-space:nowrap}
 .compactTable th,.compactTable td{padding:5px 8px;font-size:11.5px}
 .scanWorkspace{display:grid;grid-template-columns:minmax(260px,var(--scanLeft,26%)) 4px minmax(440px,1fr);gap:0;min-height:calc(var(--vh-fix) - 110px)}
@@ -1406,7 +1409,6 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 .helpDot:hover{color:var(--accent);border-color:var(--accent)}
 .helpDot.active{color:var(--accent);border-color:var(--accent);background:var(--soft)}
 .helpPopover{display:none;position:fixed;z-index:120;width:min(260px,calc(100vw - 24px));padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);box-shadow:var(--shadow-lg);font-size:11.5px;line-height:1.45}.helpPopover.open{display:block}
-.qlModeWrap{display:flex;align-items:center;gap:5px;flex:0 0 auto}.qlHelp{flex:none}
 .viewBar{position:relative}
 .inlineClearWrap{position:relative;display:block;min-width:0;width:100%}
 .inlineClearWrap>input{padding-right:29px!important}
@@ -1645,9 +1647,6 @@ body:has(#dashboard.active) .top,body:has(#charts.active) .top{flex:0 0 auto}
 #chartsHost #expiry.expiryRows4 .expiryStack,.dashChartsPane #expiry.expiryRows4 .expiryStack{height:clamp(8px,42%,20px)}
 .dashCardsPane{position:relative;flex:0 0 55%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .dashCardsPane .viewBar{flex:0 0 auto;margin-bottom:8px}
-.dashCardsPane .dashSearchRow{position:relative;flex:0 0 auto;margin-bottom:8px;justify-content:center;flex-wrap:nowrap}
-.dashCardsPane .dashSearchRow #batchDeleteBtn{position:absolute;right:0;top:50%;transform:translateY(-50%)}
-@media(max-width:1200px){.dashCardsPane .dashSearchRow{flex-wrap:wrap;justify-content:flex-start}.dashCardsPane .dashSearchRow #batchDeleteBtn{position:static;transform:none}}
 .dashCardsPane #items{flex:1 1 auto;min-height:0;overflow:auto;margin:0;padding:8px 4px 0 0;align-content:start;grid-auto-rows:max-content;scrollbar-gutter:stable;scrollbar-width:thin!important;scrollbar-color:color-mix(in srgb,var(--accent) 70%,var(--muted)) color-mix(in srgb,var(--ink) 8%,transparent)}
 .dashCardsPane #items::-webkit-scrollbar{display:block!important;width:9px!important;height:9px!important}
 .dashCardsPane #items::-webkit-scrollbar-track{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:99px}
@@ -1947,15 +1946,14 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
         <div class="segToggle" id="viewToggle"><button data-view="card">Cards</button><button data-view="table">Table</button></div>
         <div id="catFilter" class="catTokens" title="Filter by category"></div>
         <div class="grow"></div>
-        <div class="qlModeWrap"><div class="segToggle" id="qlMode"><button data-mode="fefo">FEFO</button><button data-mode="fifo">FIFO</button></div><button type="button" class="helpDot qlHelp" data-help="Sets which stock entry Quick Logout deducts first: FEFO uses earliest expiry; FIFO uses earliest logged-in entry." aria-expanded="false">?</button></div>
-        <button id="printBtn" class="btn small" title="Print current dashboard view"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print</button>
-        <button id="expandAll" class="iconBtn" title="Open all items in a large window" style="width:32px;height:32px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+        <div class="searchWrap dashSearchWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="dashSearch" placeholder="Search items…" aria-label="Search items"></div>
+        <button id="batchDeleteBtn" type="button" class="btn small danger write hide" disabled title="Remove all checkbox-selected items from the catalog"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M6 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/><path d="M8 7v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7"/></svg><span id="batchDeleteLabel">Batch delete</span></button>
         <div class="colWrap"><button id="colBtn" class="btn small hide">Columns ▾</button><div id="colPick" class="colPick"></div></div>
         <div class="colWrap sortWrap"><button id="sortBtn" type="button" class="btn small sortBtn hide" aria-haspopup="menu" aria-expanded="false" title="Arrange cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="m3 16 4 4 4-4"/><path d="M14 6h7M14 12h5M14 18h3"/></svg><span id="sortLabel">Name A–Z</span><svg class="sortCaret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div id="sortMenu" class="colPick sortMenu" role="menu" aria-label="Arrange cards by"></div></div>
-      </div>
-      <div class="dashSearchRow">
-        <div class="searchWrap dashSearchWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="dashSearch" placeholder="Search items…" aria-label="Search items"></div>
-        <button id="batchDeleteBtn" type="button" class="btn small danger write" disabled title="Remove all checkbox-selected items from the catalog"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M6 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/><path d="M8 7v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7"/></svg><span id="batchDeleteLabel">Batch delete</span></button>
+        <div class="colWrap moreWrap"><button id="moreBtn" type="button" class="btn small moreBtn" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button><div id="moreMenu" class="colPick moreMenu" role="menu" aria-label="More actions">
+          <button id="printBtn" type="button" class="sortOpt moreOpt" role="menuitem" title="Print the reagent table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print</button>
+          <button id="expandAll" type="button" class="sortOpt moreOpt" role="menuitem" title="Open all items in a large window"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>Open all items</button>
+        </div></div>
       </div>
       <div id="items"></div>
       <button id="backToTop" type="button" class="backToTopBtn" title="Back to top" aria-label="Back to top" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span>Top</span></button>
@@ -2616,7 +2614,7 @@ function closeSortMenu(){$('#sortMenu').classList.remove('open');$('#sortBtn').s
 $('#sortBtn').onclick=e=>{e.stopPropagation();const open=!$('#sortMenu').classList.contains('open');renderSortMenu();$('#sortMenu').classList.toggle('open',open);$('#sortBtn').setAttribute('aria-expanded',String(open));if(open)fitSortMenu();if(open)($('#sortMenu .sortOpt[aria-checked=true]')||$('#sortMenu .sortOpt')).focus()};
 $('#sortMenu').addEventListener('click',e=>{const b=e.target.closest('.sortOpt');if(!b)return;const o=CARD_SORTS[+b.dataset.k];prefs.catSort={key:o.key,dir:o.dir};savePrefs();closeSortMenu();renderItems();renderAllModal();$('#sortBtn').focus()});
 $('#sortMenu').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const opts=[...$$('#sortMenu .sortOpt')],i=opts.indexOf(document.activeElement);opts[(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length].focus()});
-function renderItems(){$('#viewToggle').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.view===prefs.catView));$('#colBtn').classList.toggle('hide',prefs.catView!=='table');$('#sortBtn').classList.toggle('hide',prefs.catView==='table');$('#sortLabel').textContent=cardSortLabel();if(prefs.catView==='table')renderTableInto($('#items'));else renderCardsInto($('#items'));updateBatchDeleteBtn()}
+function renderItems(){$('#viewToggle').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.view===prefs.catView));$('#colBtn').classList.toggle('hide',prefs.catView!=='table');$('#sortBtn').classList.toggle('hide',prefs.catView==='table');$('#batchDeleteBtn').classList.toggle('hide',prefs.catView!=='table');$('#sortLabel').textContent=cardSortLabel();if(prefs.catView==='table')renderTableInto($('#items'));else renderCardsInto($('#items'));updateBatchDeleteBtn()}
 let allQuery='',allCat='';
 function fillAllCategory(){const sel=$('#allCategory');if(!sel)return;const cats=distinctCategories();sel.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(allCat&&!cats.includes(allCat))allCat='';sel.value=allCat}
 function renderAllModal(){if(!$('#allModal').classList.contains('open'))return;fillAllCategory();$('#allTitle').textContent=prefs.catView==='table'?'All items — table':'All items — cards';const el=$('#allBody'),rows=itemsView(allCat,allQuery);$('#allCount').textContent=`${rows.length} item${rows.length===1?'':'s'}`;if(prefs.catView==='table')renderTableInto(el,rows);else renderCardsInto(el,rows)}
@@ -3351,7 +3349,7 @@ function finishDashboardPrint(){
 }
 window.addEventListener('beforeprint',prepareDashboardPrint);
 window.addEventListener('afterprint',finishDashboardPrint);
-$('#printBtn').onclick=()=>{prepareDashboardPrint();window.print()};
+$('#printBtn').onclick=()=>{closeMoreMenu();prepareDashboardPrint();window.print()};
 /* ============ DATA ACTIONS ============ */
 $('#deleteAll').onclick=()=>{if(!st.owned)return toast('Enable editing to delete data');requireTypedConfirm('Delete all data?','Deleting ALL items and history is permanent. Type DELETE to continue.','DELETE',async()=>{db.items=[];db.transactions=[];if(await commit())toast('All data deleted',false,{title:'Deleted'})})};
 
@@ -4039,11 +4037,14 @@ $('#edit').onclick=()=>tryEnableEdit(false);
 $('#stop').onclick=()=>stopEditing();
 $('#viewToggle').querySelectorAll('button').forEach(b=>b.onclick=()=>{prefs.catView=b.dataset.view;savePrefs();renderItems();renderAllModal()});
 $('#colBtn').onclick=e=>{e.stopPropagation();$('#colPick').classList.toggle('open')};
-document.addEventListener('mousedown',e=>{$$('.colWrap').forEach(w=>{if(!w.contains(e.target)){const p=w.querySelector('.colPick');if(p)p.classList.remove('open')}});if(!e.target.closest('.notifWrap'))$('#notifPanel').classList.remove('open')});
+function closeMoreMenu(){$('#moreMenu').classList.remove('open');$('#moreBtn').setAttribute('aria-expanded','false')}
+$('#moreBtn').onclick=e=>{e.stopPropagation();const open=!$('#moreMenu').classList.contains('open');$('#moreMenu').classList.toggle('open',open);$('#moreBtn').setAttribute('aria-expanded',String(open));if(open)$('#moreMenu .moreOpt')?.focus()};
+document.addEventListener('mousedown',e=>{$$('.colWrap').forEach(w=>{if(!w.contains(e.target)){const p=w.querySelector('.colPick');if(p)p.classList.remove('open')}});if(!e.target.closest('.moreWrap'))$('#moreBtn')?.setAttribute('aria-expanded','false');if(!e.target.closest('.notifWrap'))$('#notifPanel').classList.remove('open')});
 function closeTransientPopups(){
   if($('#stockItemMenu')?.classList.contains('open'))closeStockMenu();
   ['#colorMenu','#bulkColorMenu','#colPick','#notifPanel','#helpPopover','#expiryPopover'].forEach(s=>$(s)?.classList.remove('open'));
   $$('.colPick.open,.comboWrap.open').forEach(el=>el.classList.remove('open'));
+  $('#moreBtn')?.setAttribute('aria-expanded','false');
   if(typeof bulkRefOpen!=='undefined'&&bulkRefOpen)closeBulkRefDropdown();
   $$('.helpDot.active').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-expanded','false')});
 }
@@ -4061,7 +4062,7 @@ document.addEventListener('keydown',e=>{
   }
   closeTransientPopups();
 });
-$('#expandAll').onclick=()=>{allQuery='';allCat=prefs.catFilter||'';const s=$('#allSearch');if(s)s.value='';fillAllCategory();$('#allModal').classList.add('open');renderAllModal();const pn=$('#allModal>.modal>.panel');if(pn)pn.scrollTop=0};
+$('#expandAll').onclick=()=>{closeMoreMenu();allQuery='';allCat=prefs.catFilter||'';const s=$('#allSearch');if(s)s.value='';fillAllCategory();$('#allModal').classList.add('open');renderAllModal();const pn=$('#allModal>.modal>.panel');if(pn)pn.scrollTop=0};
 let _allSearchT;$('#allSearch').oninput=()=>{clearTimeout(_allSearchT);_allSearchT=setTimeout(()=>{allQuery=$('#allSearch').value;renderAllModal();const pn=$('#allModal>.modal>.panel');if(pn)pn.scrollTop=0},140)};
 $('#allCategory').onchange=()=>{allCat=$('#allCategory').value;renderAllModal();const pn=$('#allModal>.modal>.panel');if(pn)pn.scrollTop=0};
 $('#allClose').onclick=()=>$('#allModal').classList.remove('open');

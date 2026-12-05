@@ -14,6 +14,43 @@ const groups = {
     check(out, '#items exists', $('#items'));
     check(out, 'window.desk defined', typeof window.desk === 'object');
   },
+
+  async toolbar(out) {
+    if (typeof go === 'function') go('dashboard');
+    const bar = $('.viewBar');
+    check(out, '.dashSearchRow removed', !$('.dashSearchRow'));
+    for (const id of ['#dashSearch', '#batchDeleteBtn', '#sortBtn', '#colBtn', '#moreBtn'])
+      check(out, `${id} inside .viewBar`, bar && $(id) && bar.contains($(id)));
+    for (const id of ['#printBtn', '#expandAll'])
+      check(out, `${id} inside #moreMenu`, $('#moreMenu') && $('#moreMenu').contains($(id)));
+    check(out, '#qlMode not in toolbar', !(bar && bar.querySelector('#qlMode')));
+    const more = $('#moreBtn'), menu = $('#moreMenu');
+    if (more && menu) {
+      more.click(); await tick();
+      check(out, '#moreBtn opens #moreMenu', menu.classList.contains('open'));
+      check(out, '#moreBtn aria-expanded=true when open', more.getAttribute('aria-expanded') === 'true');
+      document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      await tick();
+      check(out, 'outside mousedown closes #moreMenu', !menu.classList.contains('open'));
+      more.click(); await tick();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await tick();
+      check(out, 'Escape closes #moreMenu', !menu.classList.contains('open'));
+    }
+    const prev = prefs.catView;
+    prefs.catView = 'card'; renderItems(); await tick();
+    check(out, 'Batch delete hidden in card view', $('#batchDeleteBtn').classList.contains('hide'));
+    prefs.catView = 'table'; renderItems(); await tick();
+    check(out, 'Batch delete shown in table view', !$('#batchDeleteBtn').classList.contains('hide'));
+    prefs.catView = prev; renderItems();
+    if ($('#expandAll')) {
+      if (more && menu) { more.click(); await tick(); }
+      $('#expandAll').click(); await tick();
+      check(out, '#expandAll opens All items', $('#allModal').classList.contains('open'));
+      check(out, 'More menu closed after Open all items', !(menu && menu.classList.contains('open')));
+      $('#allClose').click(); await tick();
+    }
+  },
 };
 
 export async function run(group) {
