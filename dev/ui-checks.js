@@ -78,6 +78,12 @@ const groups = {
     ql.querySelector('[data-mode=fefo]').click(); await tick();
     check(out, 'FEFO click sets quickLogoutMode=fefo', db.settings.quickLogoutMode === 'fefo');
     if (prev !== 'fefo') ql.querySelector(`[data-mode=${prev}]`).click();
+    // Data replaced while Settings is open (Restore, or another computer's save).
+    go('settings'); await tick();
+    const was = db.settings.quickLogoutMode || 'fefo', other = was === 'fifo' ? 'fefo' : 'fifo';
+    db.settings.quickLogoutMode = other; render(); await tick();
+    check(out, 'Settings toggle follows data reload', ql.querySelector(`[data-mode=${other}]`).classList.contains('active'));
+    db.settings.quickLogoutMode = was; render(); go('dashboard');
   },
 
   async effects(out) {

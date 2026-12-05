@@ -2507,7 +2507,8 @@ function render(){
   _alertCache=null;
   statusUI();computeItemColors();renderCatControls();
   const activeView=document.querySelector('.view.active')?.id;
-  if(activeView==='dashboard'){renderItems();scheduleIdle(()=>{renderMonthly();renderExpiry();renderCover();renderStock()});scheduleFitChartRows();renderQuickLogout()}
+  if(activeView==='dashboard'){renderItems();scheduleIdle(()=>{renderMonthly();renderExpiry();renderCover();renderStock()});scheduleFitChartRows()}
+  renderQuickLogout();
   renderAllModal();
   if(activeView==='charts')renderChartsView();
   if(activeView==='activity')renderHist();
