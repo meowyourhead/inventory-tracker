@@ -194,9 +194,24 @@ fn run() -> Result<(), String> {
         });
     }
 
+    // WebView2 keeps rendering while the window is minimized unless the host
+    // hides it. Hiding it makes the page `document.hidden`, which stops CSS
+    // animation, timers and the theme backdrop until the window is restored.
+    let mut hidden_for_minimize = false;
+
     event_loop.run(move |event, _target, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
+            Event::WindowEvent {
+                event: WindowEvent::Resized(_),
+                ..
+            } => {
+                let minimized = window.is_minimized();
+                if minimized != hidden_for_minimize {
+                    hidden_for_minimize = minimized;
+                    let _ = webview.set_visible(!minimized);
+                }
+            }
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 ..

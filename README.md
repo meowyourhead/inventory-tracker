@@ -107,15 +107,21 @@ Running clients pick the release up on their next check.
 - Catalog items can be marked **No expiry**; their log-in form defaults to
   31 Dec 9999.
 - Every popup dialog closes with **Esc** without saving or applying changes.
-- Settings for theme, light/dark mode, font and font size. 14 themes are
-  included: Glass (default), Cyberpunk, Genshin, ZZZ, Azure, Mint, Indigo,
-  Nord, Slate, Dusk, Sangria, Claude, Liquid and Pink. Themes saved by
+- Settings for theme, light/dark mode, font and font size. 10 themes are
+  included: Glass (default), Cyberpunk, Genshin, ZZZ, Azure, Dusk, Sangria,
+  Claude, Liquid and Pink. Themes saved by
   older versions (Teal, Aurora, Sunset, Lavender, Gold, Forest, Emerald,
-  Crimson, Rose) are mapped to a current theme automatically; Forest and
+  Crimson, Rose, Mint, Indigo, Nord, Slate) are mapped to a current theme automatically; Forest and
   Emerald now map to Liquid. Cyberpunk and Genshin are faithful
   ports of the Kanban reference artstyle: Rajdhani + Share Tech Mono with
   crimson/cyan HUD styling, and HYWenHei + Alegreya Sans with slate panels,
   cream selection rows and gold diamonds; both use their own typefaces.
+  Genshin follows the game's pause menus: a hanging pennant sidebar, a dark
+  title band, framed panels and pill buttons with icon medallions (light mode
+  uses navy chrome over frosted blue paper). Its **Blurred backdrop** switch
+  (Settings → Appearance, Genshin only, stored per computer) shows a soft,
+  out-of-focus landscape behind the menus; it is off on Low graphics, and the
+  backdrop and animations stop while the window is minimized.
   There is no typeface picker: Claude uses Claude Sans, the rest SF Pro. ZZZ is a port of the Zenless UI component kit
   (ChrisChan13/zenless-ui): glossy black panels, hard black outlines, blue
   primary controls, checkerboard button fills, pill inputs, hazard striping,

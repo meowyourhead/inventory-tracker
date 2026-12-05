@@ -566,11 +566,17 @@ light/dark surface palette, then optional per-theme decoration. The DOM root
 gets `data-family="<theme id>"` and `data-mode="light|dark"`. No JS theming
 library is involved.
 
-- 14 themes: Glass (default), Cyberpunk, Genshin, ZZZ, Azure, Mint, Indigo,
-  Nord, Slate, Dusk, Sangria, Claude, Liquid, Pink.
+- 10 themes: Glass (default), Cyberpunk, Genshin, ZZZ, Azure, Dusk, Sangria,
+  Claude, Liquid, Pink.
 - Older themes were removed (Teal/`default`, Aurora, Sunset, Lavender, Gold,
   Forest, Emerald, Crimson, Rose; Forest and Emerald → Liquid, Crimson →
-  Sangria, Rose → Pink). Old saved ids are remapped by `OLD_MAP` in
+  Sangria, Rose → Pink; Mint → Liquid, Indigo → Dusk, Nord and Slate → Azure).
+- Category preset colours (`ITEM_COLORS`) are stored as canonical hex and
+  shown via `shownColor()` as `var(--ic-<hex>,<hex>)`, so a theme can restyle
+  them per mode in CSS (Genshin uses gamut-edge, game-like saturated colours:
+  bright in dark, deep in light). Auto-assigned colours are
+  `oklch(from hsl(...) …)` re-lit by `--ac-*` (category) / `--ai-*` (item);
+  with those unset they render unchanged. Old saved ids are remapped by `OLD_MAP` in
   `ui/index.html`, and `normalizeSettings()` falls back to `glass` for anything
   unknown, so existing `inventory.json` files keep loading.
 - Liquid replaces the old Emerald palette and follows Apple's Human Interface
@@ -605,6 +611,24 @@ library is involved.
   clearly behind the cream panels. Hovering an item card switches every child
   text style to the cream-row palette so labels, lots, dates and quick-logout
   stay readable.
+- Genshin makeover (the "Genshin makeover" CSS block, `--gm-*` tokens) restyles
+  it after the game's pause menus: `nav` is a hanging pennant drawn by
+  `nav::before` (frame) and `nav::after` (fill + sparkle) with a shared
+  clip-path; the active tab is a framed cream plate with a gold sparkle;
+  `.top` is a dark title band; `.btn` icons sit in round medallions (icon-only
+  buttons are excluded by `.logoutBtn`, `.tableQuickLogout` and
+  `[aria-label]`); dialog close buttons are cream circles. Light mode now uses
+  navy chrome, white rows and a frosted blue sky; the daily element survives as
+  the sky glow and accents. This overrides the golden light skies above.
+- Genshin blurred backdrop: `#genshinScene` is an inline vector landscape
+  (colours from `--gs-*`) blurred with a CSS filter under the starfield.
+  Shown when `data-gblur="on"` (localStorage `invGenshinBlur`, default on,
+  toggle `#genshinBlurToggle` in Settings, visible only on Genshin) and not on
+  Low graphics. Panels turn translucent and `.top`/`nav` get backdrop blur.
+- Minimized: `main.rs` hides the WebView on minimize (`webview.set_visible`),
+  so the page is `document.hidden`; `syncMotionPause` then sets
+  `data-motion-paused` and `data-app-hidden`, which pauses animations and
+  removes the backdrop and starfield layers until the window is restored.
 - ZZZ is a port of the Zenless UI component language
   (`https://github.com/ChrisChan13/zenless-ui` and
   `https://chrischan13.github.io/zenless-ui/#/component/backtop`): black glossy

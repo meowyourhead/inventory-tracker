@@ -34,10 +34,6 @@ html[data-family=cyberpunk]{--accent:#ff2e4d;--a2:#00e7ff;--radius:0;--radius-sm
 html[data-family=genshin]{--accent:#f0c24a;--a2:#4cc2f1;--radius:6px;--radius-sm:4px;accent-color:var(--accent)}
 html[data-family=zzz]{--accent:#008bff;--a2:#98eff0;--radius:6px;--radius-sm:6px;--zzz-blue:#008bff;--zzz-cyan:#98eff0;--zzz-yellow:#ffea00;--zzz-pink:#fe427e;--zzz-green:#91bc00;--zzz-btn-bg:#0b0b0b;--zzz-btn-fg:#fff;--zzz-btn-border:#333;accent-color:var(--accent)}
 html[data-family=azure]{--accent:#0d47a1;--a2:#2196f3}
-html[data-family=mint]{--accent:#109e82;--a2:#3ecfa6}
-html[data-family=indigo]{--accent:#3730a3;--a2:#6366f1}
-html[data-family=nord]{--accent:#5e81ac;--a2:#8fbcbc}
-html[data-family=slate]{--accent:#38506b;--a2:#5c9bd6}
 html[data-family=dusk]{--accent:#403d88;--a2:#8b639b}
 html[data-family=sangria]{--accent:#5d3140;--a2:#cf4173}
 html[data-family=claude]{--accent:#c96442;--a2:#d97757;--radius:12px;--radius-sm:8px}
@@ -52,8 +48,6 @@ html[data-family=azure][data-mode=dark]{--bg:#0a1322;--card:#131f33;--line:#2c3f
 /* v8.1 theme makeovers — per-theme light/dark surface palettes, with the
    accent brightened in dark mode so it glows on the deep surfaces. Bright
    dark accents carry dark lettering on solid accent surfaces (Sangria pattern). */
-html[data-family=mint][data-mode=light]{--bg:#eff9f5;--card:#ffffff;--line:#d5ebdf}
-html[data-family=mint][data-mode=dark]{--bg:#0a1512;--card:#11201b;--line:#1f3a32;--accent:#2dd4bf;--a2:#7fe8c8}
 /* Cyberpunk: direct port of the Kanban "Night City edge HUD" theme — Rajdhani
    and Share Tech Mono, black-cherry glass, crimson rails, cyan read-outs, cut
    corners, scanlines and a fixed HUD frame. The light variant is the reference
@@ -73,27 +67,26 @@ html[data-family=genshin][data-mode=light][data-genshin-element=pyro]{--g-elemen
 html[data-family=genshin][data-mode=light][data-genshin-element=cryo]{--g-element:#57aec6;--g-element-soft:#d3f5fc;--g-element-bright:#95e1ef;--g-element-deep:#1e5362;--g-glow:rgba(159,219,232,.4);--g-sky-1:#aef0ff;--g-sky-2:#87e2f5;--g-sky-3:#59cbe3}
 html[data-family=genshin][data-mode=dark]{--g-btn-bg:#ece5d8;--g-btn-fg:#3b4255}
 html[data-family=genshin][data-mode=light]{--g-btn-bg:#fff9ec;--g-btn-fg:#3b3831}
+/* Genshin category colours. Each preset (stored as its canonical hex) is shown
+   as a brightened pastel on the dark slate and a deep ink on the light paper,
+   pushed to the edge of the sRGB gamut at the lightness each mode needs, the
+   way the game's own elemental text colours glow on its slate panels. Auto
+   colours are re-lit in OKLCH (--ac-* / --ai-*) so they keep their chroma. */
+html[data-family=genshin][data-mode=dark]{--ic-0f766e:#1cf1d8;--ic-0369a1:#6ec9fe;--ic-15803d:#8efe62;--ic-7c3aed:#bfb1fe;--ic-e11d48:#fea0c6;--ic-ea580c:#fea96d;--ic-ca8a04:#fec850;--ic-9333ea:#fe96fb;--ic-556274:#aebfd8;--ic-0a84ff:#9ebbfe;--ic-be123c:#fea39d;--ic-047857:#1cf6a5;--ac-l:.84;--ac-c:.14;--ai-k:.4;--ai-o:.56;--ai-c:.13}
+html[data-family=genshin][data-mode=light]{--ic-0f766e:#0b7064;--ic-0369a1:#0a6a94;--ic-15803d:#127308;--ic-7c3aed:#743de0;--ic-e11d48:#bc0f72;--ic-ea580c:#9f4b09;--ic-ca8a04:#845c09;--ic-9333ea:#ac19ad;--ic-556274:#4a648b;--ic-0a84ff:#2953e8;--ic-be123c:#c61027;--ic-047857:#0a714d;--ac-l:.46;--ac-c:.15;--ai-k:.45;--ai-o:.15;--ai-c:.14}
+/* Genshin category pills carry the colour at full strength as the lettering,
+   over a faint tint of the darkest slate (dark) or the cream paper (light). */
+html[data-family=genshin][data-mode=dark] .categoryPill{background:color-mix(in srgb,var(--cat-color,#94a3b8) 16%,#2c3449);color:var(--cat-color,#94a3b8);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cat-color,#94a3b8) 45%,transparent)}
+html[data-family=genshin][data-mode=light] .categoryPill{background:color-mix(in srgb,var(--cat-color,#94a3b8) 10%,#fff9ec);color:var(--cat-color,#94a3b8);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cat-color,#94a3b8) 40%,transparent)}
 /* ZZZ: the Zenless Zone Zero component kit — black glossy media panels, blue
    primary controls, checkerboard button fills, heavy black outlines, pill
    inputs and diagonal hazard striping. */
 html[data-family=zzz][data-mode=dark]{--bg:#050506;--card:#151515;--line:#2d2d2d;--ink:#ffffff;--muted:#cfd0d6;--accent:#008bff;--a2:#98eff0;--good:#00cc0d;--warn:#ffc300;--bad:#ff574a;--soft:rgba(0,139,255,.17);--goodbg:rgba(0,204,13,.15);--warnbg:rgba(255,195,0,.17);--badbg:rgba(255,87,74,.16);--zzz-panel:#151515;--zzz-panel-2:#080808;--zzz-well:#101010;--zzz-input:#1c1c1c;--zzz-input-border:#353535;--zzz-border:#000;--zzz-grid:rgba(255,255,255,.05);--zzz-stripe:rgba(255,255,255,.035);--zzz-vignette:rgba(0,0,0,.5);--shadow-sm:0 1px 2px rgba(0,0,0,.5);--shadow-md:0 10px 24px rgba(0,0,0,.5);--shadow-lg:0 24px 54px rgba(0,0,0,.65)}
 html[data-family=zzz][data-mode=light]{--bg:#eef1f5;--card:#ffffff;--line:#c6ccd4;--ink:#000000;--muted:#2f333a;--accent:#006fc9;--a2:#0077d9;--good:#067a0d;--warn:#7d5b00;--bad:#a81b0d;--soft:rgba(0,111,201,.13);--goodbg:rgba(6,122,13,.12);--warnbg:rgba(125,91,0,.14);--badbg:rgba(168,27,13,.12);--zzz-panel:#ffffff;--zzz-panel-2:#e8ebf0;--zzz-well:#f1f3f6;--zzz-input:#f7f8fa;--zzz-input-border:#bcc3cc;--zzz-border:#0b0b0f;--zzz-grid:rgba(0,0,0,.05);--zzz-stripe:rgba(0,0,0,.035);--zzz-vignette:rgba(20,25,35,.1);--zzz-cyan:#075f78;--shadow-sm:0 1px 2px rgba(0,0,0,.16);--shadow-md:0 10px 24px rgba(20,30,50,.16);--shadow-lg:0 24px 54px rgba(20,30,50,.22)}
-html[data-family=indigo][data-mode=light]{--bg:#f3f4fb;--card:#ffffff;--line:#dfe2f5}
-html[data-family=indigo][data-mode=dark]{--bg:#0e0f24;--card:#171936;--line:#2b2e5c;--accent:#818cf8;--a2:#a5b4fc}
-html[data-family=nord][data-mode=light]{--bg:#eceff4;--card:#ffffff;--line:#d8dee9}
-html[data-family=nord][data-mode=dark]{--bg:#2e3440;--card:#3b4252;--line:#4c566a;--accent:#88c0d0;--a2:#a3be8c}
-html[data-family=slate][data-mode=light]{--bg:#f3f5f7;--card:#ffffff;--line:#dee3ea}
-html[data-family=slate][data-mode=dark]{--bg:#14181d;--card:#1c222a;--line:#2e3844;--accent:#7fa8cc;--a2:#9cc4e4}
 html[data-family=liquid][data-mode=light]{--bg:#e7eef9;--card:#f8fbff;--ink:#0a1424;--muted:#5a6b82;--line:#ccd9e9;--accent:#0071e3;--a2:#3fb6ff;--good:#1c8a43;--warn:#a85b00;--bad:#d61b2c;--soft:rgba(0,113,227,.12);--goodbg:rgba(28,138,67,.13);--warnbg:rgba(168,91,0,.14);--badbg:rgba(214,27,44,.12);--liq-rim:rgba(255,255,255,.76);--liq-glow:rgba(0,113,227,.24);--shadow-sm:0 1px 2px rgba(20,45,80,.10);--shadow-md:0 18px 40px -18px rgba(20,45,80,.36),0 2px 8px -2px rgba(20,45,80,.12);--shadow-lg:0 34px 80px -24px rgba(20,45,80,.46)}
 html[data-family=liquid][data-mode=dark]{--bg:#050910;--card:#111a28;--ink:#f2f6fc;--muted:#9fb0c7;--line:rgba(255,255,255,.14);--accent:#0a84ff;--a2:#64d2ff;--good:#30d158;--warn:#ffd60a;--bad:#ff453a;--soft:rgba(10,132,255,.18);--goodbg:rgba(48,209,88,.16);--warnbg:rgba(255,214,10,.16);--badbg:rgba(255,69,58,.17);--liq-rim:rgba(255,255,255,.20);--liq-glow:rgba(10,132,255,.38);--shadow-sm:0 1px 2px rgba(0,0,0,.45);--shadow-md:0 20px 48px -20px rgba(0,0,0,.8),0 4px 14px -4px rgba(0,0,0,.5);--shadow-lg:0 38px 90px -26px rgba(0,0,0,.9)}
 /* Dark ink on the bright dark-mode accent surfaces of the reworked themes. */
-html[data-family=mint][data-mode=dark] .btn.primary,html[data-family=mint][data-mode=dark] .pager button.active,html[data-family=mint][data-mode=dark] .scanActions .btn{color:#101826}
-html[data-family=indigo][data-mode=dark] .btn.primary,html[data-family=indigo][data-mode=dark] .pager button.active,html[data-family=indigo][data-mode=dark] .scanActions .btn{color:#101826}
-html[data-family=nord][data-mode=dark] .btn.primary,html[data-family=nord][data-mode=dark] .pager button.active,html[data-family=nord][data-mode=dark] .scanActions .btn{color:#101826}
-html[data-family=slate][data-mode=dark] .btn.primary,html[data-family=slate][data-mode=dark] .pager button.active,html[data-family=slate][data-mode=dark] .scanActions .btn{color:#101826}
-html[data-family=genshin][data-mode=dark] .btn.primary,html[data-family=genshin][data-mode=dark] .pager button.active,html[data-family=genshin][data-mode=dark] .scanActions .btn{color:#2a2418}
-html[data-family=mint][data-mode=dark] .logoutBtn,html[data-family=indigo][data-mode=dark] .logoutBtn,html[data-family=nord][data-mode=dark] .logoutBtn,html[data-family=slate][data-mode=dark] .logoutBtn{color:#101826!important}
-html[data-family=mint][data-mode=dark] ::selection,html[data-family=indigo][data-mode=dark] ::selection,html[data-family=nord][data-mode=dark] ::selection,html[data-family=slate][data-mode=dark] ::selection{color:#101826}
+html[data-family=genshin][data-mode=dark] .btn.primary,html[data-family=genshin][data-mode=dark] .scanActions .btn{color:#2a2418}
 html[data-family=liquid][data-mode=dark] .quickEntry{color:#fff!important}
 html[data-family=liquid] ::selection{background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--ink)}
 html[data-family=genshin][data-mode=dark] .logoutBtn,html[data-family=genshin][data-mode=dark] .quickEntry{color:#2a2418!important}
@@ -465,8 +458,93 @@ html[data-family=genshin] .swatch:hover,html[data-family=genshin] .fontOpt:hover
 html[data-family=genshin] .pager button{background:var(--g-btn-bg);color:var(--g-btn-fg);border-color:color-mix(in srgb,var(--g-element-deep) 24%,transparent)}
 html[data-family=genshin] .pager button.active{background:var(--g-element-deep);color:#fff9ec;border-color:var(--g-element-deep)}
 html[data-family=genshin] .pager button:hover:not(:disabled){background:var(--g-element-deep);color:#fff9ec;border-color:var(--g-element-deep)}
+/* Genshin page indicators: firm numerals on a clear chip, and the current page
+   as a solid medallion — gold on the dark slate, deep element ink on paper. */
+html[data-family=genshin] .pager button{font-size:12px;font-weight:600}
+html[data-family=genshin] .pager button:disabled{opacity:.5}
+html[data-family=genshin][data-mode=dark] .pager button{background:#2c3449;color:#f3ecdd;border-color:rgba(243,236,221,.42)}
+html[data-family=genshin][data-mode=dark] .pager button:hover:not(:disabled){background:#ece5d8;color:#2a2418;border-color:#ece5d8}
+html[data-family=genshin][data-mode=dark] .pager button.active,html[data-family=genshin][data-mode=dark] .pager button.active:hover{background:#f0c24a;color:#2a2418;border-color:#ffd76a;font-weight:700;box-shadow:0 0 0 2px rgba(240,194,74,.32),0 0 12px rgba(255,201,74,.45)}
+html[data-family=genshin][data-mode=dark] .pager .muted{color:#f3ecdd}
+html[data-family=genshin][data-mode=light] .pager button{background:#fff9ec;color:#3b3831;border-color:color-mix(in srgb,var(--g-element-deep) 48%,transparent)}
+html[data-family=genshin][data-mode=light] .pager button.active,html[data-family=genshin][data-mode=light] .pager button.active:hover{background:var(--g-element-deep);color:#fff9ec;border-color:var(--g-element-deep);font-weight:700;box-shadow:0 0 0 2px color-mix(in srgb,var(--g-element-deep) 28%,transparent)}
+html[data-family=genshin][data-mode=light] .pager .muted{color:var(--ink)}
 html[data-family=genshin] .helpDot:hover{background:var(--g-cream);color:var(--g-cream-text);border-color:var(--g-cream)}
 html[data-family=genshin] nav button:active{transform:scale(.985)}
+/* ---------------------------------------------------------------------------
+   Genshin makeover — the game's pause menus: framed panels floating over an
+   out-of-focus world. The side navigation is a hanging pennant with a sparkle
+   at its tip; the chosen tab is a framed cream plate; the top bar is a dark
+   title band; buttons are pills carrying a small icon medallion. Light mode
+   follows the frosted snow menus: navy chrome, cream plates, white rows. */
+html[data-family=genshin]{--gm-sparkle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z' fill='%23ece5d8'/%3E%3C/svg%3E");--gm-sparkle-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z' fill='%23ffe3a1'/%3E%3C/svg%3E")}
+html[data-family=genshin][data-mode=dark]{--g-panel:rgba(40,47,67,.9);--g-panel-solid:#2c3449;--gm-frame:rgba(236,229,216,.42);--gm-frame-soft:rgba(236,229,216,.15);--gm-band:linear-gradient(180deg,rgba(18,23,37,.95),rgba(32,39,57,.88));--gm-pennant:linear-gradient(180deg,rgba(34,41,60,.96),rgba(50,59,82,.94));--gm-pennant-line:rgba(236,229,216,.55);--gm-nav-ink:#e7e1d3;--gm-plate:#ece5d8;--gm-plate-ink:#363d50;--gm-medal:#363d50;--gm-medal-ink:#ffd780;--gm-title:#fffaf0;--gm-gold:#ffd780;--gm-ribbon:rgba(16,21,34,.5);--gs-sky1:#141b31;--gs-sky2:#2e3e64;--gs-sky3:#6e7ea5;--gs-glow:#f3d9a0;--gs-cloud:#8e9fc6;--gs-m1:#4c5d86;--gs-m2:#37466b;--gs-m3:#242e49;--gs-fg:#1a2136;--gs-snow:#b9c6e2;--gs-lamp:#ffcf7a}
+html[data-family=genshin][data-mode=light]{--ink:#2b3651;--muted:#55617b;--line:rgba(61,74,107,.2);--g-panel:rgba(239,242,248,.94);--g-panel-solid:#eef2f8;--g-row:#ffffff;--card:#ffffff;--g-head:#e2e8f1;--g-bar:rgba(61,74,107,.08);--g-input:#ffffff;--g-circle:#3d4a6b;--g-circle-text:#ffffff;--g-btn-bg:#3d4a6b;--g-btn-fg:#ffffff;--gm-frame:rgba(61,74,107,.42);--gm-frame-soft:rgba(61,74,107,.18);--gm-band:linear-gradient(180deg,rgba(251,252,254,.92),rgba(236,240,247,.86));--gm-pennant:linear-gradient(180deg,#4a5982,#3b486b);--gm-pennant-line:rgba(255,255,255,.6);--gm-nav-ink:#eef2fa;--gm-plate:#fbf7ee;--gm-plate-ink:#2f3b59;--gm-medal:#f3ecdd;--gm-medal-ink:#3d4a6b;--gm-title:#25304b;--gm-gold:var(--g-element-deep);--gm-ribbon:rgba(61,74,107,.07);--gs-sky1:#bccfea;--gs-sky2:#dbe6f4;--gs-sky3:#f2eee5;--gs-glow:var(--g-element-soft);--gs-cloud:#ffffff;--gs-m1:#a6b9d6;--gs-m2:#8da3c6;--gs-m3:#6b82aa;--gs-fg:#596c92;--gs-snow:#f5f8fc;--gs-lamp:var(--g-element-bright)}
+/* Frosted panels while the blurred landscape is showing. */
+html[data-family=genshin][data-mode=dark][data-gblur=on]:not([data-graphics=low]){--g-panel:rgba(34,41,60,.8)}
+html[data-family=genshin][data-mode=light][data-gblur=on]:not([data-graphics=low]){--g-panel:rgba(241,244,250,.84)}
+html[data-family=genshin][data-gblur=on]:not([data-graphics=low]) body::before{background-color:rgba(16,22,38,.16)}
+html[data-family=genshin][data-mode=light][data-gblur=on]:not([data-graphics=low]) body::before{background-color:rgba(255,255,255,.1)}
+/* Light sky without the landscape: frosted blue paper with the day's element as a glow. */
+html[data-family=genshin][data-mode=light] body{background:radial-gradient(55% 45% at 86% 8%,color-mix(in srgb,var(--g-element-soft) 85%,transparent),transparent 72%),radial-gradient(50% 40% at 8% 92%,color-mix(in srgb,var(--g-element-soft) 55%,transparent),transparent 70%),linear-gradient(180deg,#d6e2f1 0%,#e9eef6 48%,#f4efe4 100%)}
+html:not([data-family=genshin]) #genshinBlurRow{display:none}
+/* Title band. */
+html[data-family=genshin]:is([data-mode=dark],[data-mode=light]) .top{background:var(--gm-band);border-bottom:1px solid var(--gm-frame-soft);box-shadow:0 6px 22px rgba(10,14,26,.3)}
+html[data-family=genshin][data-mode=light] .top{box-shadow:0 4px 18px rgba(50,65,100,.12)}
+html[data-family=genshin][data-gblur=on]:not([data-graphics=low]) .top{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html[data-family=genshin] #main .top .brandtext{color:var(--gm-gold);font-size:15px;letter-spacing:.02em;text-shadow:0 0 14px color-mix(in srgb,var(--gm-gold) 30%,transparent)}
+html[data-family=genshin][data-mode=light] #main .top .brandtext{color:var(--gm-title);text-shadow:none}
+html[data-family=genshin][data-mode=light] #main .top .brandtext::before{color:var(--g-element-deep)}
+html[data-family=genshin] .top .iconBtn{background:transparent;color:var(--gm-plate);border:1.5px solid color-mix(in srgb,var(--gm-plate) 55%,transparent)}
+html[data-family=genshin] .top .iconBtn:hover{background:var(--gm-plate);color:var(--gm-plate-ink);border-color:var(--gm-plate);box-shadow:0 0 0 3px color-mix(in srgb,var(--gm-plate) 25%,transparent)}
+html[data-family=genshin][data-mode=light] .top .iconBtn{background:#3d4a6b;color:#fff;border-color:#3d4a6b}
+html[data-family=genshin][data-mode=light] .top .iconBtn:hover{background:#fff;color:#3d4a6b;border-color:#3d4a6b;box-shadow:0 0 0 3px rgba(61,74,107,.18)}
+html[data-family=genshin] .winBtn{color:color-mix(in srgb,var(--gm-plate) 80%,transparent)}
+html[data-family=genshin][data-mode=light] .winBtn{color:#3d4a6b}
+html[data-family=genshin] .winBtn.close{color:var(--gm-plate-ink);background:radial-gradient(circle,var(--gm-plate) 0 10px,color-mix(in srgb,var(--gm-plate-ink) 55%,transparent) 10.5px 11.5px,transparent 12px)}
+html[data-family=genshin][data-mode=light] .winBtn.close{background:radial-gradient(circle,#3d4a6b 0 10px,rgba(61,74,107,.25) 10.5px 12px,transparent 12.5px);color:#fff}
+html[data-family=genshin] .winBtn.close:hover{color:#fff;background:radial-gradient(circle,#d5503f 0 10px,rgba(213,80,63,.4) 10.5px 12px,transparent 12.5px)}
+/* Hanging pennant navigation. */
+html[data-family=genshin] aside{background:transparent;border-right:0;padding:0 12px 14px 10px}
+html[data-family=genshin] nav{position:relative;z-index:0;isolation:isolate;gap:5px;padding:18px 9px 64px}
+html[data-family=genshin] nav::before,html[data-family=genshin] nav::after{content:'';position:absolute;z-index:-1;pointer-events:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 38px),50% 100%,0 calc(100% - 38px))}
+html[data-family=genshin] nav::before{inset:0;background:var(--gm-pennant-line)}
+html[data-family=genshin] nav::after{inset:0 1.5px 2px;background:var(--gm-sparkle) no-repeat 50% calc(100% - 15px)/20px 20px,var(--gm-pennant);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+html[data-family=genshin][data-gblur=on]:not([data-graphics=low]) nav::after{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html[data-family=genshin] nav button{color:var(--gm-nav-ink);font-size:13.5px;font-weight:600;border-radius:3px;padding:10px 12px}
+html[data-family=genshin] nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+html[data-family=genshin] nav button.active,html[data-family=genshin] nav button.active:hover{background:var(--gm-plate);color:var(--gm-plate-ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--gm-plate),inset 0 0 0 3px color-mix(in srgb,var(--gm-plate-ink) 30%,transparent),0 0 0 1px rgba(255,255,255,.9),0 4px 14px rgba(8,12,24,.38)}
+html[data-family=genshin] nav button.active::after{content:'';position:absolute;right:-16px;top:50%;width:13px;height:13px;margin-top:-6.5px;background:var(--gm-sparkle-gold) center/contain no-repeat;filter:drop-shadow(0 0 4px rgba(255,214,140,.9));pointer-events:none}
+/* Framed panels and rows. */
+html[data-family=genshin] .card{border-radius:4px;border:1px solid var(--gm-frame-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px rgba(8,12,24,.32)}
+html[data-family=genshin][data-mode=light] .card{box-shadow:0 10px 26px rgba(50,65,100,.13)}
+html[data-family=genshin] .card.item{border-radius:3px;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:none}
+html[data-family=genshin][data-mode=light] .card.item{border-color:rgba(61,74,107,.16);box-shadow:0 1px 2px rgba(50,65,100,.06)}
+html[data-family=genshin] .card.item:hover,html[data-family=genshin] .card.item:focus-visible{box-shadow:inset 0 0 0 2px var(--g-row-hl),inset 0 0 0 3px color-mix(in srgb,var(--g-row-hl-text) 22%,transparent),0 0 0 1px rgba(255,255,255,.9),0 8px 20px rgba(8,12,24,.34)}
+html[data-family=genshin] .modal{border:1px solid var(--gm-frame);border-radius:6px;box-shadow:inset 0 0 0 4px var(--g-panel-solid),inset 0 0 0 5px var(--gm-frame-soft),0 30px 80px rgba(8,12,24,.5)}
+html[data-family=genshin][data-mode=light] .modal{box-shadow:inset 0 0 0 4px var(--g-panel-solid),inset 0 0 0 5px var(--gm-frame-soft),0 26px 70px rgba(40,55,90,.3)}
+/* Headings: bright titles, ribbon section labels with a diamond at each end. */
+html[data-family=genshin] .hd h2,html[data-family=genshin] .hd h3{color:var(--gm-title)}
+html[data-family=genshin][data-mode=dark] .hd h2,html[data-family=genshin][data-mode=dark] .hd h3{text-shadow:0 1px 3px rgba(0,0,0,.35)}
+html[data-family=genshin] .setCard h3,html[data-family=genshin] .card.panel>h3{gap:10px;padding:6px 12px;background:var(--gm-ribbon);border:1px solid var(--gm-frame);border-radius:2px;color:var(--gm-title)}
+html[data-family=genshin] .setCard h3::before,html[data-family=genshin] .card.panel>h3::before,html[data-family=genshin] .setCard h3::after,html[data-family=genshin] .card.panel>h3::after{content:'';flex:none;width:6px;height:6px;border:0;transform:rotate(45deg);background:var(--gm-frame)}
+html[data-family=genshin] .setCard h3::after,html[data-family=genshin] .card.panel>h3::after{margin-left:auto}
+html[data-family=genshin] .panelTitle h3{color:var(--gm-title)}
+/* Pill buttons with a dark icon medallion (light: cream medallion on navy). */
+html[data-family=genshin] .btn:not(.logoutBtn,.tableQuickLogout,[aria-label])>svg:first-child{box-sizing:content-box;width:12px;height:12px;padding:4.5px;margin:-4px 0 -4px -7px;border-radius:50%;background:var(--gm-medal);color:var(--gm-medal-ink);stroke:var(--gm-medal-ink)}
+/* Dialog close: the game's cream round close button. */
+html[data-family=genshin] .btn.quiet.small[aria-label=Close]{width:30px;height:30px;padding:0;justify-content:center;border-radius:50%;background:var(--gm-plate);color:var(--gm-plate-ink);border:1.5px solid color-mix(in srgb,var(--gm-plate-ink) 55%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--gm-plate) 35%,transparent)}
+html[data-family=genshin] .btn.quiet.small[aria-label=Close] svg{stroke:currentColor;stroke-width:2.6;width:13px;height:13px}
+html[data-family=genshin] .btn.quiet.small[aria-label=Close]:hover{background:#d5503f;color:#fff;border-color:#d5503f}
+html[data-family=genshin][data-mode=light] .btn.quiet.small[aria-label=Close]{background:#3d4a6b;color:#fff;border-color:#3d4a6b;box-shadow:0 0 0 2px rgba(61,74,107,.2)}
+html[data-family=genshin][data-mode=light] .btn:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--g-element) 25%,transparent)}
+/* Tables and the light-mode toggles. */
+html[data-family=genshin][data-mode=dark] th{background:rgba(16,21,34,.42);color:#ece5d8}
+html[data-family=genshin][data-mode=light] th{color:var(--gm-title)}
+html[data-family=genshin][data-mode=light] :is(.segToggle,.tabs){background:#fff;border-color:rgba(61,74,107,.28)}
+html[data-family=genshin][data-mode=light] :is(.segToggle,.tabs) button.active{background:#3d4a6b;color:#fff;box-shadow:inset 0 0 0 2px #3d4a6b,inset 0 0 0 3px rgba(255,255,255,.35)}
+html[data-family=genshin][data-mode=light] .switch input:checked+.track{background:#3d4a6b}
+html[data-family=genshin][data-mode=dark] .switch input:checked+.track{background:#f0c24a}
 /* ---------------------------------------------------------------- ZZZ
    Port of the Zenless Zone Zero component language: glossy black panels with
    hard black outlines, blue primary actions, checkerboard button texture,
@@ -550,6 +628,13 @@ html[data-family=cyberpunk] .brandtext::after{animation:cp-flicker 7s steps(1) i
 @keyframes cp-flicker{0%,94%,100%{opacity:1}95%{opacity:.4}96%{opacity:.9}97%{opacity:.55}}
 #genshinStars{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:layout paint style}
 html[data-family=genshin] #genshinStars{display:block}
+/* Genshin blurred backdrop: a vector landscape, rasterised once and blurred,
+   sitting under the starfield. Off on Low graphics and while minimized. */
+#genshinScene{display:none;position:fixed;inset:-48px;z-index:0;pointer-events:none;overflow:hidden}
+#genshinScene svg{display:block;width:100%;height:100%;filter:blur(13px) saturate(1.12);transform:translateZ(0)}
+html[data-family=genshin][data-mode=dark] #genshinScene svg{filter:blur(13px) saturate(1.1) brightness(.86)}
+html[data-family=genshin][data-gblur=on] #genshinScene{display:block}
+html[data-graphics=low] #genshinScene,html[data-app-hidden="1"] #genshinScene,html[data-app-hidden="1"] #genshinStars{display:none!important}
 .gsDrift{position:absolute;left:var(--x);top:var(--y);animation:gs-drift var(--dr) linear var(--tdelay) 1}
 .gsDrift.gsStill{animation:none}
 .gsStar{position:absolute;left:0;top:0;width:var(--size);height:var(--size);margin:calc(var(--size) * -.5);opacity:var(--lo);pointer-events:none}
@@ -1985,6 +2070,7 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
             </div>
             <div class="appearanceOptions">
               <label class="switch"><input id="motionToggle" type="checkbox"><span class="track"></span><span class="swLbl">Motion override</span></label>
+              <div id="genshinBlurRow" class="graphicsRow"><label class="switch"><input id="genshinBlurToggle" type="checkbox"><span class="track"></span><span class="swLbl">Blurred backdrop</span></label><button type="button" class="helpDot" data-help="Genshin theme only. Shows a soft, out-of-focus landscape behind the menus, like the game&#39;s pause screens, with frosted panels over it. Turned off automatically when Graphics is set to Low. This preference is stored on this computer only." aria-expanded="false">?</button></div>
               <div class="graphicsRow"><span class="grLabel">Graphics</span><div id="graphicsMode" class="segToggle" role="group" aria-label="Graphics quality"><button type="button" data-graphics="low" aria-pressed="false">Low</button><button type="button" data-graphics="high" aria-pressed="true">High</button></div><button type="button" class="helpDot" data-help="Low turns off decorative overlays, blur, shadows and theme animation for slower computers. High shows the full theme. This preference is stored on this computer only." aria-expanded="false">?</button></div>
             </div>
           </div>
@@ -2034,8 +2120,8 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
     </section>
   </main>
 </div>
-<div id="genshinStars" aria-hidden="true"></div>
-<div id="itemModal" class="modalbg">
+<div id="genshinScene" aria-hidden="true"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gs-sky1)"/><stop offset=".55" style="stop-color:var(--gs-sky2)"/><stop offset="1" style="stop-color:var(--gs-sky3)"/></linearGradient><radialGradient id="gsGlow"><stop offset="0" style="stop-color:var(--gs-glow);stop-opacity:.95"/><stop offset=".45" style="stop-color:var(--gs-glow);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--gs-glow);stop-opacity:0"/></radialGradient></defs><rect width="1600" height="1000" fill="url(#gsSky)"/><circle cx="1130" cy="300" r="470" fill="url(#gsGlow)"/><g style="fill:var(--gs-cloud)" opacity=".55"><ellipse cx="300" cy="210" rx="260" ry="46"/><ellipse cx="520" cy="250" rx="200" ry="34"/><ellipse cx="1350" cy="170" rx="240" ry="40"/><ellipse cx="980" cy="420" rx="300" ry="30"/></g><path style="fill:var(--gs-m1)" d="M0 560 L120 470 L210 520 L330 410 L450 500 L560 430 L690 520 L820 380 L930 470 L1060 400 L1190 500 L1300 430 L1430 510 L1600 440 V1000 H0Z"/><path style="fill:var(--gs-m2)" d="M0 660 L160 580 L300 640 L430 560 L620 650 L760 600 L900 680 L1100 590 L1260 660 L1420 600 L1600 650 V1000 H0Z"/><g style="fill:var(--gs-m3)"><path d="M380 1000 V700 L470 690 L560 705 L640 700 V1000Z"/><rect x="498" y="420" width="34" height="290"/><path d="M490 424 L515 330 L540 424Z"/><rect x="560" y="520" width="22" height="190"/><path d="M554 524 L571 466 L588 524Z"/><path d="M640 640 L1000 600 L1000 612 L640 652Z"/></g><g style="fill:var(--gs-lamp)"><circle cx="515" cy="470" r="5"/><circle cx="515" cy="540" r="4"/><circle cx="571" cy="580" r="4"/><circle cx="860" cy="618" r="3"/></g><g style="fill:var(--gs-m3)"><path d="M1060 1000 V720 L1180 700 L1330 735 L1600 700 V1000Z"/><path d="M1200 720 L1225 620 L1250 720Z"/><path d="M1240 725 L1270 600 L1300 725Z"/><path d="M1300 730 L1322 650 L1344 730Z"/><path d="M1420 715 L1450 590 L1480 715Z"/><path d="M1490 712 L1515 630 L1540 712Z"/></g><path style="fill:var(--gs-fg)" d="M0 860 C240 820 420 900 700 870 C980 840 1240 900 1600 850 V1000 H0Z"/><path style="fill:var(--gs-snow)" opacity=".55" d="M0 930 C300 900 560 960 860 935 C1160 910 1360 950 1600 925 V1000 H0Z"/></svg></div>
+<div id="genshinStars" aria-hidden="true"></div><div id="itemModal" class="modalbg">
   <div class="modal">
     <div class="hd"><div><h2 id="mTitle"></h2><span id="mSub" class="muted"></span><div id="mExpMeta" class="mSubMeta"></div></div><div class="grow"></div>
       <label class="switch"><input id="showRemoved" type="checkbox"><span class="track"></span><span class="swLbl">History</span></label>
@@ -2298,15 +2384,13 @@ const FAMILIES=[
   {id:'genshin',label:'Genshin',defaultMode:'dark',a:'#f0c24a',a2:'#4c5b6e',swatch:'linear-gradient(135deg,#4c5b6e,#3d4658 38%,#44506a 58%,#ece5d8 78%,#f0c24a)',logo:'/theme/genshin-logo.svg',logoBg:'linear-gradient(135deg,#4c5b6e,#3d4658 48%,#ece5d8)',logoColor:'linear-gradient(90deg,#f7ecda,#d3bc8e 60%,#f0c24a)'},
   {id:'zzz',label:'ZZZ',defaultMode:'dark',a:'#008bff',a2:'#98eff0',swatch:'linear-gradient(135deg,#050506,#1c1c1c 48%,#008bff 76%,#98eff0)',logo:'/theme/zzz-logo.png',logoBg:'repeating-linear-gradient(40deg,#080808 0 9px,#171717 9px 18px)',logoColor:'#f5f5f6'},
   {id:'azure',label:'Azure',a:'#0d47a1',a2:'#2196f3'},
-  {id:'mint',label:'Mint',a:'#109e82',a2:'#3ecfa6'},{id:'indigo',label:'Indigo',a:'#3730a3',a2:'#6366f1'},
-  {id:'nord',label:'Nord',a:'#5e81ac',a2:'#8fbcbc'},{id:'slate',label:'Slate',a:'#38506b',a2:'#5c9bd6'},
   {id:'dusk',label:'Dusk',a:'#403d88',a2:'#8b639b',swatch:'linear-gradient(135deg,#f8b2b2,#af719d 35%,#8b639b 70%,#403d88)'},
   {id:'sangria',label:'Sangria',a:'#cf4173',a2:'#f39399',swatch:'linear-gradient(135deg,#f6d8bd,#f39399 35%,#cf4173 68%,#5d3140)'},{id:'claude',label:'Claude',a:'#c96442',a2:'#d97757',swatch:'linear-gradient(135deg,#faf9f5 0%,#f0eee6 38%,#d97757 70%,#c96442 86%,#30302e)'},
   {id:'liquid',label:'Liquid',defaultMode:'dark',a:'#0071e3',a2:'#64d2ff',swatch:'linear-gradient(135deg,#f6fbff,#a9c9ff 30%,#0071e3 66%,#64d2ff)'},
   {id:'pink',label:'Pink',a:'#db2777',a2:'#f9a8d4'}
 ];
 const FAMILY_IDS=new Set(FAMILIES.map(f=>f.id));
-const OLD_MAP={light:['glass','light'],dark:['glass','dark'],teal:['glass','light'],default:['glass','light'],midnight:['indigo','dark'],slate:['slate','light'],ocean:['azure','light'],forest:['liquid','light'],emerald:['liquid','light'],crimson:['sangria','light'],sunset:['sangria','light'],rose:['pink','light'],claude:['claude','light'],fantasy:['liquid','light'],cyber:['cyberpunk','dark'],cyberpunk:['cyberpunk','dark'],space:['dusk','dark'],contrast:['liquid','dark'],aurora:['dusk','dark'],nord:['nord','dark'],sand:['sangria','light'],mint:['mint','light'],grape:['dusk','light'],glass:['glass','light'],copper:['sangria','light'],gold:['sangria','light'],lavender:['pink','light']};
+const OLD_MAP={light:['glass','light'],dark:['glass','dark'],teal:['glass','light'],default:['glass','light'],midnight:['dusk','dark'],indigo:['dusk','light'],slate:['azure','light'],ocean:['azure','light'],forest:['liquid','light'],emerald:['liquid','light'],crimson:['sangria','light'],sunset:['sangria','light'],rose:['pink','light'],claude:['claude','light'],fantasy:['liquid','light'],cyber:['cyberpunk','dark'],cyberpunk:['cyberpunk','dark'],space:['dusk','dark'],contrast:['liquid','dark'],aurora:['dusk','dark'],nord:['azure','dark'],sand:['sangria','light'],mint:['liquid','light'],grape:['dusk','light'],glass:['glass','light'],copper:['sangria','light'],gold:['sangria','light'],lavender:['pink','light']};
 const CARDBG={light:'#ffffff',dark:'#18212f'};
 const SA={none:{label:'No verification',cls:''},ltl:{label:'LTL verification',cls:'ltl'},qc:{label:'QC verification',cls:'qc'}};
 function saPill(v){const s=SA[v||'none']||SA.none;return s.cls?`<span class="pill ${s.cls}">${s.label}</span>`:`<span class="muted">${s.label}</span>`}
@@ -2371,12 +2455,14 @@ function computeItemColors(){
   const groups={};db.items.forEach(i=>{const c=catOf(i);(groups[c]=groups[c]||[]).push(i)});
   const cats=Object.keys(groups).sort((a,b)=>a.localeCompare(b));itemColorMap={};itemHueMap={};categoryColorMap={};
   cats.forEach((cat,ci)=>{const hue=(ci*137.508)%360;const list=groups[cat].slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));const n=list.length;
-    const explicit=list.find(it=>it.color);categoryColorMap[cat]=explicit?explicit.color:`hsl(${hue.toFixed(1)} 58% 42%)`;
-    list.forEach((it,j)=>{const t=n>1?j/(n-1):0.5;itemColorMap[it.id]=`hsl(${hue.toFixed(1)} ${58+(j%2)*10}% ${(64-t*30).toFixed(1)}%)`;itemHueMap[it.id]=hue})});
+    const explicit=list.find(it=>it.color);categoryColorMap[cat]=explicit?shownColor(explicit.color):`oklch(from hsl(${hue.toFixed(1)} 58% 42%) var(--ac-l,l) var(--ac-c,c) h)`;
+    list.forEach((it,j)=>{const t=n>1?j/(n-1):0.5;itemColorMap[it.id]=`oklch(from hsl(${hue.toFixed(1)} ${58+(j%2)*10}% ${(64-t*30).toFixed(1)}%) calc(l * var(--ai-k,1) + var(--ai-o,0)) var(--ai-c,c) h)`;itemHueMap[it.id]=hue})});
 }
-function itemColor(id){const it=item(id);return it?.color||itemColorMap[id]||'#94a3b8'}
+/* Preset colours are stored as canonical hex and shown through --ic-* so a theme can restyle them per light/dark mode; auto colours re-light via --ac-* / --ai-*. */
+function shownColor(c){const k=String(c||'').toLowerCase();return ITEM_COLORS.includes(k)?`var(--ic-${k.slice(1)},${k})`:c}
+function itemColor(id){const it=item(id);return it?.color?shownColor(it.color):itemColorMap[id]||'#94a3b8'}
 function categoryColor(cat){return categoryColorMap[cat]||'#94a3b8'}function categoryPill(i){const cat=catOf(i);return `<span class="categoryPill" style="--cat-color:${categoryColor(cat)}">${esc(cat)}</span>`}
-function entryShade(id,j,n){const it=item(id);if(it?.color){const mix=Math.max(0,Math.min(38,j*9));return `color-mix(in srgb,${it.color} ${100-mix}%,${j%2?'white':'black'})`}const h=(+ (itemHueMap[id]??210)).toFixed(1);if(n<=1)return `hsl(${h} 60% 50%)`;const t=j/(n-1);return `hsl(${h} ${62-(j%2)*14}% ${(38+t*34).toFixed(1)}%)`}
+function entryShade(id,j,n){const it=item(id);if(it?.color){const mix=Math.max(0,Math.min(38,j*9));return `color-mix(in srgb,${shownColor(it.color)} ${100-mix}%,${j%2?'white':'black'})`}const h=(+ (itemHueMap[id]??210)).toFixed(1);if(n<=1)return `hsl(${h} 60% 50%)`;const t=j/(n-1);return `hsl(${h} ${62-(j%2)*14}% ${(38+t*34).toFixed(1)}%)`}
 function days(x){return x?Math.round((new Date(x+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null}
 function datePill(x){let d=days(x),c=d<0?'bad':d<=30?'warn':'good';return`<span class="pill ${c}">${fmt(x)}</span>`}
 function entries(id,all=false){ensureIdx();const e=_idx.entSorted.get(id);if(!e)return[];return all?e.all:e.open}
@@ -2951,15 +3037,15 @@ $('#histEditForm').onsubmit=async e=>{e.preventDefault();if(!st.owned)return toa
 $('#heClose').onclick=()=>$('#histEditModal').classList.remove('open');
 $('#histEditModal').addEventListener('mousedown',e=>{if(e.target===$('#histEditModal'))$('#histEditModal').classList.remove('open')});
 let catalogColor='';const ITEM_COLORS=['#0f766e','#0369a1','#15803d','#7c3aed','#e11d48','#ea580c','#ca8a04','#9333ea','#556274','#0a84ff','#be123c','#047857'];
-function renderCatalogColors(){const box=$('#presetColors');if(!box)return;box.innerHTML=ITEM_COLORS.map(c=>`<button type="button" class="presetColor ${catalogColor.toLowerCase()===c?'active':''}" data-color="${c}" style="background:${c};color:${c}" title="${c}"></button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>setCatalogColor(b.dataset.color))}
-function setCatalogColor(c){catalogColor=c||'';if($('#cColor'))$('#cColor').value=c||'#0f766e';const swEl=document.querySelector('.customSwatch');if(swEl)swEl.style.background=c||'';if($('#colorPreview'))$('#colorPreview').style.background=c||'linear-gradient(135deg,var(--accent),var(--a2))';renderCatalogColors()}
+function renderCatalogColors(){const box=$('#presetColors');if(!box)return;box.innerHTML=ITEM_COLORS.map(c=>`<button type="button" class="presetColor ${catalogColor.toLowerCase()===c?'active':''}" data-color="${c}" style="background:${shownColor(c)};color:${shownColor(c)}" title="${c}"></button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>setCatalogColor(b.dataset.color))}
+function setCatalogColor(c){catalogColor=c||'';if($('#cColor'))$('#cColor').value=c||'#0f766e';const swEl=document.querySelector('.customSwatch');if(swEl)swEl.style.background=c?shownColor(c):'';if($('#colorPreview'))$('#colorPreview').style.background=c?shownColor(c):'linear-gradient(135deg,var(--accent),var(--a2))';renderCatalogColors()}
 $('#colorMenuBtn').onclick=e=>{e.stopPropagation();$('#colorMenu').classList.toggle('open')};$('#cColor').oninput=e=>setCatalogColor(e.target.value);$('#clearItemColor').onclick=()=>setCatalogColor('');document.addEventListener('mousedown',e=>{if(!e.target.closest('.categoryColorRow'))$('#colorMenu').classList.remove('open')});renderCatalogColors();
 /* ============ CATALOG ============ */
 function scanCatFiltered(){const q=($('#catalogSearch')?.value||'').trim().toLowerCase(),category=$('#catalogCategory')?.value||'';return db.items.filter(i=>(!category||catOf(i)===category)&&(!q||[i.name,catOf(i),i.catalog,i.pack,SA[i.shipmentAction||'none']?.label].join(' ').toLowerCase().includes(q)))}
 function renderCat(){const panel=$('#catalogPanel');panel.classList.add('compactTable');const k=scanCatSort.key,d=scanCatSort.dir,vals={name:i=>(i.name||'').toLowerCase(),category:i=>catOf(i).toLowerCase(),shipment:i=>SA[i.shipmentAction||'none']?.label||'',catalog:i=>(i.catalog||'').toLowerCase(),pack:i=>(i.pack||'').toLowerCase(),reorder:i=>+i.reorder||0,lt:i=>+i.lt||0};let rows=scanCatFiltered().sort((a,b)=>{const x=vals[k](a),y=vals[k](b);return x<y?-d:x>y?d:0});const totalRows=rows.length,pageSize=scanCatPageSize;{const be=$('#bulkEditBtn');if(be)be.textContent=`Batch edit (${totalRows})`}scanCatPage=Math.min(scanCatPage,Math.max(1,Math.ceil(totalRows/pageSize)));rows=rows.slice((scanCatPage-1)*pageSize,scanCatPage*pageSize);$$('#scanCatHead th[data-scan-cat-sort]').forEach(th=>{const key=th.dataset.scanCatSort,label=th.textContent.replace(/[ ▲▼]$/,'');th.innerHTML=label+(key===k?` <span class="arw">${d>0?'▲':'▼'}</span>`:'')});$('#cat').innerHTML=rows.map(i=>`<tr class="clickRow" data-edit-cat="${i.id}"><td>${esc(i.name)}</td><td>${categoryPill(i)}</td><td>${saPill(i.shipmentAction)}</td><td class="mono">${esc(i.catalog)}</td><td>${esc(i.pack||'')}</td><td>${i.reorder||0}</td><td>${i.lt??''}</td><td class="catActions"><button class="btn small resetBtn write" title="Remove" onclick="event.stopPropagation();removeCat('${i.id}')">✕</button></td></tr>`).join('')||`<tr><td colspan="8"><div class="emptyState">No catalog items match the current search or filter.</div></td></tr>`;scanCatPage=renderPager($('#scanCatPager'),totalRows,scanCatPage,pageSize,p=>{scanCatPage=p;renderCat()})}
 $('#cat').addEventListener('click',e=>{if(e.target.closest('button'))return;const r=e.target.closest('tr[data-edit-cat]');if(!r)return;if(!st.owned)return toast('Enable editing to edit catalog items');editCat(r.dataset.editCat)});
 let bulkColorState=null;
-function renderBulkColors(){const box=$('#bulkPresetColors');if(!box)return;box.innerHTML=ITEM_COLORS.map(c=>`<button type="button" class="presetColor ${bulkColorState===c?'active':''}" data-color="${c}" style="background:${c};color:${c}" title="${c}"></button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>setBulkColor(b.dataset.color))}
+function renderBulkColors(){const box=$('#bulkPresetColors');if(!box)return;box.innerHTML=ITEM_COLORS.map(c=>`<button type="button" class="presetColor ${bulkColorState===c?'active':''}" data-color="${c}" style="background:${shownColor(c)};color:${shownColor(c)}" title="${c}"></button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>setBulkColor(b.dataset.color))}
 function setBulkColor(c){bulkColorState=c||null;const sw=$('#bulkColorMenu .customSwatch');if(sw)sw.style.background=c||'';const pv=$('#bulkColorPreview');if(pv)pv.style.background=c||'linear-gradient(135deg,var(--accent),var(--a2))';renderBulkColors()}
 window.openBulkEdit=()=>{if(!st.owned)return toast('Enable editing to batch edit items');const rows=scanCatFiltered();if(!rows.length)return toast('No catalog items match the current search or filter');$('#bCategory').innerHTML='<option value="">- no change -</option>'+distinctCategories().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="__new__">+ New category…</option>';const nv=$('#bCategoryNew');nv.value='';nv.hidden=true;$('#bShip').innerHTML='<option value="">- no change -</option>'+Object.entries(SA).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');setBulkColor(null);$('#bNoExp').checked=false;['bPack','bReorder','bLt'].forEach(id=>{$('#'+id).value=''});$('#bulkScopeNote').textContent=`Applies to ${rows.length} item${rows.length===1?'':'s'} matching the current search and category filter, including pages not shown.`;$('#bulkModal').classList.add('open')};
 window.restoreBulkEdit=async logId=>{const log=(db.catalogLog||[]).find(x=>x.id===logId);if(!log||!Array.isArray(log._snapshots))return toast('Nothing to restore');for(const s of log._snapshots){const cur=db.items.find(x=>x.id===s.id);if(cur)Object.assign(cur,s)}await commit();toast(`Restored ${log._count} item${log._count===1?'':'s'} from batch edit`,false,{title:'Restore complete',icon:'ok'})};
@@ -3635,6 +3721,11 @@ function applyGraphics(){
   if(q==='low'){const host=$('#genshinStars');if(host){host.innerHTML='';host.dataset.count='0'}}
   else if(document.documentElement.dataset.family==='genshin'){gsBuiltKey='';buildGenshinStars()}
 }
+/* Genshin blurred backdrop: a per-device toggle (on by default), shown in
+   Settings only while the Genshin theme is active. */
+function genshinBlurOn(){try{return localStorage.getItem('invGenshinBlur')!=='0'}catch{return true}}
+function applyGenshinBlur(){const on=genshinBlurOn();document.documentElement.dataset.gblur=on?'on':'off';const cb=$('#genshinBlurToggle');if(cb)cb.checked=on}
+function initGenshinBlur(){applyGenshinBlur();const cb=$('#genshinBlurToggle');if(!cb)return;cb.onchange=()=>{try{localStorage.setItem('invGenshinBlur',cb.checked?'1':'0')}catch{}applyGenshinBlur();toast(cb.checked?(graphicsQuality()==='low'?'Blurred backdrop is on, but it stays hidden while Graphics is set to Low.':'Blurred backdrop on — the Genshin menus float over a soft, out-of-focus landscape.'):'Blurred backdrop off — the Genshin theme uses its plain painted sky.',false,{title:'Backdrop'})}}
 function initGraphics(){
   applyGraphics();
   $$('#graphicsMode button').forEach(b=>b.onclick=()=>{
@@ -3690,13 +3781,16 @@ function bindGlintLife(host){
   });
 }
 window.addEventListener('resize',()=>{clearTimeout(gsBuildT);gsBuildT=setTimeout(()=>{if(document.documentElement.dataset.family==='genshin')buildGenshinStars()},180)});
-function syncMotionPause(){document.documentElement.dataset.motionPaused=document.hidden?'1':'0'}
+/* Minimized (the host hides the WebView, so document.hidden): pause theme
+   animation and drop the blurred backdrop and starfield layers outright, so a
+   low-end PC does no work for a window nobody can see. */
+function syncMotionPause(){const h=document.hidden;document.documentElement.dataset.motionPaused=h?'1':'0';document.documentElement.dataset.appHidden=h?'1':'0'}
 document.addEventListener('visibilitychange',syncMotionPause);
 window.addEventListener('blur',()=>{document.documentElement.dataset.motionPaused='1'});
 window.addEventListener('focus',syncMotionPause);
 syncMotionPause();
 async function setUiScaleFactor(f){f=snapUiScale(f);try{localStorage.setItem('invUiScaleFactor',String(f))}catch{}applyScale();if(window.desk?.resizeWindow){await desk.resizeWindow(f);fixViewportHeight();const av=document.querySelector('.view.active')?.id;if(av==='activity'){remeasureMainHist();renderHist()}else if(av==='scanops'){remeasureScanCat();remeasureScanHist();renderCat();renderScanRecent()}else if(av==='stockcount'){renderStockCount()}}}
-function applyAppearance(){const s=db.settings,root=document.documentElement;root.dataset.family=s.theme||'glass';root.dataset.mode=s.mode||'light';applyGraphics();root.style.setProperty('--font',(FONTS.find(f=>f.id===themeFont(s.theme))||FONTS[0]).stack);root.style.setProperty('--fs',(s.fontSize||14)+'px');applyScale();if((s.theme||'glass')==='genshin'){applyGenshinElement();buildGenshinStars();gsReset()}else gsReset();renderAppearance()}
+function applyAppearance(){const s=db.settings,root=document.documentElement;root.dataset.family=s.theme||'glass';root.dataset.mode=s.mode||'light';applyGraphics();applyGenshinBlur();root.style.setProperty('--font',(FONTS.find(f=>f.id===themeFont(s.theme))||FONTS[0]).stack);root.style.setProperty('--fs',(s.fontSize||14)+'px');applyScale();if((s.theme||'glass')==='genshin'){applyGenshinElement();buildGenshinStars();gsReset()}else gsReset();renderAppearance()}
 /* The typeface follows the theme (there is no separate picker): Claude uses
    Claude Sans, every other theme SF Pro; Cyberpunk, Genshin and ZZZ then
    apply their own display faces in CSS. settings.font is still written so
@@ -4207,7 +4301,7 @@ function installInlineClearButtons(root=document){
   });
 }
 
-(async()=>{applyScale();initMotion();initGraphics();fixViewportHeight();installInlineClearButtons();setupDelegation();initWindowChrome();renderBackupHealth();renderBackupDir();renderColPick();renderChartsPick();renderScaleSel();renderDensity();$('#inDate').value=$('#outDate').value=$('#inExp').value=$('#bulkDate').value=today();setBulkMode('in');updateBulkActions();if(window.desk?.resizeWindow){const f=getUiScaleFactor();if(Math.abs(f-1)>0.001){await desk.resizeWindow(f);fixViewportHeight()}}await load();scRestoreDraft();await tryEnableEdit(true);renderScopeSel()})();
+(async()=>{applyScale();initMotion();initGraphics();initGenshinBlur();fixViewportHeight();installInlineClearButtons();setupDelegation();initWindowChrome();renderBackupHealth();renderBackupDir();renderColPick();renderChartsPick();renderScaleSel();renderDensity();$('#inDate').value=$('#outDate').value=$('#inExp').value=$('#bulkDate').value=today();setBulkMode('in');updateBulkActions();if(window.desk?.resizeWindow){const f=getUiScaleFactor();if(Math.abs(f-1)>0.001){await desk.resizeWindow(f);fixViewportHeight()}}await load();scRestoreDraft();await tryEnableEdit(true);renderScopeSel()})();
 </script>
 </body>
 </html>
