@@ -64,6 +64,46 @@ const groups = {
     check(out, 'FEFO click sets quickLogoutMode=fefo', db.settings.quickLogoutMode === 'fefo');
     if (prev !== 'fefo') ql.querySelector(`[data-mode=${prev}]`).click();
   },
+
+  async effects(out) {
+    const html = document.documentElement;
+    const saved = { g: localStorage.getItem('invGraphics'), m: localStorage.getItem('invMotionOverride') };
+    check(out, '#motionToggle removed', !$('#motionToggle'));
+    check(out, '#graphicsMode removed', !$('#graphicsMode'));
+    check(out, '#effectsMode exists', $('#effectsMode'));
+    check(out, 'setEffectsLevel defined', typeof setEffectsLevel === 'function');
+    check(out, 'effectsLevel defined', typeof effectsLevel === 'function');
+    if (typeof setEffectsLevel === 'function' && $('#effectsMode')) {
+      const expect = { low: ['low', 'auto', 'low', '0'], standard: ['high', 'auto', 'high', '0'], full: ['high', 'on', 'high', '1'] };
+      for (const [lvl, [g, m, sg, sm]] of Object.entries(expect)) {
+        setEffectsLevel(lvl); await tick();
+        check(out, `${lvl}: data-graphics=${g}`, html.dataset.graphics === g, html.dataset.graphics);
+        check(out, `${lvl}: data-motion=${m}`, html.dataset.motion === m, html.dataset.motion);
+        check(out, `${lvl}: stored invGraphics=${sg}`, localStorage.getItem('invGraphics') === sg);
+        check(out, `${lvl}: stored invMotionOverride=${sm}`, localStorage.getItem('invMotionOverride') === sm);
+        const b = $(`#effectsMode [data-effects=${lvl}]`);
+        check(out, `${lvl}: button active + aria-pressed`, b && b.classList.contains('active') && b.getAttribute('aria-pressed') === 'true');
+        check(out, `${lvl}: effectsLevel() round-trips`, effectsLevel() === lvl);
+      }
+      localStorage.setItem('invGraphics', 'low'); localStorage.setItem('invMotionOverride', '1');
+      check(out, 'mixed low+override reads as low', effectsLevel() === 'low');
+      $('#effectsMode [data-effects=standard]').click(); await tick();
+      check(out, 'clicking Standard applies it', effectsLevel() === 'standard' && html.dataset.graphics === 'high');
+    }
+    const row = $('#genshinBlurRow');
+    if (row) {
+      const fam = html.dataset.family;
+      html.dataset.family = 'glass';
+      check(out, 'blur row hidden off Genshin', getComputedStyle(row).display === 'none');
+      html.dataset.family = 'genshin';
+      check(out, 'blur row shown on Genshin', getComputedStyle(row).display !== 'none');
+      html.dataset.family = fam;
+      check(out, 'blur help text says Effects', /Effects is set to Low/.test(row.querySelector('.helpDot')?.dataset.help || ''));
+    }
+    saved.g === null ? localStorage.removeItem('invGraphics') : localStorage.setItem('invGraphics', saved.g);
+    saved.m === null ? localStorage.removeItem('invMotionOverride') : localStorage.setItem('invMotionOverride', saved.m);
+    if (typeof applyGraphics === 'function') { applyGraphics(); applyMotion(); }
+  },
 };
 
 export async function run(group) {

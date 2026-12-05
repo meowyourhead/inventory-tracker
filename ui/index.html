@@ -621,7 +621,7 @@ html[data-family=zzz] ::-webkit-scrollbar-thumb{background:#3b3b3b;border-radius
 html[data-family=zzz] ::-webkit-scrollbar-thumb:hover{background:var(--zzz-blue)}
 /* ---------------------------------------------------------- Theme motion */
 /* Kanban-style motion. The generic reduced-motion rule near the end of the
-   stylesheet disables these unless the Settings → Motion override is on. */
+   stylesheet disables these unless Settings → Effects is set to Full. */
 html[data-family=cyberpunk] .app::before{content:'';position:fixed;left:0;right:0;top:-180px;height:180px;z-index:3;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(0,231,255,.06) 55%,transparent);animation:cp-sweep 9s linear infinite;will-change:transform}
 html[data-family=cyberpunk] .brandtext::after{animation:cp-flicker 7s steps(1) infinite}
 @keyframes cp-sweep{from{transform:translateY(0)}to{transform:translateY(calc(100vh + 180px))}}
@@ -1090,7 +1090,7 @@ html{scrollbar-gutter:auto}
 .dashTokenRow.hide{display:none}
 .motionRow{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
 .graphicsRow .grLabel{font-size:12px;font-weight:700;color:var(--muted)}
-#graphicsMode button{min-width:58px}
+#effectsMode button{min-width:58px}
 /* Low graphics: skip the decorative overlays and the expensive effects while
    keeping the theme palette, controls and layout intact. */
 html[data-graphics=low] #genshinStars,
@@ -2068,9 +2068,8 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
               <div class="appearanceBlock"><h3>Theme</h3><div id="themeGrid" class="swatchGrid"></div></div>
             </div>
             <div class="appearanceOptions">
-              <label class="switch"><input id="motionToggle" type="checkbox"><span class="track"></span><span class="swLbl">Motion override</span></label>
-              <div id="genshinBlurRow" class="graphicsRow"><label class="switch"><input id="genshinBlurToggle" type="checkbox"><span class="track"></span><span class="swLbl">Blurred backdrop</span></label><button type="button" class="helpDot" data-help="Genshin theme only. Shows a soft, out-of-focus landscape behind the menus, like the game&#39;s pause screens, with frosted panels over it. Turned off automatically when Graphics is set to Low. This preference is stored on this computer only." aria-expanded="false">?</button></div>
-              <div class="graphicsRow"><span class="grLabel">Graphics</span><div id="graphicsMode" class="segToggle" role="group" aria-label="Graphics quality"><button type="button" data-graphics="low" aria-pressed="false">Low</button><button type="button" data-graphics="high" aria-pressed="true">High</button></div><button type="button" class="helpDot" data-help="Low turns off decorative overlays, blur, shadows and theme animation for slower computers. High shows the full theme. This preference is stored on this computer only." aria-expanded="false">?</button></div>
+              <div class="graphicsRow"><span class="grLabel">Effects</span><div id="effectsMode" class="segToggle" role="group" aria-label="Visual effects"><button type="button" data-effects="low" aria-pressed="false">Low</button><button type="button" data-effects="standard" aria-pressed="true">Standard</button><button type="button" data-effects="full" aria-pressed="false">Full</button></div><button type="button" class="helpDot" data-help="Low turns off decorative overlays, blur, shadows and animation for slower computers. Standard shows the full theme and follows Windows&#39; reduce-animation setting. Full also animates when Windows asks for reduced motion. Stored on this computer only." aria-expanded="false">?</button></div>
+              <div id="genshinBlurRow" class="graphicsRow"><label class="switch"><input id="genshinBlurToggle" type="checkbox"><span class="track"></span><span class="swLbl">Blurred backdrop</span></label><button type="button" class="helpDot" data-help="Genshin theme only. Shows a soft, out-of-focus landscape behind the menus, like the game&#39;s pause screens, with frosted panels over it. Turned off automatically when Effects is set to Low. This preference is stored on this computer only." aria-expanded="false">?</button></div>
             </div>
           </div>
 
@@ -3710,14 +3709,27 @@ const snapUiScale=v=>Number.isFinite(v)?UI_SCALES.reduce((a,b)=>Math.abs(b-v)<Ma
 function getUiScaleFactor(){let v=NaN;try{v=parseFloat(localStorage.getItem('invUiScaleFactor'))}catch{}return snapUiScale(v)}
 function applyScale(){const f=getUiScaleFactor();document.documentElement.style.zoom=(UI_SCALE_BASE*f).toFixed(3);$$('#scaleMode button').forEach(b=>{const on=Math.abs(+b.dataset.scale-f)<0.001;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
 function motionOverrideOn(){try{return localStorage.getItem('invMotionOverride')==='1'}catch{return false}}
-function applyMotion(){const on=motionOverrideOn();document.documentElement.dataset.motion=on?'on':'auto';const cb=$('#motionToggle');if(cb)cb.checked=on}
-function initMotion(){applyMotion();const cb=$('#motionToggle');if(!cb)return;cb.onchange=()=>{try{localStorage.setItem('invMotionOverride',cb.checked?'1':'0')}catch{}applyMotion();if(document.documentElement.dataset.family==='genshin'){gsBuiltKey='';buildGenshinStars()}if(!cb.checked)gsReset();toast(cb.checked?'Motion override enabled — theme animations run even when Windows reduced motion is on.':'Motion override disabled — theme animations follow Windows reduced motion.',false,{title:'Motion'})}}
+function applyMotion(){const on=motionOverrideOn();document.documentElement.dataset.motion=on?'on':'auto'}
 /* Graphics quality is a per-device preference, like display scale and the
    motion override, so a slower client does not change the shared settings. */
 function graphicsQuality(){try{return localStorage.getItem('invGraphics')==='low'?'low':'high'}catch{return 'high'}}
+/* Settings ▸ Effects is one per-device control over both stored keys:
+   low = invGraphics low; standard = high + follow Windows reduced motion;
+   full = high + invMotionOverride on. Low wins over a stored override. */
+const EFFECTS_TOAST={low:'Low effects — decorative overlays, blur, shadows and animation are off on this computer.',standard:'Standard effects — the full theme is shown and animation follows Windows reduced motion.',full:'Full effects — theme animation runs even when Windows asks for reduced motion.'};
+function effectsLevel(){return graphicsQuality()==='low'?'low':motionOverrideOn()?'full':'standard'}
+function renderEffects(){const lvl=effectsLevel();$$('#effectsMode button').forEach(b=>{const on=b.dataset.effects===lvl;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false')})}
+function setEffectsLevel(lvl){
+  if(!['low','standard','full'].includes(lvl))return;
+  try{localStorage.setItem('invGraphics',lvl==='low'?'low':'high');localStorage.setItem('invMotionOverride',lvl==='full'?'1':'0')}catch{}
+  applyGraphics();applyMotion();
+  if(lvl!=='low'&&document.documentElement.dataset.family==='genshin'){gsBuiltKey='';buildGenshinStars()}
+  if(lvl!=='full')gsReset();
+  renderEffects();
+}
+function initEffects(){applyMotion();applyGraphics();renderEffects();$$('#effectsMode button').forEach(b=>b.onclick=()=>{setEffectsLevel(b.dataset.effects);toast(EFFECTS_TOAST[b.dataset.effects],false,{title:'Effects'})})}
 function applyGraphics(){
   const q=graphicsQuality();document.documentElement.dataset.graphics=q;
-  $$('#graphicsMode button').forEach(b=>{const on=b.dataset.graphics===q;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false')});
   if(q==='low'){const host=$('#genshinStars');if(host){host.innerHTML='';host.dataset.count='0'}}
   else if(document.documentElement.dataset.family==='genshin'){gsBuiltKey='';buildGenshinStars()}
 }
@@ -3725,15 +3737,7 @@ function applyGraphics(){
    Settings only while the Genshin theme is active. */
 function genshinBlurOn(){try{return localStorage.getItem('invGenshinBlur')!=='0'}catch{return true}}
 function applyGenshinBlur(){const on=genshinBlurOn();document.documentElement.dataset.gblur=on?'on':'off';const cb=$('#genshinBlurToggle');if(cb)cb.checked=on}
-function initGenshinBlur(){applyGenshinBlur();const cb=$('#genshinBlurToggle');if(!cb)return;cb.onchange=()=>{try{localStorage.setItem('invGenshinBlur',cb.checked?'1':'0')}catch{}applyGenshinBlur();toast(cb.checked?(graphicsQuality()==='low'?'Blurred backdrop is on, but it stays hidden while Graphics is set to Low.':'Blurred backdrop on — the Genshin menus float over a soft, out-of-focus landscape.'):'Blurred backdrop off — the Genshin theme uses its plain painted sky.',false,{title:'Backdrop'})}}
-function initGraphics(){
-  applyGraphics();
-  $$('#graphicsMode button').forEach(b=>b.onclick=()=>{
-    try{localStorage.setItem('invGraphics',b.dataset.graphics)}catch{}
-    applyGraphics();
-    toast(b.dataset.graphics==='low'?'Low graphics enabled — decorative overlays, blur, shadows and theme animation are off on this computer.':'High graphics enabled — full theme effects are shown on this computer.',false,{title:'Graphics'});
-  });
-}
+function initGenshinBlur(){applyGenshinBlur();const cb=$('#genshinBlurToggle');if(!cb)return;cb.onchange=()=>{try{localStorage.setItem('invGenshinBlur',cb.checked?'1':'0')}catch{}applyGenshinBlur();toast(cb.checked?(graphicsQuality()==='low'?'Blurred backdrop is on, but it stays hidden while Effects is set to Low.':'Blurred backdrop on — the Genshin menus float over a soft, out-of-focus landscape.'):'Blurred backdrop off — the Genshin theme uses its plain painted sky.',false,{title:'Backdrop'})}}
 /* Random Genshin starfield with cursor parallax, ported from the Kanban app. */
 const GS_PALETTE=[['#ffffff','rgba(255,255,255,.55)'],['#fff6df','rgba(255,246,223,.55)'],['#ffe9a8','rgba(255,233,168,.52)'],['#f2cf72','rgba(242,207,114,.48)'],['#c4ecff','rgba(196,236,255,.42)']];
 const GENSHIN_ELEMENTS=['geo','anemo','electro','dendro','hydro','pyro','cryo'];
@@ -4304,7 +4308,7 @@ function installInlineClearButtons(root=document){
   });
 }
 
-(async()=>{applyScale();initMotion();initGraphics();initGenshinBlur();fixViewportHeight();installInlineClearButtons();setupDelegation();initWindowChrome();renderBackupHealth();renderBackupDir();renderColPick();renderChartsPick();renderScaleSel();renderDensity();$('#inDate').value=$('#outDate').value=$('#inExp').value=$('#bulkDate').value=today();setBulkMode('in');updateBulkActions();if(window.desk?.resizeWindow){const f=getUiScaleFactor();if(Math.abs(f-1)>0.001){await desk.resizeWindow(f);fixViewportHeight()}}await load();scRestoreDraft();await tryEnableEdit(true);renderScopeSel()})();
+(async()=>{applyScale();initEffects();initGenshinBlur();fixViewportHeight();installInlineClearButtons();setupDelegation();initWindowChrome();renderBackupHealth();renderBackupDir();renderColPick();renderChartsPick();renderScaleSel();renderDensity();$('#inDate').value=$('#outDate').value=$('#inExp').value=$('#bulkDate').value=today();setBulkMode('in');updateBulkActions();if(window.desk?.resizeWindow){const f=getUiScaleFactor();if(Math.abs(f-1)>0.001){await desk.resizeWindow(f);fixViewportHeight()}}await load();scRestoreDraft();await tryEnableEdit(true);renderScopeSel()})();
 </script>
 </body>
 </html>
