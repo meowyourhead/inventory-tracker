@@ -126,6 +126,38 @@ const groups = {
     if (typeof applyGraphics === 'function') { applyGraphics(); applyMotion(); }
   },
 
+  async tabs(out) {
+    const paint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const spy = names => { const n = {}, orig = {}; names.forEach(f => { n[f] = 0; orig[f] = window[f]; window[f] = function (...a) { n[f]++; return orig[f].apply(this, a); }; }); return { n, restore: () => names.forEach(f => window[f] = orig[f]) }; };
+    const fns = ['renderItems', 'renderMonthly', 'renderExpiry', 'renderCover', 'renderStock', 'renderUsage', 'renderTop'];
+    go('dashboard'); await paint();
+    // Unchanged round trip: no rebuild.
+    go('settings'); await paint();
+    let s = spy(fns); go('dashboard'); await paint(); s.restore();
+    check(out, 'returning to unchanged Dashboard skips card rebuild', s.n.renderItems === 0, s.n.renderItems);
+    check(out, 'returning to unchanged Dashboard skips chart redraw', s.n.renderMonthly + s.n.renderExpiry + s.n.renderCover + s.n.renderStock === 0);
+    // Data changed while away: rebuilt, new value visible.
+    go('settings'); await paint();
+    const it = db.items[0], oldName = it.name; it.name = oldName + ' ZZCHECK'; render();
+    s = spy(fns); go('dashboard'); await paint(); s.restore();
+    check(out, 'data change while away rebuilds cards', s.n.renderItems >= 1);
+    check(out, 'Dashboard shows the changed data', $('#items').textContent.includes('ZZCHECK'));
+    it.name = oldName; render(); await paint();
+    // Visiting Charts moves the panels: charts redrawn on return, cards not.
+    go('charts'); await paint(); await paint();
+    s = spy(fns); go('dashboard'); await paint(); s.restore();
+    check(out, 'after Charts tab, Dashboard charts are redrawn', s.n.renderMonthly >= 1 && s.n.renderStock >= 1);
+    check(out, 'after Charts tab, cards are not rebuilt', s.n.renderItems === 0, s.n.renderItems);
+    // Window resized while away: everything redrawn for the new size.
+    go('settings'); await paint(); window.dispatchEvent(new Event('resize')); await new Promise(r => setTimeout(r, 300));
+    s = spy(fns); go('dashboard'); await paint(); s.restore();
+    check(out, 'resize while away redraws Dashboard', s.n.renderItems >= 1 && s.n.renderMonthly >= 1);
+    // Hidden-on-Dashboard charts are not drawn there.
+    go('settings'); await paint(); render();
+    s = spy(fns); go('dashboard'); await paint(); s.restore();
+    check(out, 'Dashboard does not draw its hidden usage/top charts', s.n.renderUsage === 0 && s.n.renderTop === 0);
+  },
+
   async charts(out) {
     check(out, '#dashTokens removed', !$('#dashTokens'));
     check(out, '#chartsPick removed', !$('#chartsPick'));

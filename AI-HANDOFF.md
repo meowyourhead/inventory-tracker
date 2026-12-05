@@ -396,6 +396,18 @@ SheetJS code:
   The menu closes on outside mousedown and Escape like every `.colWrap
   .colPick`; `closeMoreMenu()` runs before Print and Open all items. The old
   separate `.dashSearchRow` is gone; the row wraps cleanly at 1080 px / 140%.
+- Tab switching: `go('dashboard')` reuses the existing cards and charts when
+  nothing they show has changed (`dashItemsFresh` / `dashChartsFresh`,
+  `staleDashboard()`, `markDashboardFresh()`). `render()` on any other view,
+  window resize, `applyScale()`, `applyAppearance()` and a new day mark it
+  stale; a Charts-tab visit marks only the charts stale, because the panels
+  are moved between hosts. Usage and Top are no longer drawn on the
+  Dashboard, where CSS hides them. In WebView2 with 199 items / 13k
+  transactions, returning to the Dashboard went from ~140 ms to ~75 ms. If you
+  add code that changes Dashboard inputs from another view without calling
+  `render()`, call `staleDashboard()`. `content-visibility:auto` on cards was
+  tried and rejected: `shrinkLots()` measures every lot label, which made
+  `renderItems()` five times slower.
 - FEFO/FIFO lives in Settings ▸ Workspace as **Quick logout order**
   (`.qlOrderBlock` › `#qlMode`, full grid row). It is still the shared
   `settings.quickLogoutMode`; `renderQuickLogout()` and the `#qlMode` click

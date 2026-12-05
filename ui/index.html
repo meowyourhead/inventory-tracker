@@ -2507,7 +2507,8 @@ function render(){
   _alertCache=null;
   statusUI();computeItemColors();renderCatControls();
   const activeView=document.querySelector('.view.active')?.id;
-  if(activeView==='dashboard'){renderItems();scheduleIdle(()=>{renderMonthly();renderExpiry();renderCover();renderStock()});scheduleFitChartRows()}
+  if(activeView==='dashboard'){renderItems();scheduleIdle(()=>{renderMonthly();renderExpiry();renderCover();renderStock()});scheduleFitChartRows();markDashboardFresh()}
+  else staleDashboard();
   renderQuickLogout();
   renderAllModal();
   if(activeView==='charts')renderChartsView();
@@ -3695,7 +3696,7 @@ function normalizeSettings(){let s=db.settings;if(!s.theme)s.theme='glass';if(s.
 const UI_SCALE_BASE=1.10,UI_SCALES=[0.9,1,1.2,1.4];
 const snapUiScale=v=>Number.isFinite(v)?UI_SCALES.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a):1;
 function getUiScaleFactor(){let v=NaN;try{v=parseFloat(localStorage.getItem('invUiScaleFactor'))}catch{}return snapUiScale(v)}
-function applyScale(){const f=getUiScaleFactor();document.documentElement.style.zoom=(UI_SCALE_BASE*f).toFixed(3);$$('#scaleMode button').forEach(b=>{const on=Math.abs(+b.dataset.scale-f)<0.001;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
+function applyScale(){const f=getUiScaleFactor();if(typeof staleDashboard==='function')staleDashboard();document.documentElement.style.zoom=(UI_SCALE_BASE*f).toFixed(3);$$('#scaleMode button').forEach(b=>{const on=Math.abs(+b.dataset.scale-f)<0.001;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
 function motionOverrideOn(){try{return localStorage.getItem('invMotionOverride')==='1'}catch{return false}}
 function applyMotion(){const on=motionOverrideOn();document.documentElement.dataset.motion=on?'on':'auto'}
 /* Graphics quality is a per-device preference, like display scale and the
@@ -3782,7 +3783,7 @@ window.addEventListener('blur',()=>{document.documentElement.dataset.motionPause
 window.addEventListener('focus',syncMotionPause);
 syncMotionPause();
 async function setUiScaleFactor(f){f=snapUiScale(f);try{localStorage.setItem('invUiScaleFactor',String(f))}catch{}applyScale();if(window.desk?.resizeWindow){await desk.resizeWindow(f);fixViewportHeight();const av=document.querySelector('.view.active')?.id;if(av==='activity'){remeasureMainHist();renderHist()}else if(av==='scanops'){remeasureScanCat();remeasureScanHist();renderCat();renderScanRecent()}else if(av==='stockcount'){renderStockCount()}}}
-function applyAppearance(){const s=db.settings,root=document.documentElement;root.dataset.family=s.theme||'glass';root.dataset.mode=s.mode||'light';applyGraphics();applyGenshinBlur();root.style.setProperty('--font',(FONTS.find(f=>f.id===themeFont(s.theme))||FONTS[0]).stack);root.style.setProperty('--fs',(s.fontSize||14)+'px');applyScale();if((s.theme||'glass')==='genshin'){applyGenshinElement();buildGenshinStars();gsReset()}else gsReset();renderAppearance()}
+function applyAppearance(){const s=db.settings,root=document.documentElement;staleDashboard();root.dataset.family=s.theme||'glass';root.dataset.mode=s.mode||'light';applyGraphics();applyGenshinBlur();root.style.setProperty('--font',(FONTS.find(f=>f.id===themeFont(s.theme))||FONTS[0]).stack);root.style.setProperty('--fs',(s.fontSize||14)+'px');applyScale();if((s.theme||'glass')==='genshin'){applyGenshinElement();buildGenshinStars();gsReset()}else gsReset();renderAppearance()}
 /* The typeface follows the theme (there is no separate picker): Claude uses
    Claude Sans, every other theme SF Pro; Cyberpunk, Genshin and ZZZ then
    apply their own display faces in CSS. settings.font is still written so
@@ -3971,9 +3972,24 @@ function go(view){
   }
   if(view==='activity'){fixViewportHeight();remeasureMainHist();requestAnimationFrame(renderHist)}
   if(view==='stockcount'){fixViewportHeight();renderStockCount()}
-  if(view==='dashboard'){renderItems();renderUsage();renderMonthly();renderExpiry();renderTop();renderCover();renderStock();scheduleFitChartRows();renderQuickLogout()}
+  if(view==='charts')dashChartsFresh=false;
+  if(view==='dashboard'){
+    if(dashDay!==today())staleDashboard();
+    if(!dashItemsFresh)renderItems();
+    if(!dashChartsFresh){renderMonthly();renderExpiry();renderCover();renderStock()}
+    markDashboardFresh();scheduleFitChartRows();renderQuickLogout();
+  }
   updateBackToTop();
 }
+/* Returning to the Dashboard reuses its cards and charts when nothing they
+   show has changed: rebuilding ~11k elements made every switch back slow.
+   render() (data, restore, scope, live reload), resize, scale and theme mark
+   it stale; a Charts visit moves the shared chart panels, so it marks only the
+   charts stale; a new day re-renders for the expiry windows. Usage and Top are
+   hidden on the Dashboard, so they are drawn only on the Charts tab. */
+var dashItemsFresh=false,dashChartsFresh=false,dashDay='';
+function staleDashboard(){dashItemsFresh=false;dashChartsFresh=false}
+function markDashboardFresh(){dashItemsFresh=true;dashChartsFresh=true;dashDay=today()}
 function fixViewportHeight(){
   const zoom=parseFloat(document.documentElement.style.zoom)||1;
   document.documentElement.style.setProperty('--vh-fix',(window.innerHeight/zoom)+'px');
@@ -3992,6 +4008,7 @@ let _resizeT;addEventListener('resize',()=>{fixViewportHeight();updateBackToTop(
   else if(av==='scanops'){renderScanPane()}
   else if(av==='charts'){renderChartsView()}
   else if(av==='dashboard'){renderExpiry();renderCover();renderStock()}
+  if(av!=='dashboard')staleDashboard();
 },180)});
 $$('nav button').forEach(x=>x.onclick=()=>go(x.dataset.v));
 function scrollActiveViewTop(){
