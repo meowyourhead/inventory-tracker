@@ -614,6 +614,14 @@ library is involved.
 - Older themes were removed (Teal/`default`, Aurora, Sunset, Lavender, Gold,
   Forest, Emerald, Crimson, Rose; Forest and Emerald → Liquid, Crimson →
   Sangria, Rose → Pink; Mint → Liquid, Indigo → Dusk, Nord and Slate → Azure).
+- Azure (redesigned 2026-12-06) is Minimalism & Swiss Style: Material Blue
+  kept as the single accent (`#0d47a1` light, `#42a5f5` dark with dark
+  `--az-on-accent` lettering), neutral ink/paper surfaces, square corners
+  everywhere (a scoped `* { border-radius:0 !important }`), no shadows or
+  gradients, 1px hairlines with a 2px ink rule above each card and modal,
+  Helvetica/Arial (`body` font-family overrides `--font`), uppercase tracked
+  panel titles, the active tab marked by a 3px accent bar, and selected
+  segments filled in solid ink. Its block sits after Liquid's.
 - Category preset colours (`ITEM_COLORS`) are stored as canonical hex and
   shown via `shownColor()` as `var(--ic-<hex>,<hex>)`, so a theme can restyle
   them per mode in CSS (Genshin uses gamut-edge, game-like saturated colours:
@@ -627,6 +635,18 @@ library is involved.
   vibrancy, one system-blue accent for emphasis, specular rims and inset
   highlights, larger continuous radii, and lighter glass on content cards than
   on the sidebar, header, modals and popovers. It defaults to dark when picked.
+  2026-12-06 refresh (`--liq-*` tokens): the sidebar is a floating inset glass
+  panel, the title bar has no slab, cards and the sidebar get a masked
+  diagonal specular rim (`::before`, so Liquid sets `.card{position:relative}`),
+  lot bars are recessed wells with glossy segments, accent buttons
+  (primary/logout/`.quickEntry`) are lit glass drops, controls press with a
+  spring scale, and Effects ▸ Low makes the glass near-opaque.
+  Then pushed to glassmorphism at the user's request: a vivid four-field
+  backdrop (blue/violet/rose/teal), translucent fills (`--liq-fill`), 18 px
+  blur on content and 24–26 px on the sidebar (`--liq-blur`, `--liq-blur-hi`),
+  light 1 px hairlines and a soft `--liq-depth` shadow. Liquid overrides
+  `--muted` (light `#425168`, dark `#afbed4`) so secondary text stays ≥4.5:1
+  over the brightest part of the backdrop (checked by sampling rendered pixels).
 - `FAMILIES` (id, label, accent, optional custom `swatch` gradient and
   `defaultMode`) drives the Settings theme grid. Add new themes to both
   `FAMILIES` and the CSS. Picking a theme with `defaultMode` (Cyberpunk,
@@ -727,7 +747,9 @@ library is involved.
   nav rows get CSS-mask icons keyed on `data-v`, and the sidebar is 128 px.
 - Do not add ambient corner glows or radial colour washes to any theme; the
   shared `body` background is flat `var(--bg)`. Textures (Glass grain,
-  Cyberpunk scanlines/rails, the Genshin starfield) are allowed.
+  Cyberpunk scanlines/rails, the Genshin starfield) are allowed. Exception:
+  Liquid keeps its colour-field backdrop, because its glassmorphism needs a
+  vivid layer behind the glass.
 
 ## 11. Build, test and deployment
 

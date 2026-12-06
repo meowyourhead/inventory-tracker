@@ -33,7 +33,6 @@ html[data-family=glass]{--accent:#0284c7;--a2:#7dd3fc}
 html[data-family=cyberpunk]{--accent:#ff2e4d;--a2:#00e7ff;--radius:0;--radius-sm:0;accent-color:var(--accent)}
 html[data-family=genshin]{--accent:#f0c24a;--a2:#4cc2f1;--radius:6px;--radius-sm:4px;accent-color:var(--accent)}
 html[data-family=zzz]{--accent:#008bff;--a2:#98eff0;--radius:6px;--radius-sm:6px;--zzz-blue:#008bff;--zzz-cyan:#98eff0;--zzz-yellow:#ffea00;--zzz-pink:#fe427e;--zzz-green:#91bc00;--zzz-btn-bg:#0b0b0b;--zzz-btn-fg:#fff;--zzz-btn-border:#333;accent-color:var(--accent)}
-html[data-family=azure]{--accent:#0d47a1;--a2:#2196f3}
 html[data-family=dusk]{--accent:#403d88;--a2:#8b639b}
 html[data-family=sangria]{--accent:#5d3140;--a2:#cf4173}
 html[data-family=claude]{--accent:#c96442;--a2:#d97757;--radius:12px;--radius-sm:8px}
@@ -43,8 +42,6 @@ html[data-family=pink]{--accent:#db2777;--a2:#f9a8d4}
 html[data-family=pink][data-mode=light]{--bg:#fff0f7;--card:#fffbfd;--line:#fbcfe8}
 html[data-family=pink][data-mode=dark]{--bg:#2a1220;--card:#33172a;--line:#4a1f38}
 /* Azure: the full Material Blue ramp — ice-50 paper in light, deep-900 navy in dark. */
-html[data-family=azure][data-mode=light]{--bg:#e3f2fd;--card:#ffffff;--line:#c9e0f7}
-html[data-family=azure][data-mode=dark]{--bg:#0a1322;--card:#131f33;--line:#2c3f66}
 /* v8.1 theme makeovers — per-theme light/dark surface palettes, with the
    accent brightened in dark mode so it glows on the deep surfaces. Bright
    dark accents carry dark lettering on solid accent surfaces (Sangria pattern). */
@@ -157,38 +154,169 @@ html[data-family=glass] .scTableWrap th{background:color-mix(in srgb,var(--card)
    blue accent reserved for emphasis, and specular edge highlights for depth.
    Content stays in the standard-material layer, so cards use lighter glass
    than the sidebar, header and popovers. SF Pro is the intended typeface. */
-html[data-family=liquid] body{background:radial-gradient(52% 46% at 8% 4%,rgba(114,170,255,.55),transparent 72%),radial-gradient(46% 40% at 92% 8%,rgba(198,142,255,.42),transparent 74%),radial-gradient(52% 48% at 48% 104%,rgba(112,224,212,.34),transparent 74%),linear-gradient(165deg,#eef5ff 0%,#e5edf9 48%,#eef8f6 100%);background-attachment:fixed}
-html[data-family=liquid][data-mode=dark] body{background:radial-gradient(52% 46% at 8% 4%,rgba(10,132,255,.34),transparent 72%),radial-gradient(46% 40% at 92% 8%,rgba(175,82,222,.24),transparent 74%),radial-gradient(52% 48% at 48% 104%,rgba(100,210,255,.16),transparent 74%),linear-gradient(165deg,#060b14 0%,#0a1220 48%,#051018 100%);background-attachment:fixed}
+/* Glassmorphism needs a vivid layer behind the glass: four saturated colour
+   fields (blue, violet, teal, rose) that the frosted panes pick up and blur.
+   Liquid is the one theme that keeps such a wash (see AI-HANDOFF §Themes). */
+html[data-family=liquid] body{background:radial-gradient(46% 52% at 6% 6%,rgba(72,140,255,.52),transparent 70%),radial-gradient(42% 46% at 94% 4%,rgba(184,112,255,.52),transparent 72%),radial-gradient(40% 44% at 78% 78%,rgba(255,128,184,.30),transparent 72%),radial-gradient(52% 50% at 26% 104%,rgba(56,214,196,.44),transparent 72%),linear-gradient(160deg,#e6eeff 0%,#ece6ff 46%,#e2f6f4 100%);background-attachment:fixed}
+html[data-family=liquid][data-mode=dark] body{background:radial-gradient(46% 52% at 6% 6%,rgba(10,112,255,.50),transparent 70%),radial-gradient(42% 46% at 94% 4%,rgba(150,60,230,.42),transparent 72%),radial-gradient(40% 44% at 78% 78%,rgba(225,50,140,.24),transparent 72%),radial-gradient(52% 50% at 26% 104%,rgba(0,170,170,.36),transparent 72%),linear-gradient(160deg,#070c22 0%,#0d0b26 46%,#04141c 100%);background-attachment:fixed}
 html[data-family=liquid] body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(72% 46% at 50% -8%,rgba(255,255,255,.52),transparent 66%)}
 html[data-family=liquid][data-mode=dark] body::before{background:radial-gradient(72% 46% at 50% -8%,rgba(160,205,255,.12),transparent 66%)}
 html[data-family=liquid] body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 88% at 50% 40%,transparent 58%,rgba(10,25,50,.12))}
 html[data-family=liquid][data-mode=dark] body::after{background:radial-gradient(120% 88% at 50% 40%,transparent 54%,rgba(0,0,0,.34))}
-html[data-family=liquid] aside{background:color-mix(in srgb,var(--card) 58%,transparent);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border-right:1px solid var(--liq-rim);box-shadow:inset -1px 0 0 color-mix(in srgb,var(--ink) 6%,transparent)}
-html[data-family=liquid] .top{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 68%,transparent),color-mix(in srgb,var(--card) 42%,transparent));backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border-bottom:1px solid var(--liq-rim);border-radius:0 0 22px 22px;box-shadow:inset 0 1px 0 var(--liq-rim),0 14px 34px -28px var(--liq-glow)}
+/* Liquid glass tokens. --liq-fill is the content glass (cards), --liq-fill-hi
+   the functional glass (sidebar, popovers, modals). --liq-sheen is the light
+   pooling at the top of every pane; --liq-edge-hi/-lo are the specular rim lit
+   from the top-left and its faint bounce at the bottom-right; --liq-hair is the
+   outer hairline that separates glass from the backdrop. */
+html[data-family=liquid][data-mode=light]{--muted:#425168;--liq-fill:rgba(255,255,255,.60);--liq-fill-hi:rgba(255,255,255,.58);--liq-sheen:rgba(255,255,255,.55);--liq-edge-hi:rgba(255,255,255,.98);--liq-edge-lo:rgba(255,255,255,.6);--liq-hair:rgba(255,255,255,.55);--liq-well:rgba(18,40,78,.07);--liq-hover:rgba(255,255,255,.45);--liq-blur:18px;--liq-blur-hi:24px;--liq-depth:0 8px 32px -6px rgba(42,52,150,.18);--liq-press:cubic-bezier(.34,1.56,.64,1)}
+html[data-family=liquid][data-mode=dark]{--muted:#afbed4;--liq-fill:rgba(22,28,62,.30);--liq-fill-hi:rgba(16,20,44,.52);--liq-sheen:rgba(255,255,255,.08);--liq-edge-hi:rgba(255,255,255,.42);--liq-edge-lo:rgba(255,255,255,.12);--liq-hair:rgba(255,255,255,.13);--liq-well:rgba(0,0,0,.26);--liq-hover:rgba(255,255,255,.09);--liq-blur:18px;--liq-blur-hi:26px;--liq-depth:0 10px 34px -8px rgba(0,0,0,.5);--liq-press:cubic-bezier(.34,1.56,.64,1)}
+/* The specular rim: a 1px ring masked out of a diagonal light gradient, so the
+   edge is bright where light hits it and fades along the sides. */
+html[data-family=liquid] :is(.card,aside)::before{content:'';position:absolute;inset:0;z-index:0;border-radius:inherit;padding:1px;background:linear-gradient(150deg,var(--liq-edge-hi),color-mix(in srgb,var(--liq-edge-hi) 24%,transparent) 26%,transparent 50%,color-mix(in srgb,var(--liq-edge-lo) 60%,transparent) 78%,var(--liq-edge-lo));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+/* Sidebar: a floating inset glass panel, detached from the window edges. */
+html[data-family=liquid] aside{position:relative;margin:10px 0 10px 10px;padding:14px 8px;border:1px solid var(--liq-hair);border-radius:26px;background:linear-gradient(180deg,var(--liq-sheen),transparent 34%),var(--liq-fill-hi);backdrop-filter:blur(var(--liq-blur-hi)) saturate(180%);-webkit-backdrop-filter:blur(var(--liq-blur-hi)) saturate(180%);box-shadow:var(--liq-depth)}
+html[data-family=liquid] aside>*{position:relative;z-index:1}
+/* Title bar: no slab. The backdrop runs up to the window edge and the
+   controls float on it as glass capsules (macOS 26 toolbar). */
+html[data-family=liquid] .top{background:transparent;border:0;box-shadow:none}
+html[data-family=liquid] .winControls{border-left-color:transparent}
 html[data-family=liquid] .brandtext{background:linear-gradient(90deg,var(--accent),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:-.01em}
-html[data-family=liquid] nav{gap:5px}
-html[data-family=liquid] nav button{border-radius:14px;padding:10px 9px;font-weight:600;color:color-mix(in srgb,var(--muted) 84%,var(--ink))}
-html[data-family=liquid] nav button.active,html[data-family=liquid] nav button:hover{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 38%,transparent),0 8px 18px -14px var(--liq-glow)}
-html[data-family=liquid] nav button.active{background:color-mix(in srgb,var(--accent) 22%,transparent);font-weight:700}
-html[data-family=liquid] .card{background:color-mix(in srgb,var(--card) 66%,transparent);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border-color:color-mix(in srgb,var(--liq-rim) 74%,var(--line));box-shadow:var(--shadow-sm),inset 0 1px 0 var(--liq-rim),inset 0 -1px 0 color-mix(in srgb,var(--ink) 6%,transparent)}
-html[data-family=liquid] .card.item{background:color-mix(in srgb,var(--card) 70%,transparent)}
-html[data-family=liquid] .card.item:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 42%,var(--line));box-shadow:var(--shadow-md),inset 0 1px 0 var(--liq-rim)}
-html[data-family=liquid] :is(.modal,.notifPanel,.colPick,.comboDropdown,.expiryPopover,.toast){background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);border:1px solid color-mix(in srgb,var(--liq-rim) 82%,var(--line));box-shadow:var(--shadow-lg),inset 0 1px 0 var(--liq-rim)}
-html[data-family=liquid] .modal{border-radius:26px}
-html[data-family=liquid] .modalbg{background:color-mix(in srgb,#000 36%,transparent);backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%)}
-html[data-family=liquid] :is(input,select,textarea){border-radius:12px;background:color-mix(in srgb,var(--card) 48%,transparent);border-color:color-mix(in srgb,var(--liq-rim) 54%,var(--line));box-shadow:inset 0 1px 2px rgba(10,25,50,.07),inset 0 1px 0 color-mix(in srgb,#fff 52%,transparent)}
-html[data-family=liquid] :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 52%,transparent)}
-html[data-family=liquid] .btn{border-radius:999px;background:color-mix(in srgb,var(--card) 58%,transparent);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border-color:color-mix(in srgb,var(--liq-rim) 72%,var(--line));box-shadow:inset 0 1px 0 var(--liq-rim),var(--shadow-sm)}
-html[data-family=liquid] .btn.quiet{background:transparent;box-shadow:none}
+html[data-family=liquid] nav{gap:4px}
+html[data-family=liquid] nav button{border-radius:13px;padding:9px 11px 9px 10px;font-weight:600;color:color-mix(in srgb,var(--muted) 70%,var(--ink));transition:background-color .18s,color .18s,box-shadow .18s,transform .3s var(--liq-press)}
+html[data-family=liquid] nav button:hover{background:var(--liq-hover);color:var(--ink);font-weight:600}
+html[data-family=liquid] nav button:active{transform:scale(.96)}
+html[data-family=liquid] nav button.active{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent) 18%,transparent));color:var(--accent);font-weight:700;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--accent) 24%,transparent),0 8px 20px -12px var(--liq-glow)}
+html[data-family=liquid][data-mode=dark] nav button.active{color:color-mix(in srgb,var(--accent) 38%,#fff);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent),0 8px 22px -10px var(--liq-glow)}
+/* Content glass. */
+html[data-family=liquid] .card{position:relative;background:linear-gradient(180deg,var(--liq-sheen),transparent 42%),var(--liq-fill);backdrop-filter:blur(var(--liq-blur)) saturate(170%);-webkit-backdrop-filter:blur(var(--liq-blur)) saturate(170%);border-color:var(--liq-hair);box-shadow:var(--liq-depth)}
+html[data-family=liquid] .card.item{transition:transform .35s var(--liq-press),box-shadow .25s,border-color .2s,background-color .2s}
+html[data-family=liquid] .card.item:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 40%,var(--liq-hair));box-shadow:var(--shadow-md),0 0 0 1px color-mix(in srgb,var(--accent) 16%,transparent),0 14px 34px -18px var(--liq-glow)}
+html[data-family=liquid] .card.item:active{transform:translateY(-1px) scale(.992)}
+html[data-family=liquid] .card.item.low{background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 16%,transparent),color-mix(in srgb,var(--bad) 4%,transparent) 64%),var(--liq-fill);border-color:color-mix(in srgb,var(--bad) 46%,transparent)}
+html[data-family=liquid] .card.item.low:hover{border-color:color-mix(in srgb,var(--bad) 62%,transparent);box-shadow:var(--shadow-md),0 14px 34px -18px color-mix(in srgb,var(--bad) 45%,transparent)}
+html[data-family=liquid] .itemName h3{letter-spacing:-.012em}
+html[data-family=liquid] .qty{letter-spacing:-.035em}
+/* Lot bar: a recessed glass track with glossy capsules for each lot. */
+html[data-family=liquid] .bar{height:20px;padding:2px;gap:2px;border-radius:10px;background:var(--liq-well);box-shadow:inset 0 1px 2px color-mix(in srgb,#000 16%,transparent),inset 0 0 0 1px var(--liq-hair)}
+html[data-family=liquid] .seg{border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.14)}
+html[data-family=liquid] .seg::after{content:'';position:absolute;inset:0 0 48% 0;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06));pointer-events:none}
+html[data-family=liquid] .seg:hover{filter:brightness(1.08) saturate(1.1)}
+/* Accent actions are lit glass drops. */
+html[data-family=liquid] .btn.primary,html[data-family=liquid] .logoutBtn,html[data-family=liquid] .quickEntry{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent) 52%,color-mix(in srgb,var(--accent) 84%,#000))!important;border-color:color-mix(in srgb,var(--accent) 70%,#000)!important;color:#fff!important;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.12),0 8px 20px -10px var(--liq-glow)}
+html[data-family=liquid] .itemQuickLogout{width:28px;height:28px;border-radius:50%}
+html[data-family=liquid] :is(.btn.primary,.logoutBtn,.quickEntry):hover{filter:brightness(1.08) saturate(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.12),0 10px 24px -8px var(--liq-glow)}
+/* Functional glass: popovers, menus and dialogs sit above the content. */
+html[data-family=liquid] :is(.modal,.notifPanel,.colPick,.comboDropdown,.expiryPopover,.toast){background:linear-gradient(180deg,var(--liq-sheen),transparent 30%),var(--liq-fill-hi);backdrop-filter:blur(40px) saturate(200%);-webkit-backdrop-filter:blur(40px) saturate(200%);border:1px solid var(--liq-hair);box-shadow:var(--shadow-lg),inset 0 1px 0 var(--liq-edge-hi),inset 0 0 0 1px color-mix(in srgb,var(--liq-edge-lo) 50%,transparent)}
+html[data-family=liquid][data-mode=dark] :is(.modal,.notifPanel,.colPick,.comboDropdown,.expiryPopover,.toast){background:linear-gradient(180deg,var(--liq-sheen),transparent 30%),rgba(18,22,46,.80)}
+html[data-family=liquid][data-mode=light] :is(.modal,.notifPanel,.colPick,.comboDropdown,.expiryPopover,.toast){background:linear-gradient(180deg,var(--liq-sheen),transparent 30%),rgba(250,251,255,.78)}
+html[data-family=liquid] .modal{border-radius:28px}
+html[data-family=liquid] .modalbg{background:color-mix(in srgb,#000 30%,transparent);backdrop-filter:blur(12px) saturate(130%);-webkit-backdrop-filter:blur(12px) saturate(130%)}
+html[data-family=liquid] :is(input,select,textarea){border-radius:12px;background:var(--liq-well);border-color:var(--liq-hair);box-shadow:inset 0 1px 2px color-mix(in srgb,#000 10%,transparent)}
+html[data-family=liquid][data-mode=light] :is(input,select,textarea){background:rgba(255,255,255,.58)}
+html[data-family=liquid] :is(input,select,textarea):hover{border-color:color-mix(in srgb,var(--accent) 28%,var(--liq-hair))}
+html[data-family=liquid] :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 1px 2px color-mix(in srgb,#000 8%,transparent)}
+html[data-family=liquid] .searchWrap input{border-radius:999px}
+html[data-family=liquid] .btn{border-radius:999px;background:linear-gradient(180deg,var(--liq-sheen),transparent 70%),var(--liq-fill);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border-color:var(--liq-hair);box-shadow:inset 0 1px 0 var(--liq-edge-hi),var(--shadow-sm);transition:transform .3s var(--liq-press),filter .15s,background-color .2s,border-color .2s,box-shadow .2s}
+html[data-family=liquid] .btn.quiet{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:transparent;box-shadow:none}
 html[data-family=liquid] .btn.small{border-radius:999px}
-html[data-family=liquid] .btn:not(.primary):not(.quiet):hover{background:color-mix(in srgb,var(--card) 82%,transparent);border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
-html[data-family=liquid] .btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent) 56%,color-mix(in srgb,var(--accent) 82%,#000));border-color:color-mix(in srgb,var(--accent) 76%,#000);color:#fff;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.48),0 10px 24px -10px var(--liq-glow)}
-html[data-family=liquid] .iconBtn{border-radius:50%;background:color-mix(in srgb,var(--card) 56%,transparent);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border-color:color-mix(in srgb,var(--liq-rim) 68%,var(--line));box-shadow:inset 0 1px 0 var(--liq-rim),var(--shadow-sm)}
-html[data-family=liquid] :is(.segToggle,.tabs,.scopeChooser,.scModeToggle){background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid color-mix(in srgb,var(--liq-rim) 48%,transparent);border-radius:999px;box-shadow:inset 0 1px 3px rgba(10,25,50,.08)}
-html[data-family=liquid] :is(.segToggle button,.tabs button,.scopeChooser button){border-radius:999px}
-html[data-family=liquid] :is(.segToggle button.active,.tabs .active,.scopeChooser button.active,.scModeToggle button.active){background:color-mix(in srgb,var(--card) 84%,transparent);color:var(--accent);box-shadow:inset 0 1px 0 var(--liq-rim),0 4px 12px -10px rgba(10,25,50,.5)}
+html[data-family=liquid] .btn:not(.primary):not(.quiet):not(.logoutBtn):not(.quickEntry):hover{background:linear-gradient(180deg,var(--liq-sheen),transparent 70%),var(--liq-fill-hi);border-color:color-mix(in srgb,var(--accent) 36%,var(--liq-hair))}
+html[data-family=liquid] .btn.quiet:hover{background:var(--liq-hover)}
+html[data-family=liquid] :is(.btn,.iconBtn):not(:disabled):active{transform:scale(.95)}
+html[data-family=liquid] .iconBtn{border-radius:50%;background:linear-gradient(180deg,var(--liq-sheen),transparent 70%),var(--liq-fill);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border-color:var(--liq-hair);box-shadow:inset 0 1px 0 var(--liq-edge-hi),var(--shadow-sm);transition:transform .3s var(--liq-press),background-color .2s,border-color .2s}
+html[data-family=liquid] .iconBtn:hover{background:linear-gradient(180deg,var(--liq-sheen),transparent 70%),var(--liq-fill-hi);border-color:color-mix(in srgb,var(--accent) 36%,var(--liq-hair))}
+html[data-family=liquid] :is(.segToggle,.tabs,.scopeChooser,.scModeToggle){background:var(--liq-well);border:1px solid var(--liq-hair);border-radius:999px;box-shadow:inset 0 1px 2px color-mix(in srgb,#000 10%,transparent)}
+html[data-family=liquid] :is(.segToggle button,.tabs button,.scopeChooser button,.scModeToggle button){border-radius:999px;transition:background-color .2s,color .2s,box-shadow .2s,transform .3s var(--liq-press)}
+html[data-family=liquid] :is(.segToggle button,.tabs button,.scopeChooser button,.scModeToggle button):not(.active):hover{color:var(--ink)}
+html[data-family=liquid] :is(.segToggle button.active,.tabs .active,.scopeChooser button.active,.scModeToggle button.active){background:linear-gradient(180deg,var(--liq-sheen),transparent 80%),var(--liq-fill-hi);color:var(--accent);box-shadow:inset 0 1px 0 var(--liq-edge-hi),0 0 0 1px var(--liq-hair),0 4px 12px -6px color-mix(in srgb,#000 30%,transparent)}
+html[data-family=liquid][data-mode=dark] :is(.segToggle button.active,.tabs .active,.scopeChooser button.active,.scModeToggle button.active){background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));color:#fff}
 html[data-family=liquid] :is(.panelTitle h3,.hd h2,.hd h3,.modal .hd h2){font-weight:650;letter-spacing:-.012em}
-html[data-family=liquid] .scTableWrap th{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
+html[data-family=liquid] .scTableWrap th{background:var(--liq-fill-hi);backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%)}
+/* Charts: rounded wells and glossy fills. */
+html[data-family=liquid] .topTrack{background:var(--liq-well);box-shadow:inset 0 1px 1px color-mix(in srgb,#000 12%,transparent)}
+html[data-family=liquid] .topFill{box-shadow:inset 0 1px 0 rgba(255,255,255,.32)}
+html[data-family=liquid] .topRow{border-radius:9px}
+html[data-family=liquid] .topRow:hover{background:var(--liq-hover)}
+/* Thin floating scrollbars, as on macOS. */
+html[data-family=liquid] :is(.dashCardsPane #items,#allModal>.modal>.panel,#statModal #statBody)::-webkit-scrollbar-track{background:transparent;box-shadow:none}
+html[data-family=liquid] :is(.dashCardsPane #items,#allModal>.modal>.panel,#statModal #statBody)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 22%,transparent);border:2px solid transparent;background-clip:padding-box}
+html[data-family=liquid] :is(.dashCardsPane #items,#allModal>.modal>.panel,#statModal #statBody)::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 38%,transparent);border:2px solid transparent;background-clip:padding-box}
+/* Effects ▸ Low turns blur off, so the glass becomes near-opaque to stay legible. */
+html[data-graphics=low][data-family=liquid] :is(.card,aside,.btn:not(.primary):not(.quiet):not(.logoutBtn):not(.quickEntry),.iconBtn){background:color-mix(in srgb,var(--card) 92%,transparent)}
+html[data-graphics=low][data-family=liquid] :is(.modal,.notifPanel,.colPick,.comboDropdown,.expiryPopover,.toast){background:var(--card)}
+html[data-graphics=low][data-family=liquid] .card.item.low{background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+/* ---------------------------------------------------------------- Azure
+   Minimalism & Swiss Style. Azure keeps its Material Blue (900 #0d47a1 by
+   day, 400 #42a5f5 by night) as the one accent: primary actions, the active
+   tab, links and focus. Everything else is neutral ink on paper, square
+   corners, no shadows or gradients, 1px hairlines for structure, a 2px ink
+   rule over each card (the Swiss section rule), a Helvetica-class grotesk
+   (Arial on Windows), and selected segments filled in solid ink. */
+html[data-family=azure]{--accent:#0d47a1;--a2:#2196f3;--radius:0;--radius-sm:0;--shadow-sm:none;--shadow-md:none;--shadow-lg:none;accent-color:var(--accent)}
+html[data-family=azure][data-mode=light]{--bg:#f5f7fa;--card:#ffffff;--ink:#0b0d10;--muted:#5b6574;--line:#dde2e8;--az-rule:#0b0d10;--az-hover:rgba(11,13,16,.045);--az-on-accent:#ffffff;--az-accent-hover:#0a3a85;--soft:rgba(13,71,161,.07);--good:#0b6b3a;--warn:#a04a00;--bad:#c0161b;--goodbg:rgba(11,107,58,.09);--warnbg:rgba(160,74,0,.10);--badbg:rgba(192,22,27,.08)}
+html[data-family=azure][data-mode=dark]{--bg:#0b0e13;--card:#11151c;--ink:#eef1f5;--muted:#9aa5b4;--line:#262e3a;--accent:#42a5f5;--a2:#90caf9;--az-rule:#eef1f5;--az-hover:rgba(255,255,255,.05);--az-on-accent:#06121f;--az-accent-hover:#64b5f6;--soft:rgba(66,165,245,.10);--good:#4cc38a;--warn:#f0b454;--bad:#ff6b6b;--goodbg:rgba(76,195,138,.12);--warnbg:rgba(240,180,84,.12);--badbg:rgba(255,107,107,.12)}
+html[data-family=azure] *,html[data-family=azure] *::before,html[data-family=azure] *::after{border-radius:0!important}
+html[data-family=azure] body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--bg)}
+html[data-family=azure] ::selection{background:var(--accent);color:var(--az-on-accent)}
+/* Chrome: flat paper panels divided by hairlines. */
+html[data-family=azure] aside{background:var(--card);border-right:1px solid var(--line);padding:14px 0}
+html[data-family=azure] .top{background:var(--card);border-bottom:1px solid var(--line)}
+html[data-family=azure] .winControls{border-left-color:var(--line)}
+html[data-family=azure] .brandtext{color:var(--ink);font-weight:700;letter-spacing:-.01em}
+html[data-family=azure] .brandtext::before{content:'';display:inline-block;width:.62em;height:.62em;margin-right:.45em;vertical-align:.02em;background:var(--accent)}
+html[data-family=azure] nav{gap:0}
+html[data-family=azure] nav button{padding:10px 16px 10px 14px;font-weight:500;color:var(--muted);transition:background-color .2s,color .2s,box-shadow .2s}
+html[data-family=azure] nav button:hover{background:var(--az-hover);color:var(--ink);font-weight:500}
+html[data-family=azure] nav button.active{background:var(--soft);color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+/* Cards: hairline box under a 2px ink rule. No lift, no shadow. */
+html[data-family=azure] .card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--az-rule);box-shadow:none}
+html[data-family=azure] .card.item{transition:border-color .2s,background-color .2s}
+html[data-family=azure] .card.item:hover{transform:none;box-shadow:none;border-color:var(--ink);border-top-color:var(--accent)}
+html[data-family=azure] .card.item.low{background:var(--card);border-color:color-mix(in srgb,var(--bad) 40%,var(--line));border-top-color:var(--bad)}
+html[data-family=azure] .card.item.low:hover{border-color:var(--bad)}
+html[data-family=azure] .itemName h3{font-weight:700;letter-spacing:-.015em}
+html[data-family=azure] .qty{font-weight:700;letter-spacing:-.04em}
+html[data-family=azure] .packTag{text-transform:uppercase;letter-spacing:.06em;font-size:9.5px;font-weight:700}
+html[data-family=azure] :is(.panelTitle h3,.hd h3){font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+html[data-family=azure] :is(.hd h2,.modal .hd h2){font-weight:700;letter-spacing:-.015em}
+/* Lot bar: flat blocks on a hairline grid. */
+html[data-family=azure] .bar{gap:1px;background:var(--line);box-shadow:none}
+html[data-family=azure] .seg{box-shadow:none}
+html[data-family=azure] .seg:hover{filter:brightness(.88)}
+html[data-family=azure] .pill{font-weight:700;padding:2px 7px}
+html[data-family=azure] .categoryPill{font-weight:700;letter-spacing:.01em}
+/* Controls. */
+html[data-family=azure] .btn{background:var(--card);border:1px solid var(--line);box-shadow:none;font-weight:600;transition:background-color .2s,border-color .2s,color .2s}
+html[data-family=azure] .btn:hover{border-color:var(--ink)}
+html[data-family=azure] .btn:active{transform:none;background:var(--az-hover)}
+html[data-family=azure] .btn.quiet{background:transparent;border-color:transparent}
+html[data-family=azure] .btn.quiet:hover{background:var(--az-hover);border-color:transparent}
+html[data-family=azure] .btn.primary,html[data-family=azure] .logoutBtn,html[data-family=azure] .quickEntry{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--az-on-accent)!important;font-weight:700}
+html[data-family=azure] :is(.btn.primary,.logoutBtn,.quickEntry):hover{filter:none;background:var(--az-accent-hover)!important;border-color:var(--az-accent-hover)!important}
+html[data-family=azure] .iconBtn{background:var(--card);border:1px solid var(--line);box-shadow:none;transition:border-color .2s,background-color .2s}
+html[data-family=azure] .iconBtn:hover{border-color:var(--ink)}
+html[data-family=azure] .badge{box-shadow:none}
+html[data-family=azure] :is(input,select,textarea){background:var(--card);border:1px solid var(--line);box-shadow:none;transition:border-color .2s,box-shadow .2s}
+html[data-family=azure] :is(input,select,textarea):hover{border-color:color-mix(in srgb,var(--ink) 45%,var(--line))}
+html[data-family=azure] :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);outline:none}
+html[data-family=azure] :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Segmented controls: hairline frame, the chosen segment in solid ink. */
+html[data-family=azure] :is(.segToggle,.tabs,.scopeChooser,.scModeToggle){background:transparent;border:1px solid var(--line);padding:0;gap:0;box-shadow:none}
+html[data-family=azure] :is(.segToggle button,.tabs button,.scopeChooser button,.scModeToggle button){transition:background-color .2s,color .2s}
+html[data-family=azure] :is(.segToggle button,.tabs button,.scopeChooser button,.scModeToggle button):not(.active):hover{background:var(--az-hover);color:var(--ink)}
+html[data-family=azure] :is(.segToggle button.active,.tabs .active,.scopeChooser button.active,.scModeToggle button.active){background:var(--ink);color:var(--card);box-shadow:none}
+html[data-family=azure] .switch .track::after{box-shadow:none}
+/* Overlays: opaque paper, hairline edge, flat dim behind. */
+html[data-family=azure] :is(.modal,.notifPanel,.colPick,.comboDropdown,.expiryPopover,.toast,.helpPopover){background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 28%,var(--line));box-shadow:none}
+html[data-family=azure] .modal{border-top:2px solid var(--az-rule)}
+html[data-family=azure] .modalbg{background:color-mix(in srgb,var(--bg) 25%,rgba(0,0,0,.45))}
+/* Tables and charts. */
+html[data-family=azure] :is(.scTableWrap th,.scHistWrap thead th,.cfTable th){background:var(--card);color:var(--muted);letter-spacing:.08em;border-bottom:1px solid var(--ink)}
+html[data-family=azure] .topTrack{background:var(--line)}
+html[data-family=azure] .topRow:hover{background:var(--az-hover)}
+html[data-family=azure] .backToTopBtn{box-shadow:none;border-color:var(--ink)}
+html[data-family=azure] :is(.dashCardsPane #items,#allModal>.modal>.panel,#statModal #statBody)::-webkit-scrollbar-track{background:transparent;box-shadow:none}
+html[data-family=azure] :is(.dashCardsPane #items,#allModal>.modal>.panel,#statModal #statBody)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 24%,transparent);border:2px solid transparent;background-clip:padding-box}
+html[data-family=azure] :is(.dashCardsPane #items,#allModal>.modal>.panel,#statModal #statBody)::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 45%,transparent);border:2px solid transparent;background-clip:padding-box}
 /* ---------------------------------------------------------------- Cyberpunk
    Direct port of the Kanban reference's "Night City edge HUD": Rajdhani +
    Share Tech Mono, black-cherry glass, crimson rails, cyan read-outs, cut
@@ -2368,7 +2496,7 @@ const FAMILIES=[
   {id:'cyberpunk',label:'Cyberpunk',defaultMode:'dark',a:'#ff2e4d',a2:'#00e7ff',swatch:'linear-gradient(135deg,#fcee0a 0 10%,#ff2e4d 10% 38%,#0b0307 38% 72%,#00e7ff 72%)',logo:'/theme/cyberpunk-logo.svg',logoBg:'radial-gradient(80% 120% at 50% 0%,#3a0c17,#16070e 55%,#08030a)',logoColor:'#fcee0a'},
   {id:'genshin',label:'Genshin',defaultMode:'dark',a:'#f0c24a',a2:'#4c5b6e',swatch:'linear-gradient(135deg,#4c5b6e,#3d4658 38%,#44506a 58%,#ece5d8 78%,#f0c24a)',logo:'/theme/genshin-logo.svg',logoBg:'linear-gradient(135deg,#4c5b6e,#3d4658 48%,#ece5d8)',logoColor:'linear-gradient(90deg,#f7ecda,#d3bc8e 60%,#f0c24a)'},
   {id:'zzz',label:'ZZZ',defaultMode:'dark',a:'#008bff',a2:'#98eff0',swatch:'linear-gradient(135deg,#050506,#1c1c1c 48%,#008bff 76%,#98eff0)',logo:'/theme/zzz-logo.png',logoBg:'repeating-linear-gradient(40deg,#080808 0 9px,#171717 9px 18px)',logoColor:'#f5f5f6'},
-  {id:'azure',label:'Azure',a:'#0d47a1',a2:'#2196f3'},
+  {id:'azure',label:'Azure',a:'#0d47a1',a2:'#2196f3',swatch:'linear-gradient(90deg,#0d47a1 0 38%,#ffffff 38% 86%,#0b0d10 86%)'},
   {id:'dusk',label:'Dusk',a:'#403d88',a2:'#8b639b',swatch:'linear-gradient(135deg,#f8b2b2,#af719d 35%,#8b639b 70%,#403d88)'},
   {id:'sangria',label:'Sangria',a:'#cf4173',a2:'#f39399',swatch:'linear-gradient(135deg,#f6d8bd,#f39399 35%,#cf4173 68%,#5d3140)'},{id:'claude',label:'Claude',a:'#c96442',a2:'#d97757',swatch:'linear-gradient(135deg,#faf9f5 0%,#f0eee6 38%,#d97757 70%,#c96442 86%,#30302e)'},
   {id:'liquid',label:'Liquid',defaultMode:'dark',a:'#0071e3',a2:'#64d2ff',swatch:'linear-gradient(135deg,#f6fbff,#a9c9ff 30%,#0071e3 66%,#64d2ff)'},
