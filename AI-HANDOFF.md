@@ -741,8 +741,13 @@ library is involved.
   Grotesk (`fonts/hanken-grotesk-latin-wght-normal.woff2`, family
   `"Claude Sans"`) and Source Serif 4 (`fonts/source-serif-4-latin-opsz-normal.woff2`,
   family `"Claude Serif"`), served at `/fonts/hanken-grotesk.woff2` and
-  `/fonts/source-serif-4.woff2`. The `FONTS` ids `styrene` and
-  `anthropicserif` resolve to them. The serif
+  `/fonts/source-serif-4.woff2`. In front of them sit trial cuts of Styrene B
+  (`fonts/styrene-b-{400,500,700}.otf`, family `"Claude Styrene"`) and
+  Copernicus (`fonts/copernicus-{400,500,600,700}.ttf`, family
+  `"Claude Copernicus"`), served under the same names in `/fonts/`. The trial
+  cuts only hold letters, digits and basic punctuation, so the stand-ins stay
+  in the stacks as per-glyph fallbacks. The `FONTS` ids `styrene` and
+  `anthropicserif` resolve to these stacks. The serif
   is used only for the greeting title, the wordmark and quantity/KPI numbers;
   nav rows get CSS-mask icons keyed on `data-v`, and the sidebar is 128 px.
 - Do not add ambient corner glows or radial colour washes to any theme; the

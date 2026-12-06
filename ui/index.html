@@ -23,6 +23,16 @@
    (variable wght + optical size). */
 @font-face{font-family:"Claude Sans";src:url("/fonts/hanken-grotesk.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Claude Serif";src:url("/fonts/source-serif-4.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+/* Primary Claude faces: Styrene B and Copernicus trial cuts. They hold only
+   letters, digits and basic punctuation, so each stack keeps the stand-in
+   behind them for every other glyph. */
+@font-face{font-family:"Claude Styrene";src:url("/fonts/styrene-b-400.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Claude Styrene";src:url("/fonts/styrene-b-500.otf") format("opentype");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Claude Styrene";src:url("/fonts/styrene-b-700.otf") format("opentype");font-weight:600 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Claude Copernicus";src:url("/fonts/copernicus-400.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Claude Copernicus";src:url("/fonts/copernicus-500.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Claude Copernicus";src:url("/fonts/copernicus-600.ttf") format("truetype");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Claude Copernicus";src:url("/fonts/copernicus-700.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
 html{--radius:16px;--radius-sm:10px;--accent:#0284c7;--a2:#7dd3fc;--vh-fix:946px}
 html:has(#activity.active),html:has(#stockcount.active){overflow:hidden}
@@ -1898,7 +1908,7 @@ html[data-family=genshin] ::-webkit-slider-thumb{cursor:url("/cursors/gi_link.cu
    wins ties with the base component rules above. */
 html[data-family=claude][data-mode=light]{--bg:#faf9f5;--card:#ffffff;--ink:#141413;--ink2:#3d3d3a;--muted:#73726c;--line:rgba(31,30,29,.15);--line-strong:rgba(31,30,29,.3);--side:#f5f4ed;--hover:rgba(31,30,29,.045);--active:rgba(31,30,29,.075);--well:#f0eee6;--accent:#c96442;--accent-hover:#b5583a;--a2:#d97757;--focus:#2c84db;--good:#3d7a2a;--warn:#a05e03;--bad:#b53333;--tip-bg:#141413;--tip-fg:#faf9f5;--shadow-sm:0 1px 2px rgba(0,0,0,.025);--shadow-md:0 .25rem 1.25rem rgba(0,0,0,.06),0 0 0 .5px rgba(31,30,29,.08);--shadow-lg:0 1rem 3rem -.75rem rgba(0,0,0,.16),0 .25rem 1.25rem rgba(0,0,0,.05);--composer:0 .25rem 1.25rem rgba(0,0,0,.035)}
 html[data-family=claude][data-mode=dark]{--bg:#262624;--card:#30302e;--ink:#faf9f5;--ink2:#c2c0b6;--muted:#9c9a92;--line:rgba(222,220,209,.15);--line-strong:rgba(222,220,209,.3);--side:#1f1e1d;--hover:rgba(250,249,245,.05);--active:rgba(250,249,245,.085);--well:#1f1e1d;--accent:#c96442;--accent-hover:#d97757;--a2:#d97757;--focus:#4a9be6;--good:#8cc265;--warn:#e3a54a;--bad:#e06464;--tip-bg:#faf9f5;--tip-fg:#141413;--shadow-sm:0 1px 2px rgba(0,0,0,.2);--shadow-md:0 .25rem 1.25rem rgba(0,0,0,.28),0 0 0 .5px rgba(222,220,209,.1);--shadow-lg:0 1rem 3rem -.75rem rgba(0,0,0,.6),0 .25rem 1.25rem rgba(0,0,0,.25);--composer:0 .25rem 1.25rem rgba(0,0,0,.2)}
-html[data-family=claude]{--soft:var(--active);--qcbg:color-mix(in srgb,var(--a2) 14%,var(--card));--serif:"Claude Serif","AnthropicSerif-Display",Georgia,Cambria,serif;accent-color:var(--focus)}
+html[data-family=claude]{--soft:var(--active);--qcbg:color-mix(in srgb,var(--a2) 14%,var(--card));--serif:"Claude Copernicus","Claude Serif","AnthropicSerif-Display",Georgia,Cambria,serif;accent-color:var(--focus)}
 html[data-family=claude] body{background:var(--bg);font-weight:400;-webkit-font-smoothing:antialiased}
 html[data-family=claude] ::selection{background:color-mix(in srgb,var(--a2) 28%,transparent);color:var(--ink)}
 html[data-family=claude] :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -2510,11 +2520,11 @@ function saPill(v){const s=SA[v||'none']||SA.none;return s.cls?`<span class="pil
 const FONTS=[
   {id:'sfpro',label:'SF Pro',stack:'"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'},
   {id:'aptos',label:'Aptos',stack:'Aptos,"Segoe UI",Calibri,sans-serif'},
-  {id:'styrene',label:'Claude Sans',stack:'"Claude Sans","Styrene B","StyreneB",Aptos,"Segoe UI",sans-serif'},
+  {id:'styrene',label:'Claude Sans',stack:'"Claude Styrene","Claude Sans","Styrene B","StyreneB",Aptos,"Segoe UI",sans-serif'},
   {id:'humanist',label:'Trebuchet',stack:'"Trebuchet MS","Segoe UI",Verdana,sans-serif'},
   {id:'serif',label:'Georgia',stack:'Georgia,Cambria,"Times New Roman",Times,serif'},
   {id:'elegant',label:'Palatino',stack:'"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif'},
-  {id:'anthropicserif',label:'Claude Serif',stack:'"Claude Serif","AnthropicSerif-Display","Anthropic Serif Display",Georgia,Cambria,serif'},
+  {id:'anthropicserif',label:'Claude Serif',stack:'"Claude Copernicus","Claude Serif","AnthropicSerif-Display","Anthropic Serif Display",Georgia,Cambria,serif'},
   {id:'compact',label:'Tahoma',stack:'Tahoma,Verdana,Geneva,sans-serif'}
 ];
 /* ============ DATE RANGES ============ */

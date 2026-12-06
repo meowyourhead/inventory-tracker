@@ -58,6 +58,16 @@ const ALEGREYA_700: &[u8] = include_bytes!("../fonts/alegreya-sans-latin-700-nor
 // Sans / Anthropic Serif. Both are variable fonts (wght, plus opsz for serif).
 const HANKEN_GROTESK: &[u8] = include_bytes!("../fonts/hanken-grotesk-latin-wght-normal.woff2");
 const SOURCE_SERIF_4: &[u8] = include_bytes!("../fonts/source-serif-4-latin-opsz-normal.woff2");
+// Claude theme primary faces: Styrene B (sans) and Copernicus (serif) trial
+// cuts. They only cover letters, digits and basic punctuation, so the OFL
+// stand-ins above stay in the stacks as per-glyph fallbacks.
+const STYRENE_400: &[u8] = include_bytes!("../fonts/styrene-b-400.otf");
+const STYRENE_500: &[u8] = include_bytes!("../fonts/styrene-b-500.otf");
+const STYRENE_700: &[u8] = include_bytes!("../fonts/styrene-b-700.otf");
+const COPERNICUS_400: &[u8] = include_bytes!("../fonts/copernicus-400.ttf");
+const COPERNICUS_500: &[u8] = include_bytes!("../fonts/copernicus-500.ttf");
+const COPERNICUS_600: &[u8] = include_bytes!("../fonts/copernicus-600.ttf");
+const COPERNICUS_700: &[u8] = include_bytes!("../fonts/copernicus-700.ttf");
 const CURSOR_DEFAULT: &[u8] = include_bytes!("../cursors/gi_arrow.cur");
 const CURSOR_LINK: &[u8] = include_bytes!("../cursors/gi_link.cur");
 const CURSOR_BUSY: &[u8] = include_bytes!("../cursors/gi_busy.cur");
@@ -306,6 +316,13 @@ fn static_asset(path: &str) -> Option<(&'static [u8], &'static str)> {
         "/fonts/alegreya-sans-700.woff2" => (ALEGREYA_700, "font/woff2"),
         "/fonts/hanken-grotesk.woff2" => (HANKEN_GROTESK, "font/woff2"),
         "/fonts/source-serif-4.woff2" => (SOURCE_SERIF_4, "font/woff2"),
+        "/fonts/styrene-b-400.otf" => (STYRENE_400, "font/otf"),
+        "/fonts/styrene-b-500.otf" => (STYRENE_500, "font/otf"),
+        "/fonts/styrene-b-700.otf" => (STYRENE_700, "font/otf"),
+        "/fonts/copernicus-400.ttf" => (COPERNICUS_400, "font/ttf"),
+        "/fonts/copernicus-500.ttf" => (COPERNICUS_500, "font/ttf"),
+        "/fonts/copernicus-600.ttf" => (COPERNICUS_600, "font/ttf"),
+        "/fonts/copernicus-700.ttf" => (COPERNICUS_700, "font/ttf"),
         "/cursors/gi_arrow.cur" => (CURSOR_DEFAULT, "image/x-icon"),
         "/cursors/gi_link.cur" => (CURSOR_LINK, "image/x-icon"),
         "/cursors/gi_busy.cur" => (CURSOR_BUSY, "image/x-icon"),
