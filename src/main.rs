@@ -41,6 +41,7 @@ use tao::platform::windows::{WindowBuilderExtWindows, WindowExtWindows};
 
 const INDEX_HTML: &[u8] = include_bytes!("../ui/index.html");
 const ICON_PNG: &[u8] = include_bytes!("../assets/icon.png");
+const ICON_ICO: &[u8] = include_bytes!("../assets/icon.ico");
 const CYBERPUNK_LOGO: &[u8] = include_bytes!("../assets/cyberpunk-logo.svg");
 const GENSHIN_LOGO: &[u8] = include_bytes!("../assets/genshin-logo.svg");
 const ZZZ_LOGO: &[u8] = include_bytes!("../assets/zzz-logo.png");
@@ -74,6 +75,10 @@ const CURSOR_BUSY: &[u8] = include_bytes!("../cursors/gi_busy.cur");
 const CURSOR_WORKING: &[u8] = include_bytes!("../cursors/gi_working.cur");
 
 fn main() {
+    // Used by Create-Inventory-Shortcut.cmd: write the local icon and exit.
+    if std::env::args().nth(1).as_deref() == Some("--install-icon") {
+        std::process::exit(if install_local_icon().is_some() { 0 } else { 1 });
+    }
     if let Err(error) = run() {
         show_error(&error);
         std::process::exit(1);
@@ -118,6 +123,7 @@ fn relaunch() {
 
 fn run() -> Result<(), String> {
     let updated_from = updated_from_args();
+    let _ = install_local_icon();
 
     let mut event_loop_builder = EventLoopBuilder::<AppEvent>::with_user_event();
     let event_loop = event_loop_builder.build();
@@ -650,6 +656,24 @@ fn load_icon() -> Option<Icon> {
     let image = image.to_rgba8();
     let (width, height) = image.dimensions();
     Icon::from_rgba(image.into_raw(), width, height).ok()
+}
+
+/// Copies the app icon to `%LOCALAPPDATA%\Inventory\Inventory.ico`, rewriting
+/// it only when missing or out of date. Windows 11 does not draw a shortcut's
+/// icon from an exe on a network share (the exe itself still shows it), so
+/// Create-Inventory-Shortcut.cmd points shortcuts at this local copy through
+/// `%LOCALAPPDATA%`; every PC and user that has run the app gets the icon.
+fn install_local_icon() -> Option<PathBuf> {
+    let dir = PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("Inventory");
+    let path = dir.join("Inventory.ico");
+    if fs::read(&path).ok().as_deref() == Some(ICON_ICO) {
+        return Some(path);
+    }
+    fs::create_dir_all(&dir).ok()?;
+    let tmp = dir.join("Inventory.ico.tmp");
+    fs::write(&tmp, ICON_ICO).ok()?;
+    fs::rename(&tmp, &path).ok()?;
+    Some(path)
 }
 
 fn webview_data_dir() -> PathBuf {

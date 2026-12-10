@@ -2,9 +2,12 @@
 rem Creates Inventory.lnk in the folder directly above this one.
 rem Put this file beside Inventory.exe and double-click it, for example:
 rem   E:\Inventory\Inventory.exe  ->  E:\Inventory.lnk
-rem The shortcut targets Inventory.exe itself and takes its icon from the exe,
-rem so Explorer, the Start menu and a pinned taskbar button all show the
-rem Inventory icon. Run it again if the folder moves or the drive letter changes.
+rem The shortcut targets Inventory.exe itself. Windows 11 will not draw a
+rem shortcut's icon from an exe on a network share, so the icon comes from a
+rem local copy, %LOCALAPPDATA%\Inventory\Inventory.ico, that Inventory 1.0.11+
+rem writes on every PC it runs on. One shortcut on a shared folder therefore
+rem shows the icon in Explorer and on the taskbar for every user and PC.
+rem Run it again if the folder moves or the drive letter changes.
 rem No parenthesised blocks: paths such as "Inventory (Lab)" contain ")".
 setlocal EnableExtensions DisableDelayedExpansion
 
@@ -23,7 +26,32 @@ rem apostrophes and brackets in folder names cannot break the command.
 set "INV_EXE=%EXE%"
 set "INV_DIR=%WORKDIR%"
 set "INV_LNK=%LNK%"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; try { $s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:INV_LNK); $s.TargetPath=$env:INV_EXE; $s.WorkingDirectory=$env:INV_DIR; $s.IconLocation=$env:INV_EXE+',0'; $s.Description='Inventory'; $s.Save() } catch { Write-Host $_.Exception.Message; exit 1 }"
+set "INV_ICON=%EXE%"
+set "LOCALICO=%LOCALAPPDATA%\Inventory\Inventory.ico"
+
+rem Only 1.0.11+ knows --install-icon; an older exe would just open the app.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { if ([version](Get-Item -LiteralPath $env:INV_EXE).VersionInfo.FileVersion -ge [version]'1.0.11') { exit 0 } } catch {}; exit 1"
+if errorlevel 1 goto :oldexe
+start "" /wait "%EXE%" --install-icon
+if not exist "%LOCALICO%" goto :noicon
+rem %% keeps %LOCALAPPDATA% unexpanded, so each user's own folder is used.
+set "INV_ICON=%%LOCALAPPDATA%%\Inventory\Inventory.ico"
+goto :make
+
+:oldexe
+echo Note: this Inventory.exe is older than 1.0.11. On a network share the
+echo shortcut may show a blank icon. Update Inventory, then run this again.
+echo.
+goto :make
+
+:noicon
+echo Note: the icon could not be saved to:
+echo   "%LOCALICO%"
+echo The shortcut will use the icon inside Inventory.exe instead.
+echo.
+
+:make
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; try { $s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:INV_LNK); $s.TargetPath=$env:INV_EXE; $s.WorkingDirectory=$env:INV_DIR; $s.IconLocation=$env:INV_ICON+',0'; $s.Description='Inventory'; $s.Save() } catch { Write-Host $_.Exception.Message; exit 1 }"
 if not errorlevel 1 goto :created
 
 rem Fallback where PowerShell is restricted: the same shortcut through VBScript.
@@ -32,7 +60,7 @@ set "VBS=%TEMP%\inventory-shortcut-%RANDOM%.vbs"
 >> "%VBS%" echo Set s = CreateObject("WScript.Shell").CreateShortcut(e("INV_LNK"))
 >> "%VBS%" echo s.TargetPath = e("INV_EXE")
 >> "%VBS%" echo s.WorkingDirectory = e("INV_DIR")
->> "%VBS%" echo s.IconLocation = e("INV_EXE") ^& ",0"
+>> "%VBS%" echo s.IconLocation = e("INV_ICON") ^& ",0"
 >> "%VBS%" echo s.Description = "Inventory"
 >> "%VBS%" echo s.Save
 cscript //nologo //B "%VBS%"
@@ -50,6 +78,8 @@ echo Shortcut created:
 echo   "%LNK%"
 echo Target:
 echo   "%EXE%"
+echo Icon:
+echo   "%INV_ICON%"
 echo.
 pause
 exit /b 0

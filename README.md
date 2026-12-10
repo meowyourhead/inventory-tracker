@@ -20,7 +20,10 @@ right-click `Inventory.exe` → **Send to → Desktop (create shortcut)**.
 To put a shortcut in the folder above the app folder (for example
 `E:\Inventory.lnk` for `E:\Inventory\Inventory.exe`), copy
 [`Create-Inventory-Shortcut.cmd`](Create-Inventory-Shortcut.cmd) beside
-`Inventory.exe` and double-click it.
+`Inventory.exe` and double-click it. Windows 11 does not draw a shortcut's
+icon from an exe on a network share, so the shortcut uses a local copy of the
+icon that Inventory keeps in `%LOCALAPPDATA%\Inventory\Inventory.ico`; on a
+PC where Inventory has not run yet, the icon appears after its first start.
 
 ```
 E:\Inventory\
