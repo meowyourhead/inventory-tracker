@@ -6,8 +6,9 @@ fn main() {
     let build_date = utc_date();
     println!("cargo:rustc-env=INVENTORY_BUILD_DATE={build_date}");
 
-    #[cfg(windows)]
-    {
+    // Checked against the target, not the build machine, so a cross-build
+    // from Linux (x86_64-pc-windows-gnu) still gets the icon and version.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         // The release version is the Cargo package version; GitHub release
         // tags (`v1.2.3`) must match it for the updater to work.
         let version = std::env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "0.0.0".into());
@@ -31,7 +32,6 @@ fn main() {
 }
 
 /// `major.minor.patch` packed into the four 16-bit words Windows expects.
-#[cfg(windows)]
 fn version_number(value: &str) -> Option<u64> {
     let mut parts = value.split(['.', '-', '+']);
     let major: u64 = parts.next()?.parse().ok()?;
