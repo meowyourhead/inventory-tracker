@@ -133,7 +133,8 @@ fn run() -> Result<(), String> {
     let webview_data_dir = webview_data_dir();
     let mut web_context = WebContext::new(Some(webview_data_dir));
 
-    // Decode the PNG once; it is used for both the window and taskbar icon.
+    // Decode the PNG once; off Windows it is the window icon, on Windows the
+    // fallback when the exe has no icon resource (debug builds).
     let icon = load_icon();
     let mut window_builder = WindowBuilder::new()
         .with_title("Inventory")
@@ -148,9 +149,13 @@ fn run() -> Result<(), String> {
     {
         // `with_window_icon` only sets the small (title-bar) icon in tao; the
         // taskbar uses the big icon. Set it explicitly so other PCs do not
-        // fall back to a cached/generic taskbar icon.
+        // fall back to a cached/generic taskbar icon. Both come from the
+        // exe's own icon resource at the sizes Windows asks for.
+        let small = resource_icon(false).or_else(|| icon.clone());
+        let big = resource_icon(true).or(icon);
         window_builder = window_builder
-            .with_taskbar_icon(icon)
+            .with_window_icon(small)
+            .with_taskbar_icon(big)
             .with_undecorated_shadow(true);
     }
     let window = window_builder
@@ -625,6 +630,19 @@ fn monitor_work_area(window: &Window) -> Option<(u32, u32)> {
 #[cfg(not(windows))]
 fn monitor_work_area(_window: &Window) -> Option<(u32, u32)> {
     None
+}
+
+/// The exe's icon group (resource 1, embedded by build.rs) at the size Windows
+/// uses for the title bar (small) or the taskbar and Alt+Tab (big). LoadImage
+/// picks the closest stored size, so the icon stays sharp at every scale
+/// instead of one 512 px bitmap shrunk by the shell.
+#[cfg(windows)]
+fn resource_icon(big: bool) -> Option<Icon> {
+    use tao::{dpi::PhysicalSize, platform::windows::IconExtWindows};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXICON, SM_CXSMICON};
+    let side = unsafe { GetSystemMetrics(if big { SM_CXICON } else { SM_CXSMICON }) };
+    let side = u32::try_from(side).ok().filter(|s| *s > 0)?;
+    Icon::from_resource(1, Some(PhysicalSize::new(side, side))).ok()
 }
 
 fn load_icon() -> Option<Icon> {
