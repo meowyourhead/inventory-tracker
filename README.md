@@ -17,6 +17,10 @@ Current version: **1.0.11** (see [Releases](https://github.com/meowyourhead/inve
 
 No installer and no configuration file are required. For a desktop shortcut,
 right-click `Inventory.exe` → **Send to → Desktop (create shortcut)**.
+To put a shortcut in the folder above the app folder (for example
+`E:\Inventory.lnk` for `E:\Inventory\Inventory.exe`), copy
+[`Create-Inventory-Shortcut.cmd`](Create-Inventory-Shortcut.cmd) beside
+`Inventory.exe` and double-click it.
 
 ```
 E:\Inventory\
