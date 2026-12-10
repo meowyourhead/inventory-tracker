@@ -902,7 +902,8 @@ html[data-mode=dark] #modeToggle .ic-moon{display:none}
 .chartComboBtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chartComboBtn svg{width:13px;height:13px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chartComboBtn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-.chartComboMenu{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:135;width:260px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-lg)}
+/* Fixed and moved under <body> on open (placeStockMenu): chart panels clip overflow, which cut off the list's bottom. */
+.chartComboMenu{display:none;position:fixed;left:0;top:0;z-index:135;width:260px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-lg)}
 .chartComboMenu.open{display:block}
 .chartComboSearch{width:100%;height:30px;padding:4px 8px;font-size:11.5px}
 .chartComboList{max-height:250px;overflow:auto;margin-top:6px}
@@ -2775,7 +2776,7 @@ function monthlyTip(id){
 }
 function renderMonthly(){
   const m=Math.max(1,+prefs.monthlyBasis||6),rows=monthlyRows(),shown=rows,mx=Math.max(1,...shown.map(r=>r.est)),grand=rows.reduce((s,r)=>s+r.est,0);
-  const sel=$('#monthlyBasis');if(sel)sel.innerHTML=[[3,'3 mo'],[6,'6 mo'],[12,'12 mo']].map(([v,l])=>`<option value="${v}" ${m===v?'selected':''}>${l}</option>`).join('');
+  const sel=$('#monthlyBasis');if(sel)sel.innerHTML=[[1,'1 mo'],[2,'2 mo'],[3,'3 mo'],[6,'6 mo'],[12,'12 mo']].map(([v,l])=>`<option value="${v}" ${m===v?'selected':''}>${l}</option>`).join('');
   const tot=$('#monthlyTotal');if(tot)tot.textContent=rows.length?`≈ ${fmtNum(grand.toFixed(1))} units/mo`:'';
   const el=$('#monthly');if(!el)return;el.dataset.total=rows.length;
   el.innerHTML=shown.length?`<div class="estHead"><span>Item</span><span></span><span>Units/mo</span></div>`+shown.map(r=>`<div class="estRow" data-open="${r.i.id}" data-monthly-item="${r.i.id}"><span class="estName">${esc(r.i.name)}</span><div class="estTrack"><div class="estFill" style="width:${r.est/mx*100}%;background:${itemColor(r.i.id)}"></div></div><b class="estVal">${r.est.toFixed(1)}</b></div>`).join(''):`<div class="emptyState">${monthlyQuery.trim()?'No items match this search.':'No usage recorded in this period.'}</div>`;
@@ -2892,7 +2893,25 @@ function openStockMenu(){
   renderStockMenu();
   const m=$('#stockItemMenu'),b=$('#stockItemBtn');
   if(m)m.classList.add('open');if(b)b.setAttribute('aria-expanded','true');
+  placeStockMenu();
   if(s)setTimeout(()=>s.focus(),0);
+}
+/* The chart panels clip overflow, so the menu lives under <body> and is placed in
+   viewport coordinates: below the button, or above it when there is more room,
+   with the list shortened to fit. Coordinates are divided by the root UI zoom. */
+function placeStockMenu(){
+  const m=$('#stockItemMenu'),b=$('#stockItemBtn'),list=$('#stockItemList');
+  if(!m||!b||!list||!m.classList.contains('open'))return;
+  if(m.parentElement!==document.body)document.body.appendChild(m);
+  const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,pad=8,gap=4;
+  const vw=innerWidth/z,vh=innerHeight/z,r=b.getBoundingClientRect(),top=r.top/z,bottom=r.bottom/z,right=r.right/z;
+  list.style.maxHeight='';
+  const chrome=m.offsetHeight-list.offsetHeight,full=m.offsetHeight;
+  const below=vh-bottom-gap-pad,above=top-gap-pad,up=full>below&&above>below;
+  list.style.maxHeight=Math.max(60,Math.min(250,(up?above:below)-chrome))+'px';
+  const w=m.offsetWidth,h=m.offsetHeight;
+  m.style.left=Math.max(pad,Math.min(right-w,vw-w-pad))+'px';
+  m.style.top=(up?Math.max(pad,top-gap-h):bottom+gap)+'px';
 }
 function stockChartHeight(){
   const body=$('#stockChart');
@@ -3016,7 +3035,7 @@ function renderStat(){
     <table><thead><tr><th>Month</th><th class="mono">Units out</th><th>Items</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.label}</td><td class="mono">${r.total}</td><td class="muted">${r.segs.map(s=>esc(item(s.id)?.name||'')+' ('+s.q+')').join(', ')||'—'}</td></tr>`).join('')}</tbody></table>`;
   }else if(statKind==='monthly'){
     $('#statTitle').textContent='1-month usage — detailed';
-    const opts=[[3,'Last 3 months'],[6,'Last 6 months'],[12,'Last 12 months']];
+    const opts=[[1,'Last month'],[2,'Last 2 months'],[3,'Last 3 months'],[6,'Last 6 months'],[12,'Last 12 months']];
     c.innerHTML=`<span class="muted">Average:</span><select id="statMonthlySel" class="miniSel">${opts.map(([v,l])=>`<option value="${v}" ${(+prefs.monthlyBasis)===v?'selected':''}>${l}</option>`).join('')}</select><input id="statMonthlySearch" class="miniSearch" style="width:240px" placeholder="Search item…" value="${esc(statMonthlyQuery)}" aria-label="Search 1-month usage detailed view">`;
     $('#statMonthlySel').onchange=e=>{prefs.monthlyBasis=+e.target.value;savePrefs();renderMonthly();renderStat()};
     let _statMonthlySearchT;
@@ -4094,6 +4113,7 @@ function renderChartsView(){
 }
 
 function go(view){
+  closeStockMenu();
   document.body.classList.toggle('scanActive',view==='scanops');
   $$('nav button').forEach(y=>y.classList.toggle('active',y.dataset.v===view));
   $$('.view').forEach(y=>y.classList.toggle('active',y.id===view));
@@ -4235,7 +4255,9 @@ $('#stockRange').onchange=e=>{prefs.stockRange=+e.target.value;savePrefs();rende
 $('#monthlyBasis').onchange=e=>{prefs.monthlyBasis=+e.target.value;savePrefs();renderMonthly()};
 let _monthlySearchT;
 $('#monthlySearch').oninput=e=>{monthlyQuery=e.target.value;clearTimeout(_monthlySearchT);_monthlySearchT=setTimeout(renderMonthly,120)};
-document.addEventListener('mousedown',e=>{if(!e.target.closest('#stockItemCombo'))closeStockMenu()});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#stockItemCombo,#stockItemMenu'))closeStockMenu()});
+window.addEventListener('resize',placeStockMenu);
+document.addEventListener('scroll',e=>{if(!$('#stockItemMenu')?.contains(e.target))placeStockMenu()},true);
 function moveTip(e){
   const tip=$('#tip'),pad=10,w=tip.offsetWidth,h=tip.offsetHeight;
   const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
