@@ -3,47 +3,25 @@
 > **Read this file completely before changing anything.** It is written for a
 > new AI with no previous knowledge of this project.
 
-> **Version 1.0.0 (2026-11-16) supersedes older sections below.**
-> - Source and releases live at <https://github.com/meowyourhead/inventory-tracker>.
->   Versions are semver from `Cargo.toml`; the old date-stamp releases,
->   `version.txt`, `build.ps1`/`BUILD.cmd`, the USB transfer scripts, the AI
->   bundle scripts, `Create-Direct-Shortcut.cmd` and the `launcher\` folder
->   (and `SETUP-LAUNCHER.md`) were removed. Mentions of them below are history.
-> - Updates: `src/update.rs` checks GitHub Releases
->   (`/releases/latest`), downloads the `Inventory.exe` asset, verifies size +
->   SHA-256 (GitHub asset `digest` or an `Inventory.exe.sha256` asset), swaps
->   the running exe with `self_replace`, then `AppEvent::Restart` runs
->   `cleanup()` and relaunches with `--updated-from <pid> <old version>`.
->   API: `update-info`, `update-check`, `update-install`; progress is pushed on
->   the `update-progress` channel. UI: Settings ▸ Updates card + `#updModal`.
->   Release tag must be `v<Cargo version>`.
-> - Shared data mode now comes from `inventory.config.json`
->   (`{"dataDir": "..."}`) beside the exe, or `INVENTORY_DATA_DIR`.
-> - Removed API methods: `status`, `force`. Removed CLI `--dump-xlsm`.
+Release workflow and deployment paths are documented in `README.md`.
+Use `release.ps1` for every Windows release and upload its verified executable.
 
 ## 1. What this project is
 
 Inventory is a portable Windows desktop application for laboratory stock
 management. The current implementation is a **100% Rust host process** using
-Microsoft Edge WebView2 for the user interface. There is no Electron, no Node.js
-runtime, no local web server and no console window in release builds.
-
-The application is a rewrite of an older Electron app. The original Electron
-sources are kept in the sibling `../electron` folder for reference only. The
-Rust version must keep the same features and the same `inventory.json` data
-format.
+Microsoft Edge WebView2 for the user interface. Release builds have no console window.
 
 Primary users: laboratory staff who log stock in/out, track lots and expiry
 dates, run stock counts, and share one inventory file across several computers.
 
 ## 2. Non-negotiable constraints
 
-1. **Rust only for the host.** Do not reintroduce Electron, Node.js, a bundled
+1. **Rust only for the host.** Do not add a bundled
    browser, a local HTTP server or a command window.
 2. **Preserve existing behaviour and UI.** The complete UI is in
    `ui/index.html`; it is the original interface and must keep working.
-3. **Preserve the data format.** Existing `inventory.json` files from the
-   Electron version must keep loading and saving without conversion.
+3. **Preserve the data format.** Existing `inventory.json` files must keep loading and saving without conversion.
 4. **Portable by default.** With no `INVENTORY_DATA_DIR`, data lives beside
    `Inventory.exe` (USB stick or local folder).
 5. **Shared-folder mode must fail loudly.** If `INVENTORY_DATA_DIR` is set and
@@ -55,53 +33,14 @@ dates, run stock counts, and share one inventory file across several computers.
    protocol; WebView2 must not load external pages.
 8. **Windows 10/11 x64 + WebView2 Runtime.** Keep the release executable a GUI
    subsystem binary (`windows_subsystem = "windows"`).
-9. **Do not break deployment.** The network launchers in `launcher\` depend on
-   `version.txt`, the exe name and the `data\` layout.
+9. **Keep deployment portable.** Ship the single executable as `Inventory.exe`.
 10. **Keep the build reproducible and portable.** No installer, no runtime
     downloads, no machine-specific paths in source.
 
-## 3. Current repository layout
+## 3. Layout
 
-```
-Inventory (Rust)\
-├── README.md              repository overview
-├── electron\              legacy Electron implementation (reference only)
-├── rust\                  the current application and everything needed to build it
-│   ├── AI-HANDOFF.md      this handoff document
-│   ├── Cargo.toml         dependencies, release profile (semver is a placeholder)
-│   ├── Cargo.lock         pinned dependency graph
-│   ├── build.rs           embeds Windows icon/version resources
-│   ├── BUILD.cmd          user-facing build wrapper
-│   ├── build.ps1          release build + deployment files + zip
-│   ├── TRANSFER-TO-USB.cmd  user-facing USB transfer wrapper
-│   ├── transfer-to-usb.ps1  copies only Inventory.exe to a chosen USB drive
-│   ├── Create-Direct-Shortcut.cmd  portable desktop shortcut to the local exe
-│   ├── MAKE-AI-BUNDLE.cmd creates the AI handoff upload
-│   ├── make-ai-bundle.ps1 implementation of the handoff generator
-│   ├── ai-bundle\         generated upload files (ZIP + Markdown; not source)
-│   ├── src\
-│   │   ├── main.rs        native window, WebView2, protocol, API dispatch, CLI
-│   │   ├── state.rs       data, lock, backups, watcher, window resize
-│   │   └── xlsm.rs        XLSM/XLSX reader (calamine)
-│   ├── ui\index.html      entire UI + injected `window.desk` bridge
-│   ├── assets\icon.png    window icon, embedded into the exe
-│   ├── assets\icon.ico    Windows executable icon, embedded by build.rs
-│   ├── assets\cyberpunk-logo.svg  Cyberpunk theme-preview wordmark
-│   ├── assets\genshin-logo.svg    Genshin theme-preview wordmark
-│   ├── assets\zzz-logo.png        ZZZ theme-preview wordmark (Zenless UI)
-│   ├── launcher\          optional network-share launchers
-│   ├── testdata.xlsm      sample workbook used by the parser tests
-│   ├── zh-cn.ttf          HYWenHei-85W, embedded as the Genshin UI font
-│   ├── fonts\             Rajdhani, Share Tech Mono and Alegreya Sans (woff2)
-│   │                      used by Cyberpunk/Genshin, embedded in the exe
-│   ├── cursors\           Genshin cursors (.cur), embedded
-│   ├── README.md          detailed application/build documentation
-│   └── SETUP-LAUNCHER.md  shared-folder deployment guide
-└── ...
-```
-
-Build artifacts in `rust\`: `Inventory.exe`, `version.txt`,
-`Inventory-<date-time>.zip`, `target\`, optional `data\`. They are not source.
+The deployment root holds `Inventory.exe`, `inventory.json` and `AutoBackups`.
+The Git checkout is in `rust`. See the project layout in `README.md`.
 
 ## 4. Technology stack
 
@@ -137,7 +76,7 @@ are no loose UI files at runtime.
   - `/api/<method>` → JSON API, dispatched on a worker thread
 - The UI calls the backend with `fetch('/api/...', { method: 'POST', ... })`.
 - `ui/index.html` contains a small injected `window.desk` shim at the top. It
-  reproduces the old Electron preload API exactly. Do not rename methods
+  exposes the desktop API. Do not rename methods
   without updating all UI calls.
 - Push events (`data`, `lock-change`) go from Rust to JS through
   `webview.evaluate_script("window.__deskPush(...)")`.
@@ -307,7 +246,7 @@ Important details:
   to `AutoBackups\inventory-backup_YYYY-MM-DD_HH-MM-SS_by-<user>.json`. Keep the
   newest 30. The folder is only needed when there is something to save.
 - Restore validates that the chosen JSON has array `items` and `transactions`.
-  It rejects invalid JSON and a UTF-8 BOM (same as the Electron version).
+  It rejects invalid JSON and a UTF-8 BOM.
 - The backup dialog default name is `inventory-backup-YYYY-MM-DD.json`.
 
 ## 9. XLSM import
@@ -336,9 +275,7 @@ SheetJS code:
   a JSON backup before committing.
 - `read-xlsm` accepts base64 bytes over the API because WebView2 cannot hand a
   Rust `File` object directly.
-- `testdata.xlsm` is used by the two unit tests. The sample workbook's displayed
-  dates are authoritative; a SheetJS pre-1901 timezone artifact is intentionally
-  not reproduced.
+- Parser tests generate synthetic workbooks.
 
 ## 10. UI conventions
 
@@ -413,7 +350,7 @@ SheetJS code:
   `settings.quickLogoutMode`; `renderQuickLogout()` and the `#qlMode` click
   handler are unchanged. It has no `write` class, so a read-only session
   previews the choice without saving, as before.
-- UI checks: `python dev/preview_server.py [--readonly]` serves the real
+- UI checks: `python dev/preview_server.py --data ../inventory.json [--readonly]` serves the real
   `ui/index.html` at `http://localhost:8765/` with an in-memory `/api` stub
   (reads `inventory.json` beside the exe, never writes it). In that page,
   `(await import('/dev/ui-checks.js?'+Date.now())).run()` runs the DOM checks
@@ -758,151 +695,9 @@ library is involved.
 
 ## 11. Build, test and deployment
 
-From `rust\`:
-
-```bat
-cargo check
-cargo test
-cargo build --release
-BUILD.cmd
-TRANSFER-TO-USB.cmd
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -NoZip
-```
-
-`BUILD.cmd` runs `build.ps1`, which:
-
-1. creates a release timestamp (`yyyy-MM-dd_HH-mm-ss`, local date/time) and
-   passes it to the build as `INVENTORY_RELEASE_VERSION`; there is no numbered
-   release version;
-2. runs the release build;
-3. copies the binary to `rust\Inventory.exe`;
-4. writes `rust\version.txt` (the release timestamp);
-5. creates `rust\data\` only if missing (never clears existing data);
-6. removes the obsolete `rust\dist\` folder;
-7. creates `rust\Inventory-<date-time>.zip` with the exe, version marker,
-   launchers, docs and an empty `data\` entry. Older release zips are removed.
-   `-NoZip` skips this.
-
-There is no `dist\` staging folder anymore. The exe is deployed at the root of
-`rust\`.
-
-Portable use: copy `Inventory.exe` anywhere writable and run it; data is created
-beside it.
-
-### USB transfer
-
-`TRANSFER-TO-USB.cmd` / `transfer-to-usb.ps1` copy only the deployed,
-offline-ready application to a USB drive:
-
-1. rebuilds the deployed exe with `build.ps1 -NoZip` (`-NoBuild` skips this);
-2. lists removable drives (`Win32_LogicalDisk DriveType=2`) and prompts for one;
-3. creates `Inventory-<date-time>\` at the drive root;
-4. copies only `Inventory.exe` (everything else is embedded or created at
-   runtime; no README, version.txt or shortcut script);
-5. verifies the copied exe with SHA-256.
-
-`Create-Direct-Shortcut.cmd` creates `Desktop\Inventory.lnk` with
-`TargetPath` set directly to the local `Inventory.exe`, `WorkingDirectory` set
-to its folder, and `IconLocation` set to `Inventory.exe,0`, so the shortcut
-shows the embedded cat icon. It uses GOTO labels rather than parenthesised IF
-blocks because deployment paths such as `Inventory (Rust)` contain `)`, which
-cmd.exe would otherwise treat as a block terminator. It also calls
-`ie4uinit.exe -show` after saving to refresh Explorer's icon cache.
-
-The target folder is self-contained and portable: it creates fresh inventory
-data beside the exe. Live `inventory.json`, `AutoBackups\`, source, `target\`
-and the deployment zip are never copied. `-DestinationRoot <path>` bypasses the
-drive prompt (used for automated tests); when no removable drive is detected
-the script offers a manual path or cancel. The destination is refused if it is
-inside the `rust\` project folder.
-
-Shared use: set `INVENTORY_DATA_DIR` to a writable folder and launch the exe.
-`SETUP-LAUNCHER.md` and `launcher\` implement an optional local-cache launcher
-for a network share. The PowerShell launcher is the primary path; the batch
-launcher also supports an offline portable fallback. They compare `version.txt`
-and sync with Robocopy, excluding `data\`, `launcher\`, `inventory.json` and
-`inventory.lock.json`.
-
-### AI handoff bundle
-
-`MAKE-AI-BUNDLE.cmd` / `make-ai-bundle.ps1` generate two small files in
-`ai-bundle\` for handing the project to a fresh AI:
-
-- `Inventory-AI-Bundle.zip`: this handoff, text source, icons, `Cargo.lock`,
-  `zh-cn.ttf` (the embedded Genshin font) and the sample workbook;
-- `Inventory-AI-Context.md`: a single self-contained Markdown with the handoff
-  and all text source files (binary files such as the font are omitted to keep
-  the upload small; the ZIP is required for a buildable copy).
-
-The script runs `cargo test`, records the result, and writes a SHA-256 manifest.
-It never includes `target\`, `Inventory.exe`, the deployment zip, inventory
-data or the legacy Electron folder. Run it again after every development
-session; update the session note in this file first.
-
-## 12. Current state and recent changes
-
-As of the last update (2026-10-28, release identified by build date/time):
-
-- Repository split into `rust\` (current) and `electron\` (legacy reference).
-- Deployment output moved from `rust\dist\Inventory\` to `rust\Inventory.exe`;
-  the obsolete `dist\` folder is removed by the build.
-- Release exe is a GUI-subsystem binary (no console window).
-- Launchers/shortcut creators default to the app folder `Inventory`.
-- USB transfer added: `TRANSFER-TO-USB.cmd` asks which removable drive to use
-  and copies only `Inventory.exe`, `version.txt` and a generated `README.txt`
-  into `Inventory-<date-time>\`, with a SHA-256 check.
-- Dashboard charts now include 1-month usage (default on), opt-in 6-month usage
-  (default off), and a stock-level hover crosshair with date/on-hand/last
-  movement details.
-- The native title bar was replaced by a borderless window with custom
-  minimize/maximize/close buttons, a draggable header and edge/corner resize
-  handles. The app still starts maximized. Every theme uses the same flush
-  54 px controls at the top-right: full header height, 14 px line icons.
-- Dashboard chart toggles sit between the stock cards and the charts. Cyberpunk
-  and Genshin have Kanban-style motion, with a per-device Motion override in
-  Settings → Theme for systems that enable reduced motion. Cyberpunk's dotted
-  HUD frame was removed; Genshin uses a random JS starfield with drifting glints
-  that re-randomize after every drift. The starfield no longer follows the
-  cursor, and motion pauses when the window is unfocused to keep high graphics
-  responsive.
-- Settings → Theme also has a per-device **Graphics Low/High** control. Low
-  removes the starfield/scanline/grain overlays and disables blur, shadows,
-  transitions and animations while keeping the theme colours.
-- Releases are identified only by the local build date/time
-  (`yyyy-MM-dd_HH-mm-ss`) in `version.txt`, the exe properties and the package
-  name; there is no numbered release version.
-- Genshin light mode picks a stable daily elemental palette (seven colourways);
-  the Genshin cursor set is embedded and used only for that theme. Genshin's
-  hidden `#edit` button is fixed (`.hide!important`) and hover/pressed states
-  were added to buttons, tabs and chart tokens.
-- Automatic-backup folder is configurable in Settings → Data & Backup
-  (`settings.backupDir`), with choose/open-folder actions; the default remains
-  `AutoBackups` beside the data file.
-- Verified in the current build: release build, 2 unit tests, portable run with data
-  beside the exe, shared `INVENTORY_DATA_DIR` run, package/zip extraction and
-  launch, graceful close/auto-backup/lock removal, edit-lock contention and
-  force takeover, UI scale resize, XLSM import bridge, watcher reload, backup
-  and restore dialogs, custom window minimize/restore/maximize, configured
-  backup folder creation and close-time backup, stock-chart hover, and a USB
-  transfer whose copied exe launched from the timestamped folder and created
-  its data beside itself.
-- Theme set reworked: Teal, Aurora, Sunset, Lavender and Gold were removed;
-  Glass is now the default and the migration fallback. Cyberpunk and Genshin
-  were rebuilt from the Kanban reference artstyle on 2026-10-27; Rajdhani,
-  Share Tech Mono and Alegreya Sans are embedded beside the HYWenHei font.
-  Forest and Crimson were removed later and ZZZ added; Rose was removed after
-  that, leaving 14 themes.
-- Verified in the current build: release build, 2 unit tests, portable run with data
-  beside the exe, shared `INVENTORY_DATA_DIR` run, package/zip extraction and
-  launch, graceful close/auto-backup/lock removal, edit-lock contention and
-  force takeover, UI scale resize, XLSM import bridge, watcher reload, backup
-  and restore dialogs, and a USB transfer whose copied exe launched from the
-  timestamped folder and created its data beside itself.
-- Known intentional difference: the Rust XLSM reader differs from SheetJS for
-  the pre-1901 placeholder/date artifact; real dates match Excel. Do not “fix”
-  this by reintroducing SheetJS.
-- No known open bugs at handoff. The next requested feature or bug fix belongs
-  in the session note below.
+Run `powershell -NoProfile -File .\release.ps1` from the checkout. Publish
+the verified root executable with the version tag from Cargo.toml.
+Never include local records, backups or workbooks in a release.
 
 ## 13. Working agreement for the next AI
 

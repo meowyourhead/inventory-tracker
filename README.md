@@ -2,8 +2,7 @@
 
 A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
-Edge WebView2 control. There is no Electron, no Node.js runtime and no console
-window.
+Edge WebView2 control. Release builds run without a console window.
 
 Current version: **1.0.12** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
@@ -55,15 +54,21 @@ version and when it last checked, with a **Check for updates** button.
 
 ### Publishing a new version
 
-1. Bump `version` in `Cargo.toml` (for example `1.1.0`).
-2. `cargo build --release`
+1. Bump `version` in `Cargo.toml` (for example `1.1.0`) and run `cargo check`
+   to refresh `Cargo.lock`.
+2. Run `powershell -NoProfile -File .\release.ps1` from the source folder.
+   For a checkout in `Inventory (Rust)\rust`, the script tests and builds
+   the app, then installs a SHA-256 verified copy at
+   `Inventory (Rust)\Inventory.exe`. In other layouts the destination defaults to the
+   checkout itself. Use `-Destination` to choose an existing folder.
+   Close the deployed app first. The script leaves data and backups alone.
 3. Create a GitHub release whose tag matches the version (`v1.1.0`) and attach
-   `target\release\Inventory.exe` under exactly that name. GitHub records the
+   the verified `Inventory.exe` under exactly that name. GitHub records the
    asset's SHA-256 automatically; also attaching an `Inventory.exe.sha256`
    file is optional.
 
 ```bat
-gh release create v1.1.0 target\release\Inventory.exe --title "Inventory 1.1.0" --notes "What changed"
+gh release create v1.1.0 ..\Inventory.exe --title "Inventory 1.1.0" --notes "What changed"
 ```
 
 Running clients pick the release up on their next check.
@@ -265,18 +270,6 @@ of starting a diverging local copy when the share is unreachable or read-only.
 The folder must allow create, rename and delete. Keep client clocks
 synchronised, because the edit lock heartbeat is timestamp-based.
 
-## Upgrading from the Electron version
-
-The data format is unchanged. Choose one of these:
-
-- Copy the existing `inventory.json` and `AutoBackups\` folder next to the new
-  `Inventory.exe`, or
-- Point `INVENTORY_DATA_DIR` at the folder that already contains them.
-
-Close the old app first so no stale lock file remains. If you only copy
-`inventory.json`, a new empty `AutoBackups\` folder is created after the first
-saved change.
-
 ## Building from source
 
 Prerequisites:
@@ -286,8 +279,7 @@ Prerequisites:
   including the Windows SDK.
 
 ```bat
-cargo test
-cargo build --release
+powershell -NoProfile -File .\release.ps1
 ```
 
 The release executable is `target\release\Inventory.exe`. The UI, icons,
@@ -319,6 +311,6 @@ their own synthetic workbook.
 - The app writes the JSON file atomically, so a crash or network interruption
   cannot leave a half-written `inventory.json`.
 - A restore validates the file as inventory JSON before replacing the current
-  data. A UTF-8 BOM causes the same rejection as in the Electron version.
+  data. The reader rejects files with a UTF-8 BOM.
 - Inventory never writes to the WebView2 profile folder for data; deleting
   `%LOCALAPPDATA%\Inventory\WebView2` only clears the browser cache and is safe.

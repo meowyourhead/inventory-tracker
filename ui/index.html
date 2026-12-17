@@ -2495,8 +2495,7 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
 <div id="toast" class="toast hide"></div>
 <div id="loadingBar" class="loadingBar"></div>
 <script>
-/* Native desktop bridge (Rust). Replaces the Electron preload script while
-   exposing the exact same window.desk API to the application below. */
+/* Native desktop bridge for the Rust backend. */
 (() => {
   const api = async (name, body) => {
     const res = await fetch('/api/' + name, {

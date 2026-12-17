@@ -1,10 +1,7 @@
 //! Inventory — portable desktop application.
 //!
-//! A 100% Rust host process (no Node, no Electron, no console window) around
-//! the original HTML user interface. The UI is served from a private custom
-//! protocol and talks to the Rust backend through the same `window.desk` API
-//! that the Electron preload script exposed, so every existing feature works
-//! unchanged.
+//! The Rust host serves the embedded UI over a private protocol. WebView2
+//! calls the backend through the `window.desk` API.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 

@@ -1,6 +1,5 @@
 //! Core desktop backend: data file access, cross-machine edit lock,
-//! auto-backups and events. This is a direct port of the Electron main process
-//! logic (see ../../electron/main.js) so the existing HTML UI keeps working.
+//! auto-backups and events.
 
 use std::{
     env, fs,
@@ -324,8 +323,7 @@ impl AppState {
                 return Arc::clone(&cached.value);
             }
         }
-        // File disappeared: fall through and return empty data, same as
-        // readData() -> fallback in the Electron process.
+        // If the file disappeared, fall back to empty data.
         let parsed = fs::read(&self.data_file)
             .ok()
             .and_then(|raw| serde_json::from_slice::<Value>(&raw).ok());
@@ -650,7 +648,7 @@ impl AppState {
     }
 
     /// Runs before the process exits. A snapshot is only written if this
-    /// session actually saved a change (same rule as the Electron app).
+    /// session actually saved a change.
     pub fn auto_backup_on_close(&self) {
         if !self.did_save.load(Ordering::SeqCst) || !self.data_file.exists() {
             return;

@@ -1,10 +1,7 @@
 //! Excel (.xlsm/.xlsx/.xls/.xlsb) workbook reader.
 //!
-//! The UI's XLSM importer expects the same shape that SheetJS produced in
-//! Electron: `{ SheetNames: [...], Sheets: { name: [[cell, ...], ...] } }`
-//! with `header: 1`, `defval: ''`, `raw: true` and dates as `Date` objects.
-//! JSON cannot carry a JS Date, so date cells are emitted as ISO `YYYY-MM-DD`
-//! strings; the UI's xlsmDate() already accepts that form.
+//! The importer expects `{ SheetNames: [...], Sheets: { name: [[cell, ...], ...] } }`.
+//! Date cells are emitted as ISO `YYYY-MM-DD` strings.
 
 use calamine::{Data, ExcelDateTime, Reader};
 use serde_json::{json, Map, Value};
