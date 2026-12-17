@@ -13,6 +13,104 @@ const groups = {
   async smoke(out) {
     check(out, '#items exists', $('#items'));
     check(out, 'window.desk defined', typeof window.desk === 'object');
+    check(out, 'Navigation text is not selectable', getComputedStyle($('#navCount .navLbl')).userSelect === 'none');
+    check(out, 'Search text remains editable', getComputedStyle($('#scSearch')).userSelect === 'text');
+  },
+
+  async count(out) {
+    const saved = { db, scCounts, scSort, scShowMode, category: $('#scCategoryFilter').value,
+      query: $('#scSearch').value, landscape: $('#scLandscape').checked, print: window.print };
+    const sort = key => $(`[data-sc-sort=${key}]`).click();
+    const order = () => [...$('#scBody').rows].map(row => row.dataset.id).join('');
+    try {
+      db = { ...db, items: [
+        { id: 'a', name: 'Kit 10', category: 'A', catalog: 'R2' },
+        { id: 'b', name: 'Kit 2', category: 'B', catalog: 'R1' },
+        { id: 'c', name: 'Buffer', category: 'B', catalog: 'R10' },
+      ], transactions: [{ type: 'in', itemId: 'a', qty: 10 }] };
+      reindex();
+      scCounts = { b: 0, a: 12 };
+      scShowMode = 'all';
+      $('#scCategoryFilter').value = $('#scSearch').value = '';
+      go('stockcount');
+      sort('category');
+      if (scSort.dir < 0) sort('category');
+      check(out, 'Category sorts by name within groups', order() === 'acb');
+      sort('category');
+      check(out, 'Category order reverses', order() === 'cba');
+      sort('name');
+      check(out, 'Item sort handles numeric names', order() === 'cba');
+      sort('catalog');
+      check(out, 'Catalog sort handles numeric codes', order() === 'bac');
+      sort('system');
+      check(out, 'System sort keeps counts with their items', order() === 'cba' &&
+        $('.scCountInput[data-id=a]').value === '12' && $('.scCountInput[data-id=b]').value === '0');
+      $('#scCategoryFilter').value = 'B';
+      $('#scShow [data-show=todo]').click();
+      sort('name');
+      check(out, 'Count filters survive sorting', order() === 'c');
+      $('#scPrint').click();
+      check(out, 'Print setup shows category and both row counts', $('#scPrintScope').textContent === 'B' &&
+        $('#scFullCount').textContent === '2 items' && $('#scFilteredCount').textContent === '1 item');
+      check(out, 'Entire category is the default', $('#scPrintForm [value=all]').checked);
+      $('#scLandscape').click();
+      let printed = false;
+      window.print = () => {
+        printed = true;
+        window.dispatchEvent(new Event('beforeprint'));
+        const rows = $('#scSheet tbody').rows;
+        check(out, 'Print uses selected orientation and category', $('#scLandscape').checked &&
+          document.body.classList.contains('print-sc') && rows.length === 2);
+        check(out, 'Print distinguishes blank from zero in sorted order', rows[0].cells[0].textContent === 'Buffer' &&
+          rows[0].cells[4].textContent === '' && rows[1].cells[4].textContent === '0');
+        check(out, 'Sheet contains no themed badges or controls', !$('#scSheet :is(.pill,.categoryPill,input,button,svg)'));
+        window.dispatchEvent(new Event('afterprint'));
+      };
+      $('#scPrintForm button[type=submit]').click();
+      check(out, 'Printing preserves filtered rows and clears the worksheet', printed && order() === 'c' &&
+        !document.body.classList.contains('print-sc') && !$('#scSheet tbody tr'));
+      const printFiltered = () => {
+        $('#scPrint').click();
+        $('#scFiltered').click();
+        let names;
+        window.print = () => {
+          window.dispatchEvent(new Event('beforeprint'));
+          names = [...$('#scSheet tbody').rows].map(row => row.cells[0].textContent).join(',');
+          window.dispatchEvent(new Event('afterprint'));
+        };
+        $('#scPrintForm button[type=submit]').click();
+        return names;
+      };
+      check(out, 'Filtered printing honors Not counted', printFiltered() === 'Buffer');
+      $('#scShow [data-show=all]').click();
+      $('#scSearch').value = 'kit';
+      $('#scSearch').dispatchEvent(new Event('input'));
+      check(out, 'Search and category combine even when printing immediately', printFiltered() === 'Kit 2');
+      $('#scCategoryFilter').value = '';
+      sort('name');
+      check(out, 'Filtered search follows descending item order', printFiltered() === 'Kit 10,Kit 2');
+      $('#scShow [data-show=diff]').click();
+      check(out, 'Differences excludes matching counts', printFiltered() === 'Kit 10');
+      $('#scSearch').value = 'no matches';
+      $('#scPrint').click();
+      check(out, 'An empty search result still allows the full inventory', $('#scFiltered').disabled &&
+        $('#scFilteredCount').textContent === '0 items' && $('#scFullCount').textContent === '3 items' &&
+        $('#scPrintForm [value=all]').checked && !$('#scPrintForm button[type=submit]').disabled);
+      $('#scPrintCancel').click();
+    } finally {
+      window.print = saved.print;
+      window.dispatchEvent(new Event('afterprint'));
+      $('#scPrintModal').classList.remove('open');
+      $('#scPrintForm [value=portrait]').checked = !saved.landscape;
+      $('#scLandscape').checked = saved.landscape;
+      ({ db, scCounts, scSort, scShowMode } = saved);
+      reindex();
+      $('#scSearch').value = saved.query;
+      renderStockCount();
+      $('#scCategoryFilter').value = saved.category;
+      renderStockCount();
+      go('dashboard');
+    }
   },
 
   async toolbar(out) {

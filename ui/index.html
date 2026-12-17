@@ -34,6 +34,8 @@
 @font-face{font-family:"Claude Copernicus";src:url("/fonts/copernicus-600.ttf") format("truetype");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Claude Copernicus";src:url("/fonts/copernicus-700.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
+html{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
 html{--radius:16px;--radius-sm:10px;--accent:#0284c7;--a2:#7dd3fc;--vh-fix:946px}
 html:has(#activity.active),html:has(#stockcount.active){overflow:hidden}
 html[data-mode=light]{--bg:#f4f6fa;--card:#ffffff;--ink:#15202b;--muted:#667085;--line:#e4e8ee;--good:#067647;--warn:#b54708;--bad:#b42318;--shadow-sm:0 1px 2px color-mix(in srgb,var(--ink) 10%,transparent);--shadow-md:0 10px 28px -14px color-mix(in srgb,var(--ink) 40%,transparent);--shadow-lg:0 24px 50px -18px color-mix(in srgb,var(--ink) 45%,transparent)}
@@ -1591,7 +1593,7 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 .scProgress{font-size:12.5px;font-weight:750;color:var(--muted)}
 .scProgress .scDone{color:var(--ink)}
 #stockcount{height:calc(var(--vh-fix) - 112px);overflow:hidden}
-#stockcount.active{display:flex;flex-direction:column}
+#stockcount.active{display:flex;flex-direction:column;container:stockcount / inline-size}
 .scCountCard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:12px}
 .scCountCard .scanRow{margin:0 0 10px}
 .scCountCard #scScan{height:56px;padding-top:10px;padding-bottom:10px;font-size:13.5px}
@@ -1624,9 +1626,16 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 .scEmpty span{font-size:12px;color:var(--muted);max-width:360px;line-height:1.5}
 .scEmpty .btn{margin-top:7px}
 .scCounted td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
-.scPrintHead{display:none;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
-.scPrintHead b{font-size:15px;font-weight:800}
-.scPrintHead span{font-size:11.5px;color:var(--muted)}
+#scSheet{display:none}
+#scPrintScope{overflow-wrap:anywhere}
+#scPrintForm fieldset{display:flex;gap:10px;border:0;padding:0;margin:0}
+#scPrintForm .scPrintRows{flex-direction:column;gap:6px;margin-bottom:14px}
+#scPrintForm legend{padding:0;margin-bottom:6px;font-size:12px;font-weight:700}
+#scPrintForm label{flex:1;display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px;margin:0}
+#scPrintForm label:has(:checked){border-color:var(--accent);background:var(--soft);color:var(--ink)}
+#scPrintForm label:has(:disabled){opacity:.6;cursor:default}
+#scPrintForm input{width:15px;height:15px;margin:0;accent-color:var(--accent);cursor:inherit}
+.scPrintRows small{margin-left:auto;white-space:nowrap;font-weight:500}
 #stockcount .pager{flex:0 0 auto}
 @media(max-width:1000px){#stockcount{height:auto;overflow:visible}}
 
@@ -1640,10 +1649,16 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 .scFilterBar .scSearch input{height:32px}
 .scFilterBar .scFilter{height:32px}
 .scShow button{padding:5px 11px;font-size:12px}
-.scProgress #scProgText{white-space:nowrap}
+.scProgress #scProgText{overflow-wrap:anywhere}
 .scDiffCount{color:var(--bad)}
 #stockcount .scTableWrap th,#stockcount .scTableWrap td{height:31px;padding:3px 8px;font-size:12.5px}
 #stockcount .scTableWrap th{font-size:10.5px}
+#stockcount .scTableWrap th.sortable{padding:0}
+.scTableWrap th button{display:block;width:100%;min-height:31px;padding:3px 8px;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:inherit;cursor:pointer}
+.scTableWrap th button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.scTableWrap th button::after{content:" ↕";opacity:.6}
+.scTableWrap th[aria-sort=ascending] button::after{content:" ▲";opacity:1}
+.scTableWrap th[aria-sort=descending] button::after{content:" ▼";opacity:1}
 #stockcount .scTableWrap th:nth-child(1),#stockcount .scTableWrap td:nth-child(1){width:30%;text-align:left}
 #stockcount .scTableWrap th:nth-child(2),#stockcount .scTableWrap td:nth-child(2){width:15%}
 #stockcount .scTableWrap th:nth-child(3),#stockcount .scTableWrap td:nth-child(3){width:15%}
@@ -1672,6 +1687,26 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 .scHistWrap th,.scHistWrap td{padding:2px 6px;height:24px;font-size:11.5px;line-height:1.15;text-align:left;vertical-align:middle;white-space:nowrap;border-bottom:1px solid var(--line)}
 .scHistWrap thead th{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);font-size:10px}
 .scVariance{display:inline-flex;min-width:40px;justify-content:center}
+@container stockcount (max-width:800px){
+  #stockcount .scTopBar{flex-wrap:wrap;gap:6px}
+  .scProgress{flex-basis:100%}
+  #stockcount .scTableWrap :is(th,td){padding-inline:2px}
+  .scTableWrap th button{padding-inline:2px}
+  .scTableWrap .categoryPill{max-width:100%;padding-inline:4px;white-space:normal;overflow-wrap:anywhere;font-size:10px}
+  #stockcount .scCountCell{display:flex;justify-content:center;gap:3px}
+  #stockcount .scCountInput{min-width:0;padding-inline:3px}
+  .scMatch{flex:none}
+}
+@container stockcount (max-width:650px){
+  #stockcount .scTableWrap :is(th,td):first-child{width:22%}
+  #stockcount .scTableWrap :is(th,td):nth-child(2),#stockcount .scTableWrap :is(th,td):nth-child(3){width:16%}
+  #stockcount .scTableWrap :is(th,td):nth-child(4){width:12%}
+  #stockcount .scTableWrap :is(th,td):nth-child(6){width:16%}
+  #stockcount .scTableWrap th{font-size:9px;letter-spacing:normal}
+  #stockcount .scTableWrap td:first-child{padding-left:6px}
+  .scTableWrap th button{white-space:normal}
+  #stockcount .scTopBar .btn{padding-inline:7px;font-size:11px}
+}
 @media (prefers-reduced-motion:reduce){.scHistCaret,#stockcount .scTableWrap tr{transition:none}}
 
 /* ---- Display scale stepper (Settings) ---- */
@@ -1686,16 +1721,30 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
   main{padding:0!important}.card{box-shadow:none!important;break-inside:avoid}
   .items{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .dashPanels{grid-template-columns:1fr 1fr!important}
-  body.print-sc #dashboard{display:none!important}
-  body.print-sc #stockcount{display:flex!important;flex-direction:column;height:auto!important;overflow:visible!important}
-  body.print-sc .scTopBar,body.print-sc .scFilterBar,body.print-sc .scanRow,body.print-sc .pager,body.print-sc .scHistCard{display:none!important}
-  body.print-sc .scCountCard{height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;border:0!important;background:#fff!important;box-shadow:none!important}
-  body.print-sc .scTableWrap{flex:none;height:auto!important;overflow:visible!important}
-  body.print-sc .scPrintHead{display:flex}
-  body.print-sc .scTableWrap th,body.print-sc .scTableWrap td{color:#000!important;border-bottom:1px solid #bbb!important;background:#fff!important}
-  body.print-sc .scCountInput{border-color:#999!important;color:#000!important;background:#fff!important}
-  body.print-sc .scCountInput::placeholder{color:transparent!important}
-  body.print-sc .scMatch{display:none!important}
+  /* Only the standalone worksheet goes to paper, independent of theme and UI scale. */
+  @page countPortrait{
+    size:portrait;margin:12mm;
+    @bottom-center{content:"Page " counter(page) " of " counter(pages);font:9pt Arial,sans-serif;color:black}
+  }
+  @page countLandscape{
+    size:landscape;margin:12mm;
+    @bottom-center{content:"Page " counter(page) " of " counter(pages);font:9pt Arial,sans-serif;color:black}
+  }
+  html:has(>body.print-sc),body.print-sc{zoom:1!important;overflow:visible!important;height:auto!important;background:white!important;transition:none!important}
+  body.print-sc{page:countPortrait}
+  body.print-sc:has(#scLandscape:checked){page:countLandscape}
+  body.print-sc>:not(#scSheet){display:none!important}
+  body.print-sc #scSheet{display:table;table-layout:fixed;font:10pt/1.2 Arial,sans-serif;color:black;letter-spacing:normal;overflow-wrap:anywhere}
+  #scSheet tr{break-inside:avoid}
+  #scSheet :is(th,td){font:inherit;color:inherit;text-transform:none;letter-spacing:normal;background:white;box-shadow:none;padding:1mm 1.5mm;border:1px solid #aaa}
+  #scSheet th{font-weight:bold;border-bottom:1.2pt solid black}
+  #scSheet td{height:8mm}
+  #scSheet :is(th,td):nth-child(n+4){text-align:center}
+  #scSheet :is(th,td):nth-child(5){border-inline:1pt solid #555;font-weight:bold}
+  #scSheet .sheetHeading{padding:0 0 3mm;border:0;text-align:left;font-weight:normal}
+  #scSheet .sheetHeading b{display:block;margin-bottom:1.5mm;font-size:14pt}
+  #scSheet .sheetHeading span{float:right;margin-left:4mm}
+  #scSheet .sheetHeading span::after{content:"";display:inline-block;width:38mm;border-bottom:1px solid black;margin-left:2mm}
   /* Dashboard print: force the reagent table and leave nothing else on the page. */
   body.print-dash{background:#fff!important;color:#000!important;overflow:visible!important}
   body.print-dash .app{display:block!important}
@@ -2163,7 +2212,7 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
       <div class="scTopBar">
         <div id="scProgress" class="scProgress"><span id="scProgText"></span><div class="scProgBar"><i id="scProgFill"></i></div></div>
         <div class="grow"></div>
-        <button id="scPrint" type="button" class="btn small scQuiet" title="Print a count sheet for the selected category"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print sheet</button>
+        <button id="scPrint" type="button" class="btn small scQuiet" title="Print the entire category or only the filtered items"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print sheet</button>
         <span class="scDiv"></span>
         <button id="scUndo" type="button" class="btn small scQuiet" disabled>Undo</button>
         <button id="scDiscard" type="button" class="btn small scDanger" disabled>Discard count</button>
@@ -2176,14 +2225,20 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
       </div>
       <div class="card scCountCard">
         <div class="scTableWrap">
-          <table><thead><tr><th>Item</th><th>Category</th><th>Catalog no.</th><th title="Quantity the system expects on the shelf">System</th><th title="Type what is on the shelf, or press ✓ when it matches the system">Counted</th><th title="Counted minus system">Difference</th></tr></thead><tbody id="scBody"></tbody></table>
+          <table><thead><tr>
+            <th class="sortable"><button type="button" data-sc-sort="name">Item</button></th>
+            <th class="sortable"><button type="button" data-sc-sort="category">Category</button></th>
+            <th class="sortable"><button type="button" data-sc-sort="catalog">Catalog no.</button></th>
+            <th class="sortable" title="Quantity the system expects on the shelf"><button type="button" data-sc-sort="system">System</button></th>
+            <th title="Type what is on the shelf, or press ✓ when it matches the system">Counted</th>
+            <th title="Counted minus system">Difference</th>
+          </tr></thead><tbody id="scBody"></tbody></table>
         </div>
       </div>
       <details id="scHistCard" class="card scHistCard">
         <summary class="scHistHead"><svg class="scHistCaret" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><h3>Past stock counts</h3><span id="scHistMeta" class="muted"></span></summary>
         <div class="scHistWrap"><table><thead><tr><th>Date &amp; time</th><th>User</th><th>Category</th><th>Items counted</th><th>Adjustments applied</th><th>Stock added</th><th>Stock removed</th></tr></thead><tbody id="scHistBody"></tbody></table></div>
       </details>
-      <div class="scPrintHead"><b id="scPrintTitle"></b><span id="scPrintMeta"></span></div>
     </section>
     <section id="settings" class="view">
       <div class="settingsGrid">
@@ -2384,6 +2439,33 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
     </div>
   </div>
 </div>
+<div id="scPrintModal" class="modalbg" role="dialog" aria-modal="true" aria-labelledby="scPrintHeading" aria-describedby="scPrintScope">
+  <form class="modal smodal" id="scPrintForm">
+    <div class="panel">
+      <h2 id="scPrintHeading">Print count sheet</h2>
+      <p id="scPrintScope"></p>
+      <fieldset class="scPrintRows">
+        <legend>Items to print</legend>
+        <label><input type="radio" name="scope" value="all" checked><span id="scFullLabel">Entire category</span><small id="scFullCount"></small></label>
+        <label><input type="radio" name="scope" value="filtered" id="scFiltered">Filtered items only<small id="scFilteredCount"></small></label>
+      </fieldset>
+      <fieldset>
+        <legend>Page orientation</legend>
+        <label><input type="radio" name="orientation" value="portrait" checked>Portrait</label>
+        <label><input type="radio" name="orientation" value="landscape" id="scLandscape">Landscape</label>
+      </fieldset>
+      <div class="acts"><button type="button" class="btn" id="scPrintCancel">Cancel</button><button class="btn primary" type="submit">Print…</button></div>
+    </div>
+  </form>
+</div>
+<table id="scSheet">
+  <colgroup><col style="width:31%"><col style="width:17%"><col style="width:16%"><col style="width:10%"><col style="width:13%"><col style="width:13%"></colgroup>
+  <thead>
+    <tr><th colspan="6" class="sheetHeading"><b id="scPrintTitle"></b><span>Counted by</span><div id="scPrintMeta"></div></th></tr>
+    <tr><th>Item</th><th>Category</th><th>Catalog no.</th><th>System</th><th>Counted</th><th>Difference</th></tr>
+  </thead>
+  <tbody></tbody>
+</table>
 <div id="confirmModal" class="modalbg">
   <div class="modal smodal" id="cfModalBox">
     <div class="panel">
@@ -4010,15 +4092,25 @@ function renderScanPane(){
    Rows start blank (the system quantity shows as a hint); typing a number
    or pressing ✓ ("matches") marks the row counted. The draft is kept on this
    computer until it is applied or discarded, so closing the app loses nothing. */
-let scCounts={},scUndoStack=[],scShowMode='all',scPrinting=false,scDraftTs=0;
+let scCounts={},scUndoStack=[],scShowMode='all',scDraftTs=0;
+let scSort={key:'name',dir:1};
+const scCollator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
 const SC_DRAFT_KEY='invCountDraft';
 const scActive=()=>Object.keys(scCounts).length>0;
 function scSaveDraft(){try{if(scActive()){if(!scDraftTs)scDraftTs=Date.now();localStorage.setItem(SC_DRAFT_KEY,JSON.stringify({ts:scDraftTs,counts:scCounts}))}else{scDraftTs=0;localStorage.removeItem(SC_DRAFT_KEY)}}catch{}}
 function scRestoreDraft(){let d=null;try{d=JSON.parse(localStorage.getItem(SC_DRAFT_KEY)||'null')}catch{}if(!d||!d.counts)return;const ids=new Set(db.items.map(i=>i.id));scCounts={};Object.entries(d.counts).forEach(([id,q])=>{if(ids.has(id)&&Number.isFinite(+q))scCounts[id]=Math.max(0,Math.round(+q))});scDraftTs=scActive()?(+d.ts||Date.now()):0;scSaveDraft();if(scActive())toast(`Resumed the count you started ${fmtDateTime(scDraftTs)} (${Object.keys(scCounts).length} item${Object.keys(scCounts).length===1?'':'s'} counted).`,false,{title:'Stock count'})}
 function scSet(id,next,coalesce){const cur=scCounts[id];if(next===cur)return;const last=scUndoStack[scUndoStack.length-1];if(!(coalesce&&last&&last.id===id&&last.coalesce))scUndoStack.push({id,prev:cur,coalesce:!!coalesce});if(next===undefined)delete scCounts[id];else scCounts[id]=next;scSaveDraft()}
-function scScopeItems(){const cat=$('#scCategoryFilter').value;return db.items.filter(i=>!cat||catOf(i)===cat).sort((a,b)=>(a.name||'').localeCompare(b.name||''))}
+function scScopeItems(){const cat=$('#scCategoryFilter').value;return db.items.filter(i=>!cat||catOf(i)===cat)}
+function scCompare(a,b){
+  const {key,dir}=scSort;
+  const byName=scCollator.compare(a.name||'',b.name||'');
+  if(key==='name')return dir*byName;
+  const diff=key==='system'?bal(a.id)-bal(b.id):
+    key==='category'?scCollator.compare(catOf(a),catOf(b)):scCollator.compare(a.catalog||'',b.catalog||'');
+  return dir*diff||byName;
+}
 function scDiffOf(id){const c=scCounts[id];return c===undefined?null:c-bal(id)}
-function scVisibleItems(){if(scPrinting)return scScopeItems();const q=$('#scSearch').value.trim().toLowerCase();return scScopeItems().filter(i=>{if(q&&![i.name,i.catalog,catOf(i)].join(' ').toLowerCase().includes(q))return false;if(scShowMode==='todo')return scCounts[i.id]===undefined;if(scShowMode==='diff'){const d=scDiffOf(i.id);return d!==null&&d!==0}return true})}
+function scVisibleItems(){const q=$('#scSearch').value.trim().toLowerCase();return scScopeItems().filter(i=>{if(q&&![i.name,i.catalog,catOf(i)].join(' ').toLowerCase().includes(q))return false;if(scShowMode==='todo')return scCounts[i.id]===undefined;if(scShowMode==='diff'){const d=scDiffOf(i.id);return d!==null&&d!==0}return true}).sort(scCompare)}
 function scDiffHTML(d){return d===null?'<span class="scNone">—</span>':d===0?'<span class="pill good scVariance">Match</span>':`<span class="pill ${d>0?'info':'bad'} scVariance">${d>0?'+':''}${d}</span>`}
 function scChanges(){return Object.entries(scCounts).filter(([id,q])=>item(id)&&q!==bal(id))}
 function scSetProgress(){
@@ -4033,6 +4125,11 @@ function scRefreshRow(id){const tr=$('#scBody').querySelector(`tr[data-id="${id}
 function scMoveFocus(from,dir){const inputs=[...$('#scBody').querySelectorAll('.scCountInput')];if(!inputs.length)return;let idx=inputs.indexOf(from)+dir;idx=Math.max(0,Math.min(inputs.length-1,idx));const next=inputs[idx];next.focus();try{next.select()}catch{}next.closest('tr')?.scrollIntoView({block:'nearest'})}
 function renderScHistory(){const h=db.settings.countHistory||[];$('#scHistMeta').textContent=h.length?`${h.length} record${h.length===1?'':'s'}`:'None yet';$('#scHistBody').innerHTML=h.map(e=>`<tr><td class="mono">${fmtDateTime(e.ts)}</td><td>${esc(e.user||'-')}</td><td>${(e.cats&&e.cats.length)?e.cats.map(c=>categoryPill({category:c})).join(' '):'<span class="muted">-</span>'}</td><td class="mono">${e.counted??0}</td><td class="mono">${e.applied??0}</td><td class="mono">${(e.added>0?'+':'')+(e.added||0)}</td><td class="mono">${(e.removed>0?'-':'')+(e.removed||0)}</td></tr>`).join('')||'<tr><td colspan="7"><div class="emptyState">No stock counts applied yet.</div></td></tr>'}
 function renderStockCount(){
+  $$('[data-sc-sort]').forEach(button=>{
+    const th=button.closest('th');
+    if(button.dataset.scSort===scSort.key)th.setAttribute('aria-sort',scSort.dir===1?'ascending':'descending');
+    else th.removeAttribute('aria-sort');
+  });
   const prevCat=$('#scCategoryFilter').value;
   $('#scCategoryFilter').innerHTML='<option value="">All categories</option>'+distinctCategories().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
   if(prevCat&&[...$('#scCategoryFilter').options].some(o=>o.value===prevCat))$('#scCategoryFilter').value=prevCat;
@@ -4040,8 +4137,15 @@ function renderStockCount(){
   const rows=scVisibleItems();
   const empty=!db.items.length?'No catalog items yet. Add items in Scan/Catalog first.':scShowMode==='todo'&&$('#scSearch').value.trim()===''?'Everything here has been counted.':scShowMode==='diff'?'No differences so far.':'No items match this search.';
   $('#scBody').innerHTML=rows.map(scRowHTML).join('')||`<tr><td colspan="6"><div class="emptyState">${empty}</div></td></tr>`;
+  if($('#scPrintModal').classList.contains('open'))scUpdatePrintOptions(rows.length);
   scSetProgress();renderScHistory();
 }
+$$('[data-sc-sort]').forEach(button=>button.onclick=()=>{
+  const key=button.dataset.scSort;
+  scSort={key,dir:key===scSort.key?-scSort.dir:1};
+  renderStockCount();
+  $('.scTableWrap').scrollTop=0;
+});
 $('#scBody').addEventListener('input',e=>{const inp=e.target.closest('.scCountInput');if(!inp)return;const v=inp.value.trim();scSet(inp.dataset.id,v===''?undefined:Math.max(0,Math.round(+v)),true);scRefreshRow(inp.dataset.id)});
 $('#scBody').addEventListener('keydown',e=>{const inp=e.target.closest('.scCountInput');if(!inp)return;
   if(e.key==='Enter'){e.preventDefault();scMoveFocus(inp,e.shiftKey?-1:1)}
@@ -4085,16 +4189,61 @@ $('#scApply').onclick=()=>{
     renderStockCount();
   },extra);
 };
+function scItemCount(n){return `${n} item${n===1?'':'s'}`}
+function scUpdatePrintOptions(visible){
+  const cat=$('#scCategoryFilter').value,total=scScopeItems().length;
+  const filtered=$('#scFiltered');
+  $('#scPrintScope').textContent=cat||'All categories';
+  $('#scFullLabel').textContent=cat?'Entire category':'All items';
+  $('#scFullCount').textContent=scItemCount(total);
+  $('#scFilteredCount').textContent=scItemCount(visible);
+  filtered.disabled=visible===0;
+  if(filtered.disabled)$('#scPrintForm [value=all]').checked=true;
+  $('#scPrintForm button[type=submit]').disabled=total===0;
+}
 $('#scPrint').onclick=()=>{
-  const cat=$('#scCategoryFilter').value,scope=scScopeItems();
-  if(!scope.length)return toast('No items to print');
-  $('#scPrintTitle').textContent=(db.settings.appName||'Inventory')+' - Stock count sheet';
-  $('#scPrintMeta').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+', '+time12(new Date())+' - '+(cat||'All categories')+' - '+scope.length+' item(s)';
-  scPrinting=true;renderStockCount();
-  document.body.classList.add('print-sc');
+  if(!scScopeItems().length)return toast('No items to print');
+  $('#scPrintForm [value=all]').checked=true;
+  $('#scPrintModal').classList.add('open');
+  // Finish pending searches and recheck status after the last count edit.
+  clearTimeout(_scSearchT);
+  renderStockCount();
+  $('#scPrintForm input:checked').focus();
+};
+document.addEventListener('keydown',e=>{
+  if(!e.ctrlKey||e.altKey||e.shiftKey||e.key.toLowerCase()!=='p'||!$('#stockcount').classList.contains('active'))return;
+  e.preventDefault();
+  if(!$('.modalbg.open'))$('#scPrint').click();
+});
+function closeScPrint(){
+  $('#scPrintModal').classList.remove('open');
+  $('#scPrint').focus();
+}
+$('#scPrintCancel').onclick=closeScPrint;
+$('#scPrintModal').onmousedown=e=>{if(e.target===$('#scPrintModal'))closeScPrint()};
+$('#scPrintForm').onsubmit=e=>{
+  e.preventDefault();
+  closeScPrint();
   window.print();
 };
-window.addEventListener('afterprint',()=>{document.body.classList.remove('print-sc');if(scPrinting){scPrinting=false;renderStockCount()}});
+window.addEventListener('beforeprint',()=>{
+  if(!$('#stockcount').classList.contains('active'))return;
+  const filtered=$('#scFiltered').checked;
+  const rows=filtered?scVisibleItems():scScopeItems().sort(scCompare);
+  const date=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  $('#scPrintTitle').textContent=(db.settings.appName||'Inventory')+' — Stock count sheet';
+  const category=$('#scCategoryFilter').value||'All categories';
+  $('#scPrintMeta').textContent=[date,category,filtered?'Filtered':'',scItemCount(rows.length)].filter(Boolean).join(' · ');
+  $('#scSheet tbody').innerHTML=rows.map(i=>{
+    const sys=bal(i.id),count=scCounts[i.id],diff=count===undefined?'':count-sys;
+    return `<tr><td>${esc(i.name)}</td><td>${esc(catOf(i))}</td><td>${esc(i.catalog)}</td><td>${sys}</td><td>${count??''}</td><td>${diff>0?'+':''}${diff}</td></tr>`;
+  }).join('');
+  document.body.classList.add('print-sc');
+});
+window.addEventListener('afterprint',()=>{
+  document.body.classList.remove('print-sc');
+  $('#scSheet tbody').replaceChildren();
+});
 $('#scCategoryFilter').onchange=()=>{renderStockCount()};
 
 function mountCharts(view){
@@ -4219,7 +4368,7 @@ document.addEventListener('keydown',e=>{
   const open=[...document.querySelectorAll('.modalbg.open')];
   if(open.length){
     const m=open[open.length-1];
-    if(m.id==='idleModal')keepEditing();else if(m.id==='itemModal')closeItemModal();else m.classList.remove('open');
+    if(m.id==='idleModal')keepEditing();else if(m.id==='itemModal')closeItemModal();else if(m.id==='scPrintModal')closeScPrint();else m.classList.remove('open');
     if(m.id==='confirmModal')_cfCb=null;
     if(m.id==='pwModal')_pwCb=null;
     closeTransientPopups();

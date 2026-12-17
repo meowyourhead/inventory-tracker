@@ -88,8 +88,16 @@ Running clients pick the release up on their next check.
   matches the system. Find or scan an item to jump to its row, filter by
   category and show All / Not counted / Differences. The count in progress is
   kept on this computer until **Review & apply** (which lists every change
-  first) or **Discard count**. Printable count sheets and a collapsible
-  **Past stock counts** history.
+  first) or **Discard count**. Past stock counts are listed below the table.
+  Click **Item**, **Category**, **Catalog no.** or **System** to sort. Click
+  the same heading again to reverse the order.
+- In Count, **Print sheet** shows how many items each option will print.
+  Choose **Entire category** (or **All items** across categories) to include
+  every row, or **Filtered items only** to respect the current search and
+  count status. Choose **Portrait** or **Landscape** for the black-and-white
+  sheet. Both options follow the table's sort order.
+  Entered counts are printed, including zero. Uncounted rows leave space
+  for handwriting.
 - Dashboard card view has a **Sort** menu (name, low stock first, least/most
   stock, expiring soonest, category). It shares the table's sort order.
 - Scan/Catalog tab: choosing an item shows its open lots (earliest expiry
