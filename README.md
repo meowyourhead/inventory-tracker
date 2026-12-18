@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.12** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.13** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -89,25 +89,64 @@ Running clients pick the release up on their next check.
 - Item catalogue, stock entries, lots, expiry dates and stock movement history.
 - Catalog and history rows open their edit dialog when clicked. Per-row edit
   buttons were removed; undo, restore and remove actions remain as buttons.
-- Count tab: rows start blank; type the shelf quantity or press ✓ when it
+- In Count, **How to count** opens a five-step guide. Use **Next** and
+  **Back** or the arrow keys. Press **Esc** to exit without changing the draft.
+  Rows start blank. Type the shelf quantity or press ✓ when it
   matches the system. Find or scan an item to jump to its row, filter by
   category and show All / Not counted / Differences. The count in progress is
   kept on this computer until **Review & apply** (which lists every change
   first) or **Discard count**. Past stock counts are listed below the table.
   Click **Item**, **Category**, **Catalog no.** or **System** to sort. Click
   the same heading again to reverse the order.
-- In Count, **Print sheet** shows how many items each option will print.
-  Choose **Entire category** (or **All items** across categories) to include
-  every row, or **Filtered items only** to respect the current search and
-  count status. Choose **Portrait** or **Landscape** for the black-and-white
-  sheet. Both options follow the table's sort order.
-  Entered counts are printed, including zero. Uncounted rows leave space
-  for handwriting.
+- **Review & apply** lets you record a surplus with its lot, expiry, log-in
+  date, user and remarks. A blank lot becomes **ADJUSTMENT** and a blank
+  expiry means no expiry. For a shortage, enter the amount to remove from
+  each receipt or use **Use lot** to fill the remaining amount up to the
+  available balance. A single receipt is prefilled for review. **Back to
+  count** keeps your draft without changing stock.
+- **Ctrl+F** selects the current search field on Dashboard, Count, History
+  and both Scan/Catalog views. In History and both Scan/Catalog views,
+  the small card beside an item opens its Dashboard stock card.
+- The progress bar on an **Undo** notification counts down for 12 seconds.
+  Hover over the notification to pause it and move away to resume.
+- Undo stock transactions newest first for each item, across all lots.
+  The app uses the time of recording, even for backdated entries. A completed
+  count locks quantities through the count adjustment for every counted
+  item, including exact matches. Use a new adjustment to correct stock.
+  For older counts, only items with identifiable count adjustment entries
+  can be protected retroactively.
+- Choose **Overview** on a stock card to see total stock on hand, including
+  expired units, broken down by expiry and compared with the par level.
+  Each bar shows the lot's share of total stock. Expand a lot to see its
+  movements. The **Classic** and **Overview** choice stays on this computer.
+- Saving **Inventory name** under **Settings → Workspace** also renames
+  the running Windows executable in its current folder. Existing files
+  are never overwritten. Update shortcuts and reopen the renamed app
+  before installing updates. The inventory data file keeps its name.
+- **Print sheet** in Count previews the current search, category and count
+  status in table order. Switch between **Portrait** and **Landscape**,
+  browse pages or zoom in. The preview estimates A4 page breaks. Other
+  paper sizes and printer margins can change pagination. The black-and-white
+  sheet includes entered counts (including zero) and leaves uncounted
+  cells blank. **Clear filters** shows the full inventory without changing
+  the draft or sort order. **Review & apply** covers the entire draft,
+  including counts hidden by filters.
+- **Rename category** is available in **Scan/Catalog** and the Dashboard
+  **⋯** menu when editing is enabled. Renaming updates all items in the
+  category. The dialog shows the affected count. Use **Undo** or the
+  corresponding **History** entry to reverse a rename while the category
+  still contains the same items. Past count records retain their original
+  category names.
 - Dashboard card view has a **Sort** menu (name, low stock first, least/most
   stock, expiring soonest, category). It shares the table's sort order.
 - Scan/Catalog tab: choosing an item shows its open lots (earliest expiry
   first); click one to fill Lot and Expiry. Quantity has −/+ steppers and
   "By" shows who is recorded when left blank.
+- **Batch Scan** keeps different lot numbers on separate rows. Repeating a
+  scan for the same item and lot increases its quantity unless the expiry
+  dates conflict. A matching open lot defaults to **Out**. A new lot defaults
+  to **In**. Review the direction and quantity before confirming. Scans
+  without a lot retain the usual default stock selection.
 - The Dashboard toolbar is a single row: Cards/Table, category chips, search,
   Sort (cards) or Columns (table), and a **⋯** menu with **Print** and **Open
   all items**.
@@ -294,6 +333,7 @@ Development builds (`cargo run`) can check for updates but never install one.
 | Path | Purpose |
 |---|---|
 | `src/main.rs` | Native window, WebView2 host, custom protocol, API dispatch |
+| `src/app_name.rs` | Windows filename validation, executable rename and rollback |
 | `src/state.rs` | Data cache, atomic saves, edit lock, auto-backups, file watcher, update orchestration |
 | `src/update.rs` | GitHub Releases update channel: version check, verified download, self-replace |
 | `src/xlsm.rs` | XLSM/XLSX parser (calamine); dates emitted as `YYYY-MM-DD` |

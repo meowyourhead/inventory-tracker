@@ -15,6 +15,39 @@ const groups = {
     check(out, 'window.desk defined', typeof window.desk === 'object');
     check(out, 'Navigation text is not selectable', getComputedStyle($('#navCount .navLbl')).userSelect === 'none');
     check(out, 'Search text remains editable', getComputedStyle($('#scSearch')).userSelect === 'text');
+    const root = document.documentElement, previous = root.dataset.family;
+    try {
+      for (const {id} of FAMILIES) {
+        root.dataset.family = id;
+        check(out, id + ' window buttons use arrow cursors', [...document.querySelectorAll('.winBtn,.winBtn *')]
+          .every(el => getComputedStyle(el).cursor.endsWith('default')));
+      }
+    } finally { root.dataset.family = previous; }
+  },
+
+  async undoTimer(out) {
+    const root=document.documentElement, old=root.dataset.graphics;
+    try {
+      root.dataset.graphics='low';
+      toast('Timer check',true,{onUndo:()=>{}});
+      const width=()=>$('#tbar').getBoundingClientRect().width;
+      const first=width();
+      await new Promise(r=>setTimeout(r,200));
+      check(out,'Undo timer is visible and shrinking before hover',first>width()&&width()>0);
+      $('#toast').dispatchEvent(new MouseEvent('mouseenter'));
+      await tick();
+      const paused=width();
+      await tick();
+      check(out,'Undo pauses on hover',paused===width()&&paused>0);
+      $('#toast').dispatchEvent(new MouseEvent('mouseleave'));
+      await new Promise(r=>setTimeout(r,150));
+      check(out,'Undo resumes on leave',width()<paused);
+      $('#tu').click();
+      check(out,'Undo dismisses timer',$('#toast.hide'));
+    } finally {
+      if(old==null)delete root.dataset.graphics;else root.dataset.graphics=old;
+      stopToast();
+    }
   },
 
   async count(out) {
@@ -33,6 +66,35 @@ const groups = {
       scShowMode = 'all';
       $('#scCategoryFilter').value = $('#scSearch').value = '';
       go('stockcount');
+      const layout=()=>JSON.stringify(['#scGuide','#scProgress','#scPrint','#scApply','#scSearch','.scCountInput','#scBody tr:nth-child(2)'].map(s=>$(s).getBoundingClientRect()));
+      const family=document.documentElement.dataset.family;
+      try {
+        for(const {id} of FAMILIES){
+          document.documentElement.dataset.family=id;
+          scCounts={};renderStockCount();
+          const blank=layout();
+          scCounts={a:10};scRefreshRow('a');
+          const match=layout();
+          scCounts={a:12};scRefreshRow('a');
+          check(out,id+' Count stays still for matches and differences',blank===match&&blank===layout());
+        }
+      } finally {
+        document.documentElement.dataset.family=family;
+        scCounts={b:0,a:12};renderStockCount();
+      }
+      const draft = JSON.stringify(scCounts);
+      $('#scGuide').click();
+      check(out, 'Count guide starts on search', $('#scTour').open && $('#scTipBack').disabled &&
+        $('#scTipTitle').textContent === 'Find your items');
+      $('#scTipNext').click();
+      const spot = $('#scSpot').getBoundingClientRect(), cell = $('.scCountInput').getBoundingClientRect();
+      check(out, 'Spotlight includes a visible quantity field', spot.left <= cell.left &&
+        spot.right >= cell.right && spot.top <= cell.top && spot.bottom >= cell.bottom);
+      $('#scTipBack').click();
+      check(out, 'Guide can go back', $('#scTipBack').disabled);
+      for (let i=0; i<5; i++) $('#scTipNext').click();
+      check(out, 'Completing the tour preserves draft and filters', !$('#scTour').open &&
+        JSON.stringify(scCounts) === draft && scShowMode === 'all' && order().length === 3);
       sort('category');
       if (scSort.dir < 0) sort('category');
       check(out, 'Category sorts by name within groups', order() === 'acb');
@@ -50,31 +112,28 @@ const groups = {
       sort('name');
       check(out, 'Count filters survive sorting', order() === 'c');
       $('#scPrint').click();
-      check(out, 'Print setup shows category and both row counts', $('#scPrintScope').textContent === 'B' &&
-        $('#scFullCount').textContent === '2 items' && $('#scFilteredCount').textContent === '1 item');
-      check(out, 'Entire category is the default', $('#scPrintForm [value=all]').checked);
+      check(out, 'Only the filtered rows appear in the preview', !$('#scPrintForm [name=scope]') &&
+        $('#scPrintScope').textContent === 'B · Not counted · 1 item' &&
+        $('#scProof tbody').rows.length === 1 && $('#scProof tbody td').textContent === 'Buffer');
+      $('#scPrintForm [value=portrait]').click();
+      check(out, 'Portrait preview is taller than wide', $('#scPaper').offsetHeight > $('#scPaper').offsetWidth);
       $('#scLandscape').click();
-      let printed = false;
-      window.print = () => {
-        printed = true;
-        window.dispatchEvent(new Event('beforeprint'));
-        const rows = $('#scSheet tbody').rows;
-        check(out, 'Print uses selected orientation and category', $('#scLandscape').checked &&
-          document.body.classList.contains('print-sc') && rows.length === 2);
-        check(out, 'Print distinguishes blank from zero in sorted order', rows[0].cells[0].textContent === 'Buffer' &&
-          rows[0].cells[4].textContent === '' && rows[1].cells[4].textContent === '0');
-        check(out, 'Sheet contains no themed badges or controls', !$('#scSheet :is(.pill,.categoryPill,input,button,svg)'));
-        window.dispatchEvent(new Event('afterprint'));
-      };
-      $('#scPrintForm button[type=submit]').click();
-      check(out, 'Printing preserves filtered rows and clears the worksheet', printed && order() === 'c' &&
-        !document.body.classList.contains('print-sc') && !$('#scSheet tbody tr'));
+      check(out, 'Landscape preview is wider than tall', $('#scPaper').offsetWidth > $('#scPaper').offsetHeight);
+      const width = $('#scPageSizer').offsetWidth;
+      $('#scZoom').click();
+      check(out, 'Preview zoom increases sheet size', $('#scPageSizer').offsetWidth > width &&
+        $('#scPreview').scrollWidth > $('#scPreview').clientWidth);
+      $('#scPrintCancel').click();
+      check(out, 'Cancel clears preview and leaves filters alone', !$('#scProof') && order() === 'c');
       const printFiltered = () => {
         $('#scPrint').click();
-        $('#scFiltered').click();
+        const preview = [...$('#scProof tbody').rows].map(row => row.textContent);
+        if (preview.length === 2) check(out, 'Printed zero is distinct from blank', $('#scProof tbody').rows[1].cells[4].textContent === '0');
         let names;
         window.print = () => {
           window.dispatchEvent(new Event('beforeprint'));
+          check(out, 'Printed rows match the preview', document.body.classList.contains('print-sc') &&
+            JSON.stringify(preview) === JSON.stringify([...$('#scSheet tbody').rows].map(row => row.textContent)));
           names = [...$('#scSheet tbody').rows].map(row => row.cells[0].textContent).join(',');
           window.dispatchEvent(new Event('afterprint'));
         };
@@ -93,11 +152,24 @@ const groups = {
       check(out, 'Differences excludes matching counts', printFiltered() === 'Kit 10');
       $('#scSearch').value = 'no matches';
       $('#scPrint').click();
-      check(out, 'An empty search result still allows the full inventory', $('#scFiltered').disabled &&
-        $('#scFilteredCount').textContent === '0 items' && $('#scFullCount').textContent === '3 items' &&
-        $('#scPrintForm [value=all]').checked && !$('#scPrintForm button[type=submit]').disabled);
+      check(out, 'Empty results cannot print unfiltered items', !$('#scPrintModal.open') && !$('#scSheet tbody tr'));
+      $('#scGuide').click();
+      $('#scTipNext').click();
+      check(out, 'Guide still works without matching rows', $('#scSpot').offsetWidth > 0);
+      $('#scTipExit').click();
+      $('#scResetFilters').click();
+      check(out, 'Clear filters preserves sort and draft', order() === 'abc' && scCounts.b === 0 && scCounts.a === 12);
+      db.items = Array.from({length:70}, (_,i) => ({id:String(i), name:'Item ' + i, category:'A'}));
+      reindex();
+      $('#scPrint').click();
+      const first = $('#scProof tbody td').textContent;
+      $('#scNext').click();
+      check(out, 'Multi-page preview advances', !$('#scPrev').disabled && $('#scProof tbody td').textContent !== first);
+      $('#scPrev').click();
+      check(out, 'Preview returns to the first page', $('#scPrev').disabled && $('#scProof tbody td').textContent === first);
       $('#scPrintCancel').click();
     } finally {
+      $('#scTour').close();
       window.print = saved.print;
       window.dispatchEvent(new Event('afterprint'));
       $('#scPrintModal').classList.remove('open');
@@ -110,6 +182,342 @@ const groups = {
       $('#scCategoryFilter').value = saved.category;
       renderStockCount();
       go('dashboard');
+    }
+  },
+
+  async category(out) {
+    const saved = {db, st, prefs, scCounts, scShowMode, save: desk.save, query: $('#catalogSearch').value,
+      category: $('#catalogCategory').value, scCategory: $('#scCategoryFilter').value, actFilter: {...actFilter}};
+    try {
+      st = {...st,owned:true};
+      db = {items:[{id:'a',name:'Alpha',category:'Lab',color:'#112233'},
+        {id:'b',name:'Beta',category:'Lab'}, {id:'c',name:'Gamma',category:'Store'}],
+        settings:{preferences:{catFilter:'Lab'},countHistory:[{cats:['Lab']}]}, transactions:[],catalogLog:[]};
+      prefs = {...prefs,catFilter:'Lab'};
+      scCounts = {a:4, c:2};
+      desk.save = async () => ({ok:false, error:'Test save failure'});
+      render(); go('stockcount');
+      $('#scCategoryFilter').value = 'Lab';
+      $('#scApply').click();
+      check(out, 'Review flags hidden counts', $('#scReviewSummary').textContent.includes('1 item hidden'));
+      $('#scReviewForm').requestSubmit();
+      await tick();
+      check(out, 'Failed count save retains draft and stock', scCounts.a === 4 && !db.transactions.length &&
+        db.settings.countHistory.length === 1 && $('#scReview.open'));
+      $('#scReviewCancel').click();
+      go('scanops');
+      $('#catalogCategory').value = 'Lab';
+      $('#catalogSearch').value = 'Alpha';
+      $('#addItem').click();
+      check(out, 'New items inherit the selected category and its color',
+        $('#cCategory').value === 'Lab' && catalogColor === '#112233');
+      $('#catClose').click();
+      $('#renameCategory').click();
+      check(out, 'Rename preselects category and includes hidden items', $('#renameFrom').value === 'Lab' &&
+        $('#renameNote').textContent.includes('2 items'));
+      const rename = async name => {
+        $('#renameTo').value = name;
+        $('#renameTo').dispatchEvent(new Event('input'));
+        await $('#renameForm').onsubmit({preventDefault() {}});
+      };
+      await rename('   ');
+      check(out, 'Blank names blocked', !$('#renameTo').validity.valid);
+      await rename(' store ');
+      check(out, 'Duplicate category blocked', !$('#renameTo').validity.valid);
+      await rename('New lab');
+      check(out, 'Failed rename retains original data', db.items[0].category === 'Lab' && !db.catalogLog.length);
+      desk.save = async () => ({ok:true});
+      await rename(' New lab ');
+      check(out, 'Rename updates all and only matching items', db.items.map(i=>i.category).join() === 'New lab,New lab,Store');
+      check(out, 'Category rename preserves filters', prefs.catFilter === 'New lab' &&
+        db.settings.preferences.catFilter === 'New lab' && $('#scCategoryFilter').value === 'New lab' &&
+        $('#catalogCategory').value === 'New lab');
+      check(out, 'Rename preserves counts, color and historical snapshots', scCounts.a === 4 &&
+        db.items[0].color === '#112233' && db.settings.countHistory[0].cats[0] === 'Lab');
+      const log = db.catalogLog.at(-1);
+      db.items[1].category = 'Store';
+      await window.restoreBulkEdit(log.id);
+      check(out, 'Undo protects later changes to category membership', db.items[1].category === 'Store');
+      db.items[1].category = 'New lab';
+      await window.restoreBulkEdit(log.id);
+      check(out, 'Undo restores original names and filter', db.items[1].category === 'Lab' && prefs.catFilter === 'Lab');
+      st.owned = false;
+      await renameCategory('Lab','Blocked');
+      check(out, 'Read-only mode prevents rename', db.items[0].category === 'Lab');
+    } finally {
+      desk.save = saved.save;
+      ({db,st,prefs,scCounts,scShowMode,actFilter} = saved);
+      $('#renameModal').classList.remove('open');
+      $('#catalogSearch').value = saved.query;
+      render();
+      $('#catalogCategory').value = saved.category;
+      renderStockCount();
+      $('#scCategoryFilter').value = saved.scCategory;
+      go('dashboard');
+    }
+  },
+
+  async adjustments(out) {
+    const saved = {db, st, scCounts, scUndoStack, scDraftTs, save:desk.save, draft:localStorage.getItem(SC_DRAFT_KEY)};
+    try {
+      st = {...st,owned:true};
+      db = {items:[{id:'a',name:'Alpha'},{id:'b',name:'Beta'}],catalogLog:[],settings:{},
+        transactions:[3,6].map((qty,i)=>({type:'in',itemId:'a',id:'entry'+i,lot:'L'+i,
+          exp:'2031-04-01',date:'2025-01-01',qty}))};
+      let writes=0;
+      desk.save=async()=>{writes++;return {ok:true}};
+      scCounts={a:4,b:2};
+      reindex(); go('stockcount');
+      $('#scApply').click();
+      const form=$('#scReviewForm'), apply=form.querySelector('[type=submit]');
+      check(out,'Unassigned shortage blocks save',apply.disabled && !writes);
+      const fields=form.querySelectorAll('input[type=number]');
+      const set=(field,value)=>{field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}))};
+      set(fields[0],4);set(fields[1],1);
+      check(out,'Cannot exceed the selected lot balance',apply.disabled);
+      set(fields[0],2);set(fields[1],2);
+      check(out,'Partial allocation blocks save',apply.disabled);
+      form.querySelectorAll('[data-allocate]')[1].click();
+      check(out,'Use lot fills only the remainder',fields[1].value==='3'&&!apply.disabled);
+      set(form.elements.lot,'NEW-12');
+      set(form.elements.expiry,'2032-05-20');
+      set(form.elements.date,'2025-05-01');
+      set(form.elements.by,'Sam');
+      set(form.elements.remarks,'Shelf A');
+      form.requestSubmit();
+      await tick();
+      const rows=db.transactions.slice(2), plus=rows.at(-1);
+      check(out,'One write records exact entries and quantities',writes===1&&rows.length===3&&
+        rows[0].entryId==='entry0'&&rows[0].qty===2&&rows[1].entryId==='entry1'&&rows[1].qty===3);
+      check(out,'Surplus uses supplied receipt details',plus.lot==='NEW-12'&&plus.date==='2025-05-01'&&
+        plus.exp==='2032-05-20'&&plus.by==='Sam'&&plus.remarks.includes('Shelf A'));
+      check(out,'Balances, summary and draft reconcile',bal('a')===4&&bal('b')===2&&!scActive()&&
+        db.settings.countHistory[0].removed===5&&db.settings.countHistory[0].added===2);
+      check(out,'Count protects receipts, split removals and surplus',
+        db.transactions.every(t=>undoReason(t,stockUndoIndex())===countLockReason));
+      scCounts={b:0};
+      renderStockCount();
+      $('#scApply').click();
+      check(out,'Single receipt prefilled for a zero count',form.querySelector('input[type=number]').value==='2'&&!apply.disabled);
+      scCounts.b=1;
+      form.requestSubmit();
+      await tick();
+      check(out,'Stale review keeps the changed draft and balances',writes===1&&scCounts.b===1&&bal('b')===2);
+      scCounts={a:5,b:0};
+      renderStockCount();
+      $('#scApply').click();
+      form.requestSubmit();
+      await tick();
+      const extra=db.transactions.at(-2);
+      check(out,'Default surplus receipt and zero count save together',writes===2&&bal('b')===0&&bal('a')===5&&
+        extra.lot==='ADJUSTMENT'&&extra.exp==='9999-12-31'&&extra.date===today());
+      const receipt={type:'in',id:'after',itemId:'a',qty:1,ts:Date.now()};
+      db.transactions.push(receipt,{...receipt,id:'other',itemId:'b'});
+      reindex();
+      scCounts={a:6};renderStockCount();
+      $('#scApply').click();$('#cfOk').click();await tick();
+      check(out,'Matching count protects just the counted item',writes===3&&
+        undoReason(db.transactions.at(-2),stockUndoIndex())===countLockReason&&
+        !undoReason(db.transactions.at(-1),stockUndoIndex()));
+    } finally {
+      closeScReview();
+      desk.save=saved.save;
+      ({db,st,scCounts,scUndoStack,scDraftTs}=saved);
+      if(saved.draft===null)localStorage.removeItem(SC_DRAFT_KEY);else localStorage.setItem(SC_DRAFT_KEY,saved.draft);
+      render();go('dashboard');
+    }
+  },
+
+  async undoPolicy(out) {
+    const saved={db,st,save:desk.save};
+    try {
+      st={...st,owned:true};
+      let writes=0;
+      desk.save=async()=>{writes++;return {ok:true}};
+      const receipt={type:'in',itemId:'a',id:'in',qty:8,date:today(),ts:1,lot:'ABC'};
+      const outRow={...receipt,type:'out',entryId:'in',qty:1,ts:2,id:'out'};
+      db={items:[{id:'a',name:'A'},{id:'b',name:'B'}],settings:{},catalogLog:[],
+        transactions:[receipt,outRow,{...outRow,id:'tie',date:'2020-01-01'},{...receipt,id:'b',itemId:'b',ts:3}]};
+      render();
+      check(out,'Tie resolved by entry order despite backdated withdrawal',
+        histRowActions(outRow).includes('disabled')&&histRowActions(db.transactions[2]).includes('data-undo'));
+      await window.doUndo('in');await window.doUndo('out');
+      check(out,'Cannot cascade receipts or skip withdrawals',!writes&&bal('a')===6);
+      await window.doUndo('tie');
+      check(out,'Other items do not block undo',writes===1&&bal('a')===7&&bal('b')===8);
+      window.undo('out');
+      db.transactions.push({...outRow,id:'later',ts:4});
+      $('#cfOk').click();await tick();
+      check(out,'Stale confirmation checks again',writes===1&&!outRow.undone);
+      desk.save=async()=>({ok:false,error:'test write failed'});
+      await window.doUndo('later');
+      check(out,'Failed undo preserves current history',!db.transactions.at(-1).undone);
+      desk.save=async()=>({ok:true});
+      await window.doUndo('later');await window.doUndo('out');await window.doUndo('in');
+      check(out,'Undo proceeds one row at a time',bal('a')===0&&bal('b')===8);
+      db.transactions.push({...receipt,id:'old',remarks:'Stock count adjustment',ts:5});
+      migrateCountCheckpoints();
+      db.transactions.at(-1).remarks='Recounted';
+      await window.doUndo('old');
+      check(out,'Legacy adjustments are protected',!db.transactions.at(-1).undone);
+      window.editTx('old');
+      check(out,'Legacy counted quantity is read only',$('#heQty').readOnly);
+      $('#heClose').click();
+      db.transactions.push({...receipt,id:'new',remarks:'Stock count adjustment',ts:6});
+      migrateCountCheckpoints();
+      check(out,'New remarks cannot create count locks',!undoReason(db.transactions.at(-1),stockUndoIndex()));
+    } finally {
+      desk.save=saved.save;
+      ({db,st}=saved);
+      render();
+    }
+  },
+
+  async navigation(out) {
+    const layout=stockLayout, saved=localStorage.getItem('invStockLayout');
+    const find=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'f',ctrlKey:true,cancelable:true}));
+    try {
+      for(const [tab,field] of [['dashboard','#dashSearch'],['stockcount','#scSearch'],['scanops','#catalogSearch'],['activity','#search']]){
+        go(tab);
+        if(tab==='scanops')$('#rightViewTabs [data-right-view=catalogView]').click();
+        await tick(); find();
+        check(out,'Ctrl+F focuses '+tab,document.activeElement===$(field));
+        if(tab==='scanops'){
+          const openCard=selector=>{
+            const link=$(selector+' .histCardLink');
+            if(!link)return;
+            link.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+            check(out,selector+' opens the correct card without editing',
+              $('#itemModal.open')&&sel===link.dataset.stockCard&&!$('.modalbg.open:is(#catModal,#histEditModal)'));
+            closeItemModal();
+          };
+          openCard('#cat');
+          $('#rightViewTabs [data-right-view=historyView]').click();find();
+          check(out,'Ctrl+F follows Scan history',document.activeElement===$('#scanRecentSearch'));
+          openCard('#scanRecent');
+          $('#rightViewTabs [data-right-view=catalogView]').click();
+        }
+      }
+      const link=$('#hist .histCardLink');
+      if(link){
+        link.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+        check(out,'History opens stock card and leaves transaction editor closed',
+          $('#itemModal.open')&&sel===link.dataset.stockCard&&!$('#histEditModal.open'));
+        $('#stockLayout [data-layout=overview]').click();
+        check(out,'Overview displays full balance',$('.stockRing strong').textContent===fmtNum(bal(sel)));
+        closeItemModal();
+        check(out,'Stock card returns to History',$('#activity.active'));
+      }
+      for(const tab of ['settings','charts']){go(tab);check(out,'Ctrl+F left alone in '+tab,find())}
+    } finally {
+      if($('#itemModal.open'))closeItemModal();
+      stockLayout=layout;
+      if(saved===null)localStorage.removeItem('invStockLayout');else localStorage.setItem('invStockLayout',saved);
+      go('dashboard');
+    }
+  },
+
+  async nameChange(out) {
+    const saved={db,st,saveName:desk.saveName,hint:$('#appNameHint').textContent};
+    try {
+      st={...st,owned:true};
+      let requested;
+      desk.saveName=async data=>{requested=data.settings.appName;return {ok:false,error:'File exists'}};
+      $('#appName').value=' Lab A.EXE ';
+      await $('#saveAppName').onclick();
+      check(out,'Failed rename preserves saved inventory name',requested==='Lab A'&&db===saved.db);
+      desk.saveName=async data=>({ok:true,renamed:data.settings.appName+'.exe'});
+      await $('#saveAppName').onclick();
+      check(out,'Successful rename updates brand and shows reopen hint',db.settings.appName==='Lab A'&&
+        $('#brandName').textContent==='Lab A'&&$('#appNameHint').textContent.includes('Lab A.exe'));
+    } finally {
+      desk.saveName=saved.saveName;
+      ({db,st}=saved);
+      $('#appNameHint').textContent=saved.hint;
+      applyAppName();
+    }
+  },
+
+  async batchLots(out) {
+    const saved = {db, st, batchQueue, save:desk.save, by:$('#batchBy').value, scan:$('#batchScan').value};
+    try {
+      st = {...st,owned:true};
+      db = {...db,items:[{id:'kit',name:'Kit',catalog:'K100'}],catalogLog:[],
+        transactions:['A','B'].map((lot,index)=>({id:'stock'+lot,itemId:'kit',type:'in',lot,qty:4,
+          exp:index?'2031-01-01':'2030-01-01'}))};
+      reindex();
+      batchQueue = [];
+      const scan = lot => batchAddScan('(240)K100(10)' + lot);
+      scan('B'); scan('A'); scan('B');
+      check(out, 'Different lots of one item stay separate and match the right entries',
+        batchQueue.length === 2 && batchQueue[0].entryId === 'stockB' && batchQueue[0].qty === 2 &&
+        batchQueue[1].entryId === 'stockA' && batchQueue[1].qty === 1);
+      $('#batchScan').value = '240K100\x1d';
+      $('#batchScan').dispatchEvent(new Event('input'));
+      $('#batchScan').value += '10C\x1d17320101';
+      $('#batchScan').dispatchEvent(new Event('input'));
+      $('#batchScan').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+      check(out, 'GS separator before a new lot does not submit early', batchQueue.length === 3 &&
+        batchQueue[2].dir === 'in' && batchQueue[2].lot === 'C' && batchQueue[2].exp === '2032-01-01');
+      const last = () => $('#batchQueue .batchRow:last-child');
+      last().querySelector('[data-dir=out]').click();
+      check(out, 'Unknown lot cannot silently log out another lot', !batchQueue[2].entryId && batchIssues().length);
+      const select = last().querySelector('select');
+      select.value = 'stockB';
+      select.dispatchEvent(new Event('change'));
+      batchQueue[2].qty = 3;
+      check(out, 'Combined withdrawals cannot overdraw the same entry', batchIssues().length === 1);
+      last().querySelector('[data-dir=in]').click();
+      check(out, 'Switching back restores scanned lot and expiry', batchQueue[2].lot === 'C' &&
+        batchQueue[2].exp === '2032-01-01');
+      desk.save = async () => ({ok:true});
+      $('#batchConfirm').click();
+      const confirm = _cfCb;
+      $('#cfCancel').click();
+      await confirm();
+      check(out, 'Mixed batch saves each lot separately', db.transactions.slice(2).map(t=>t.lot).join() === 'B,A,C' &&
+        entries('kit').find(e=>e.lot==='B').left === 2 && entries('kit').find(e=>e.lot==='A').left === 3 &&
+        entries('kit').find(e=>e.lot==='C').left === 3);
+      batchAddScan('K100');
+      check(out, 'Plain catalog lookup retains default stock selection', batchQueue[0].entryId === 'stockA');
+    } finally {
+      desk.save = saved.save;
+      ({db,st,batchQueue} = saved);
+      $('#batchBy').value = saved.by;
+      $('#batchScan').value = saved.scan;
+      render(); renderBatchQueue();
+    }
+  },
+
+  async batchSave(out) {
+    const saved = { db, st, batchQueue, by: $('#batchBy').value, save: desk.save };
+    try {
+      st = {...st,owned:true};
+      db = {...db,items:[{id:'in',name:'Alpha'},{id:'out',name:'Beta'}],catalogLog:[],
+        transactions:[{id:'entry',itemId:'out',type:'in',lot:'B',exp:'2030-01-01',qty:4}]};
+      reindex();
+      batchQueue = [
+        {key:'1',itemId:'in',dir:'in',lot:'A',exp:'2030-02-01',qty:3},
+        {key:'2',itemId:'out',dir:'out',entryId:'entry',lot:'B',exp:'2030-01-01',qty:2},
+      ];
+      renderBatchQueue();
+      const submit = async ok => {
+        desk.save = async () => ({ok, error:'Test batch save failure'});
+        $('#batchConfirm').click();
+        const confirm = _cfCb;
+        $('#cfCancel').click();
+        await confirm();
+      };
+      await submit(false);
+      check(out, 'Failed batch retains queue and stock', batchQueue.length === 2 && db.transactions.length === 1);
+      await submit(true);
+      check(out, 'Retry applies both movements once', !batchQueue.length && db.transactions.length === 3 &&
+        bal('in') === 3 && bal('out') === 2 && db.transactions[2].entryId === 'entry');
+    } finally {
+      desk.save = saved.save;
+      ({db,st,batchQueue} = saved);
+      $('#batchBy').value = saved.by;
+      render(); renderBatchQueue();
     }
   },
 

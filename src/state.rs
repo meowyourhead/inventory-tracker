@@ -104,6 +104,8 @@ pub struct AppState {
     proxy: Mutex<EventLoopProxy<AppEvent>>,
     /// Set while an update is downloading/installing (one at a time).
     updating: AtomicBool,
+    // Windows still reports the launch path after a running file is renamed.
+    executable: Mutex<Option<PathBuf>>,
     /// Version this process was updated from, when started by the updater.
     pub updated_from: Mutex<Option<String>>,
 }
@@ -158,6 +160,7 @@ impl AppState {
             hwnd: AtomicIsize::new(0),
             proxy: Mutex::new(proxy),
             updating: AtomicBool::new(false),
+            executable: Mutex::new(env::current_exe().ok()),
             updated_from: Mutex::new(None),
         }
     }
@@ -352,6 +355,24 @@ impl AppState {
         serde_json::to_vec(&reply).unwrap_or_else(|_| {
             br#"{"ok":false,"error":"Could not encode response"}"#.to_vec()
         })
+    }
+
+    /// Only an explicit name change on this computer renames the local app.
+    pub fn save_name(&self, data: Value) -> Value {
+        if !self.owned() {
+            return json!({"ok":false,"error":"Enable editing to rename this inventory.","status":self.status_value()});
+        }
+        let mut path = self
+            .executable
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if self.updating.load(Ordering::SeqCst) {
+            return json!({"ok":false,"error":"Wait for the update to finish."});
+        }
+        let Some(current) = path.as_mut() else {
+            return json!({"ok":false,"error":"Cannot locate the running application."});
+        };
+        crate::app_name::rename_and_save(current, data, |data| self.save(data))
     }
 
     pub fn save(&self, data: Value) -> Value {
@@ -741,6 +762,17 @@ impl AppState {
             return json!({ "ok": false, "error": "An update is already in progress" });
         }
         let result = (|| {
+            // self_replace uses current_exe() internally. Do not replace a
+            // different application that may now occupy the original path.
+            let launch = env::current_exe().map_err(|e| e.to_string())?;
+            let path = self
+                .executable
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if path.as_ref() != Some(&launch) {
+                return Err("Reopen the renamed application before installing updates.".into());
+            }
+            drop(path);
             let release = crate::update::latest_release()?;
             if release.version <= crate::update::Version::current() {
                 return Err("This is already the latest version".to_string());

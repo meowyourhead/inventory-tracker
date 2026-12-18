@@ -100,7 +100,7 @@ def make_handler(data, readonly):
             length = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(length) if length else b"null"
             method = path[len("/api/"):]
-            if method == "save":
+            if method in ("save", "save-name"):
                 if readonly:
                     result = {"ok": False, "error": "read-only preview"}
                 else:

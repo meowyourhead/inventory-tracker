@@ -5,6 +5,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod app_name;
 mod state;
 mod update;
 mod xlsm;
@@ -385,7 +386,8 @@ fn dispatch(state: &Arc<AppState>, method: &str, body: &[u8]) -> Vec<u8> {
 
 fn dispatch_value(state: &Arc<AppState>, method: &str, body: &[u8]) -> Value {
     match method {
-        "save" => match serde_json::from_slice::<Value>(body) {
+        "save" | "save-name" => match serde_json::from_slice::<Value>(body) {
+            Ok(data) if method == "save-name" => state.save_name(data),
             Ok(data) => state.save(data),
             Err(e) => json!({ "ok": false, "error": e.to_string() }),
         },
