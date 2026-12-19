@@ -6,6 +6,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app_name;
+#[cfg(windows)]
+mod exe_icon;
 mod state;
 mod update;
 mod xlsm;
@@ -39,6 +41,18 @@ use tao::platform::windows::{WindowBuilderExtWindows, WindowExtWindows};
 
 const INDEX_HTML: &[u8] = include_bytes!("../ui/index.html");
 const ICON_PNG: &[u8] = include_bytes!("../assets/icon.png");
+const APP_ICONS: &[(&str, &[u8])] = &[
+    ("tabby", ICON_PNG),
+    ("shiba", include_bytes!("../assets/animals/shiba.png")),
+    ("golden", include_bytes!("../assets/animals/golden.png")),
+    ("orange-tabby", include_bytes!("../assets/animals/orange-tabby.png")),
+    ("wolf", include_bytes!("../assets/animals/wolf.png")),
+    ("rabbit", include_bytes!("../assets/animals/rabbit.png")),
+    ("red-panda", include_bytes!("../assets/animals/red-panda.png")),
+    ("panda", include_bytes!("../assets/animals/panda.png")),
+    ("otter", include_bytes!("../assets/animals/otter.png")),
+    ("owl", include_bytes!("../assets/animals/owl.png")),
+];
 const CYBERPUNK_LOGO: &[u8] = include_bytes!("../assets/cyberpunk-logo.svg");
 const GENSHIN_LOGO: &[u8] = include_bytes!("../assets/genshin-logo.svg");
 const ZZZ_LOGO: &[u8] = include_bytes!("../assets/zzz-logo.png");
@@ -121,18 +135,32 @@ fn run() -> Result<(), String> {
     let event_loop = event_loop_builder.build();
 
     let state = Arc::new(AppState::new(event_loop.create_proxy()));
+    // Apply a saved portrait after local deployment without opening a window,
+    // initializing data files or claiming the inventory editing lock.
+    #[cfg(windows)]
+    if std::env::args_os().nth(1).as_deref() == Some("--sync-app-icon".as_ref()) {
+        let result = exe_icon::sync_on_launch(state.initial_icon());
+        std::process::exit(if result.is_ok() { 0 } else { 1 });
+    }
     *state
         .updated_from
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner) = updated_from;
     state.ensure_ready()?;
-    state.prewarm();
+    let mut current_icon = state.initial_icon();
+    #[cfg(windows)]
+    if !cfg!(debug_assertions) {
+        // Personalize a new release only after the updater has verified it.
+        if let Err(error) = exe_icon::sync_on_launch(current_icon) {
+            eprintln!("Cannot synchronize the file icon: {error}");
+        }
+    }
 
     let webview_data_dir = webview_data_dir();
     let mut web_context = WebContext::new(Some(webview_data_dir));
 
     // Decode the PNG once; it is used for both the window and taskbar icon.
-    let icon = load_icon();
+    let icon = load_icon(current_icon);
     let mut window_builder = WindowBuilder::new()
         .with_title("Inventory")
         .with_inner_size(LogicalSize::new(BASE_W, BASE_H))
@@ -235,6 +263,14 @@ fn run() -> Result<(), String> {
                 window.set_visible(true);
                 window.set_focus();
             }
+            Event::UserEvent(AppEvent::Icon(index)) if current_icon != index => {
+                if let Some(icon) = load_icon(index) {
+                    window.set_window_icon(Some(icon.clone()));
+                    #[cfg(windows)]
+                    window.set_taskbar_icon(Some(icon));
+                    current_icon = index;
+                }
+            }
             Event::UserEvent(AppEvent::Restart) => {
                 // Same shutdown path as closing the window (auto-backup,
                 // lock release), then start the updated executable.
@@ -298,6 +334,11 @@ fn run() -> Result<(), String> {
 
 /// Embedded files served from the private `inventory://` origin.
 fn static_asset(path: &str) -> Option<(&'static [u8], &'static str)> {
+    if let Some(name) = path.strip_prefix("/animals/") {
+        let id = name.strip_suffix(".png")?;
+        let (_, bytes) = APP_ICONS.iter().find(|(key, _)| *key == id)?;
+        return Some((*bytes, "image/png"));
+    }
     Some(match path {
         "/build/icon.png" => (ICON_PNG, "image/png"),
         "/theme/cyberpunk-logo.svg" => (CYBERPUNK_LOGO, "image/svg+xml"),
@@ -386,8 +427,9 @@ fn dispatch(state: &Arc<AppState>, method: &str, body: &[u8]) -> Vec<u8> {
 
 fn dispatch_value(state: &Arc<AppState>, method: &str, body: &[u8]) -> Value {
     match method {
-        "save" | "save-name" => match serde_json::from_slice::<Value>(body) {
+        "save" | "save-name" | "save-icon" => match serde_json::from_slice::<Value>(body) {
             Ok(data) if method == "save-name" => state.save_name(data),
+            Ok(data) if method == "save-icon" => state.save_icon(data),
             Ok(data) => state.save(data),
             Err(e) => json!({ "ok": false, "error": e.to_string() }),
         },
@@ -626,11 +668,33 @@ fn monitor_work_area(_window: &Window) -> Option<(u32, u32)> {
     None
 }
 
-fn load_icon() -> Option<Icon> {
-    let image = image::load_from_memory_with_format(ICON_PNG, image::ImageFormat::Png).ok()?;
+fn icon_index(data: &Value) -> usize {
+    let id = data.pointer("/settings/appIcon").and_then(Value::as_str);
+    APP_ICONS
+        .iter()
+        .position(|(key, _)| Some(*key) == id)
+        .unwrap_or(0)
+}
+
+fn load_icon(index: usize) -> Option<Icon> {
+    let image =
+        image::load_from_memory_with_format(APP_ICONS.get(index)?.1, image::ImageFormat::Png).ok()?;
     let image = image.to_rgba8();
     let (width, height) = image.dimensions();
     Icon::from_rgba(image.into_raw(), width, height).ok()
+}
+
+#[test]
+fn bundled_icons_load_for_windows_and_settings() {
+    assert_eq!(APP_ICONS.len(), 10);
+    assert_eq!(icon_index(&json!({})), 0);
+    assert_eq!(icon_index(&json!({"settings":{"appIcon":"unknown"}})), 0);
+    for (index, (id, bytes)) in APP_ICONS.iter().enumerate() {
+        assert_eq!(icon_index(&json!({"settings":{"appIcon":id}})), index);
+        assert!(load_icon(index).is_some());
+        assert_eq!(static_asset(&format!("/animals/{id}.png")), Some((*bytes, "image/png")));
+    }
+    assert!(static_asset("/animals/../icon.png").is_none());
 }
 
 fn webview_data_dir() -> PathBuf {

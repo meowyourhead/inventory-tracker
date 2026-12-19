@@ -403,7 +403,7 @@ html[data-family=cyberpunk] .hd h2,html[data-family=cyberpunk] .hd h3{font-famil
 html[data-family=cyberpunk] .setCard h3,html[data-family=cyberpunk] .card.panel>h3{font-family:"Rajdhani";font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--cp-cyan);font-size:13px;padding-left:9px;border-left:3px solid var(--cp-red)}
 html[data-family=cyberpunk] .qty{color:var(--cp-cyan)}
 html[data-family=cyberpunk] .packTag,html[data-family=cyberpunk] .barCap,html[data-family=cyberpunk] .expLine .lbl{font-family:"Share Tech Mono";font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--cp-btn-fg)}
-html[data-family=cyberpunk] .bar,html[data-family=cyberpunk] .uBar,html[data-family=cyberpunk] .entrybar,html[data-family=cyberpunk] .expiryStack,html[data-family=cyberpunk] .topTrack,html[data-family=cyberpunk] .estTrack{background:color-mix(in srgb,var(--cp-red) 18%,transparent);border-radius:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cp-red) 32%,transparent)}
+html[data-family=cyberpunk] .bar,html[data-family=cyberpunk] .uBar,html[data-family=cyberpunk] .expiryStack,html[data-family=cyberpunk] .topTrack,html[data-family=cyberpunk] .estTrack{background:color-mix(in srgb,var(--cp-red) 18%,transparent);border-radius:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cp-red) 32%,transparent)}
 html[data-family=cyberpunk] .seg,html[data-family=cyberpunk] .uSeg{border-radius:0}
 html[data-family=cyberpunk] .topRow:hover,html[data-family=cyberpunk] .estRow:hover{background:color-mix(in srgb,var(--cp-cyan) 8%,transparent)}
 html[data-family=cyberpunk] .topFill,html[data-family=cyberpunk] .estFill{border-radius:0}
@@ -526,7 +526,7 @@ html[data-family=genshin] .pill.warn{background:var(--warnbg);color:var(--warn)}
 html[data-family=genshin] .pill.bad{background:var(--badbg);color:var(--bad)}
 html[data-family=genshin] .pill.qc,html[data-family=genshin] .pill.info{background:var(--soft);color:var(--accent)}
 html[data-family=genshin] .pill.neutral{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--muted)}
-html[data-family=genshin] .bar,html[data-family=genshin] .uBar,html[data-family=genshin] .entrybar,html[data-family=genshin] .expiryStack,html[data-family=genshin] .topTrack,html[data-family=genshin] .estTrack{background:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:999px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+html[data-family=genshin] .bar,html[data-family=genshin] .uBar,html[data-family=genshin] .expiryStack,html[data-family=genshin] .topTrack,html[data-family=genshin] .estTrack{background:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:999px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
 html[data-family=genshin] .uSeg,html[data-family=genshin] .seg{border-radius:999px}
 html[data-family=genshin] .seg{box-shadow:none}
 html[data-family=genshin] .topFill,html[data-family=genshin] .estFill{border-radius:999px}
@@ -1087,15 +1087,17 @@ tr.clickRow{cursor:pointer}
 #statModal.statStock #statBody{flex:0 0 auto;overflow:visible;padding-right:0}
 @media(max-width:700px){#statModal>.modal>.hd{padding:14px 16px}}
 #itemModal>.modal{max-height:calc(var(--vh-fix) - 36px);container:stockCard / inline-size}
+#itemModal{--no-expiry:#3274c6}
+html[data-mode=dark] #itemModal{--no-expiry:#81bcff}
 #itemModal .hd{flex-wrap:wrap}
 #itemModal .hd>div:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
 #itemModal .hd .grow{display:none}
 #itemModal .stockEntries,#itemModal .paneWrap{min-width:0}
 #stockLayout button{font-size:12px}
 #itemModal.overview #mExpMeta{display:none}
-#itemModal.overview .modalbody{grid-template-columns:minmax(0,1.36fr) minmax(310px,1fr);align-items:start}
-#itemModal.overview .paneWrap{position:sticky;top:14px;min-height:0}
-.stockSummary{display:grid;grid-template-columns:146px minmax(0,1fr);gap:20px;align-items:center;padding:18px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+#itemModal .modalbody{grid-template-columns:minmax(0,1.36fr) minmax(310px,1fr);align-items:start}
+#itemModal .paneWrap{position:sticky;top:14px;min-height:0}
+.stockSummary{display:grid;grid-template-columns:118px minmax(0,1fr);gap:18px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--accent) 6%,var(--card))}
 .stockRing{position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--ring);container-type:inline-size}
 .stockRing>div{position:absolute;inset:10%;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .stockRing strong{font-size:min(25cqw,var(--number-size));letter-spacing:-.04em;line-height:1.1}
@@ -1106,18 +1108,43 @@ tr.clickRow{cursor:pointer}
 .stockKey b{margin-left:auto;font-variant-numeric:tabular-nums}
 .stockPar{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;padding-top:9px;margin-top:3px;border-top:1px solid var(--line)}
 .stockLotTitle{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;font-size:13px}
-#itemModal.overview .entry{margin-bottom:7px}
-#itemModal.overview .entryhead{padding:10px 12px}
-.stockLotToggle{flex:1;min-width:0;display:grid;align-items:center;grid-template-columns:9px minmax(0,1fr) auto;gap:4px 10px;cursor:pointer;border:0;padding:0;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left}
-.stockLotToggle b{overflow-wrap:anywhere}
-.stockLotToggle .stockCaption{grid-column:2}
-.stockLotToggle .stockCaption+.stockCaption{grid-column:3;text-align:right}
-.stockLotToggle strong{font-size:18px;line-height:1;text-align:right}
-.stockTrack{height:5px;margin-top:4px;border-radius:4px;grid-column:2/-1;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
-.stockTrack i{display:block;height:100%;background:var(--dot);border-radius:inherit}
+#entryList{container:lots / inline-size}
+#entryList .entry{margin-bottom:8px}
+#entryList .entryhead{padding:10px 12px;gap:12px}
+.stockLotToggle{flex:1;min-width:0;display:grid;align-items:center;grid-template-columns:10px minmax(0,1fr) auto;gap:5px 9px;cursor:pointer;border:0;padding:0;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left}
+.stockLotToggle::before{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg)}
+.stockLotToggle[aria-expanded=true]::before{transform:rotate(45deg)}
+.lotName{overflow-wrap:anywhere;font-size:13px;line-height:1.2}
+.lotBalance{display:flex;align-items:baseline;gap:4px;font-size:11.5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.lotBalance b{font-size:16px;color:var(--ink);line-height:1}
+.lotBalance em{font-style:normal;color:var(--ink)}
+.lotMeta{grid-column:2/-1;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;line-height:1.35;font-size:11.5px;color:var(--muted)}
+.lotMeta span{overflow-wrap:anywhere}
+.lotExpiry{display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
+.lotExpiry .stockDot{width:7px;height:7px}
+.lotTrack{grid-column:2/-1;height:6px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,transparent);margin-top:3px}
+.lotTrack i{display:block;height:100%;background:var(--lot-fill);border-radius:inherit}
+.overview .lotTrack{height:10px;border-radius:2px;mask:linear-gradient(90deg,#000 calc(100% - 2px),transparent 0) 0 0 / var(--step) 100% repeat-x}
+.overview .lotTrack i{background:var(--dot);border-radius:0}
+#entryList .details{padding:3px 12px 6px}
+.lotMovement{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:2px 10px;padding:8px 0;font-size:12px;font-variant-numeric:tabular-nums;--direction:#057349}
+.lotMovement.out{--direction:#bb2639}
+html[data-mode=dark] .lotMovement{--direction:#79e6af}
+html[data-mode=dark] .lotMovement.out{--direction:#ff979d}
+.lotMovement+.lotMovement{border-top:1px solid var(--line)}
+.lotMovement b,.lotMovement strong{color:var(--direction);font-weight:750}
+.lotMovement b{background:color-mix(in srgb,var(--direction) 10%,transparent);border-radius:5px;padding:3px 5px;text-align:center;font-size:11.5px}
+.lotMovement strong{font-size:14px}
+.lotMovement span,.lotMovement small{overflow-wrap:anywhere}
+.lotMovement small{grid-column:2/-1;color:var(--muted);font-size:11.5px}
+@container lots (max-width:390px){
+  #entryList .entryhead{gap:6px;padding:9px}
+  .lotMeta{display:grid;gap:3px}
+  .lotMovement{grid-template-columns:64px minmax(0,1fr) auto;column-gap:6px}
+}
 @container stockCard (max-width:780px){
-  #itemModal.overview .modalbody{grid-template-columns:minmax(0,1fr)}
-  #itemModal.overview .paneWrap{position:static}
+  #itemModal .modalbody{grid-template-columns:minmax(0,1fr)}
+  #itemModal .paneWrap{position:static}
 }
 @container stockCard (max-width:470px){
   .stockSummary{grid-template-columns:95px minmax(0,1fr);gap:12px;padding:10px}
@@ -1125,8 +1152,6 @@ tr.clickRow{cursor:pointer}
 .mSubMeta{font-size:11.5px;color:var(--muted);margin-top:3px}
 .entry{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
 .entryhead{display:flex;align-items:center;gap:10px;padding:11px;cursor:pointer}
-.entrybar{height:9px;display:flex;flex:1;background:color-mix(in srgb,var(--ink) 7%,var(--card));border-radius:5px;overflow:hidden}
-.used{opacity:.2}
 .details{display:none;padding:10px 11px;border-top:1px solid var(--line);font-size:12.5px}
 .entry.open .details{display:block}
 .mono{font-variant-numeric:tabular-nums}
@@ -1369,6 +1394,8 @@ body.scanActive main{height:var(--vh-fix,100vh);min-height:0;overflow:hidden;dis
 body.scanActive #scanops{flex:1;min-height:0;overflow:hidden}
 body.scanActive .scanWorkspace{height:100%;min-height:0}
 .rightViewTabs{flex:0 0 auto}
+.catalogActions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:100%}
+#main .catalogActions .btn{height:34px;min-height:34px;margin:0;font-size:12px;padding:0 12px;white-space:nowrap}
 .rightViewPane{display:none;flex:1 1 auto;min-height:0;height:auto;overflow:hidden;padding-bottom:0}
 .rightViewPane.active{display:flex;flex-direction:column}
 .rightPaneScroll{flex:1 1 auto;min-height:0;overflow:auto}
@@ -1991,7 +2018,17 @@ body:has(#dashboard.active) .top,body:has(#charts.active) .top{flex:0 0 auto}
 .appearanceOptions .graphicsRow{margin:0;padding:0;border:0}
 .graphicsRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .workspaceGrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr);gap:18px;align-items:end}
-.workspaceGrid .qlOrderBlock{grid-column:1/-1}
+.workspaceGrid :is(.qlOrderBlock,.appIconBlock){grid-column:1/-1}
+#main .top .brandtext::before{content:'';display:inline-block;width:23px;height:23px;background:var(--app-icon,url('/build/icon.png')) center/contain no-repeat;vertical-align:middle;margin:0 7px 2px 0;mask:none}
+#appIconName{font-size:12px;color:var(--muted);font-weight:500}
+#appIcons{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:630px}
+#appIcons button{position:relative;padding:3px;min-width:0;background:transparent;border:2px solid transparent;border-radius:24%;cursor:pointer}
+#appIcons button:hover{background:var(--soft);border-color:var(--line)}
+#appIcons button[aria-pressed=true]{border-color:var(--accent)}
+#appIcons button[aria-pressed=true]::after{content:'✓';position:absolute;bottom:-3px;right:-3px;border:2px solid var(--card);border-radius:50%;width:16px;line-height:16px;font-weight:800;font-size:11px;background:var(--ink);color:var(--card)}
+#appIcons img{width:100%;display:block;aspect-ratio:1;pointer-events:none}
+.appIconBlock{container-type:inline-size}
+@container (max-width:460px){#appIcons{grid-template-columns:repeat(5,minmax(0,58px))}}
 .workspaceBlock .scaleRow{margin-top:0}
 #settings .scopeBody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
 #settings .scopeChooser{display:flex;flex-direction:row;flex-wrap:wrap;gap:3px;width:auto;min-width:0;padding:3px}
@@ -2305,7 +2342,7 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
         <div id="scanDivider" class="scanDivider" role="separator" aria-label="Resize Scan and Catalog panels"></div>
         <div id="catalogPanel" class="scanRight">
           <div class="card">
-            <div class="rightViewTabs"><div class="tabs" id="rightViewTabs"><button class="active" data-right-view="catalogView">Catalog</button><button data-right-view="historyView">History</button></div><div class="grow"></div><button id="renameCategory" class="btn small write" type="button">Rename category</button><button id="addItem" class="btn primary write">New item</button></div>
+            <div class="rightViewTabs"><div class="tabs" id="rightViewTabs"><button class="active" data-right-view="catalogView">Catalog</button><button data-right-view="historyView">History</button></div><div class="grow"></div><div class="catalogActions"><button id="renameCategory" class="btn write" type="button">Rename category</button><button id="addItem" class="btn primary write">New item</button></div></div>
             <div id="catalogView" class="rightViewPane active">
               <div class="hd" style="flex-wrap:wrap"><div class="searchWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="catalogSearch" placeholder="Search catalog…"></div><select id="catalogCategory" class="miniSel" title="Filter catalog by category"></select><button id="clearCatalogFilters" class="btn small">Clear</button><button id="bulkEditBtn" class="btn small write" title="Batch edit every item matching the current search and category filter, including pages not shown">Batch edit (0)</button></div>
               <div class="rightPaneScroll"><table><thead><tr id="scanCatHead"><th class="sortable" data-scan-cat-sort="name">Item</th><th class="sortable" data-scan-cat-sort="category">Category</th><th class="sortable" data-scan-cat-sort="shipment">Shipment task</th><th class="sortable" data-scan-cat-sort="catalog">Catalog no.</th><th class="sortable" data-scan-cat-sort="pack">Pack</th><th class="sortable" data-scan-cat-sort="reorder">Par level</th><th class="sortable" data-scan-cat-sort="lt">LT</th><th></th></tr></thead><tbody id="cat"></tbody></table></div><div id="scanCatPager" class="pager"></div>
@@ -2371,6 +2408,10 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
             <div class="workspaceGrid">
               <div class="workspaceBlock"><h3>Inventory name</h3><div class="row nameSaveRow"><input id="appName" maxlength="60" placeholder="Inventory" style="flex:1"><button id="saveAppName" class="btn primary write">Save</button></div><small class="muted" id="appNameHint">Saving also renames this .exe file. Update any shortcuts.</small></div>
               <div class="workspaceBlock"><h3 class="helpTitle">Display scale <button type="button" class="helpDot" data-help="Adjusts the size of text and controls. The window resizes to match, so everything keeps fitting without clipping or scrolling.">?</button></h3><div class="scaleRow"><div id="scaleMode" class="segToggle scaleToggle" role="group" aria-label="Display scale"><button type="button" data-scale="0.9">90%</button><button type="button" data-scale="1">100%</button><button type="button" data-scale="1.2">120%</button><button type="button" data-scale="1.4">140%</button></div></div></div>
+              <div class="workspaceBlock appIconBlock">
+                <h3>App icon <span id="appIconName" aria-live="polite"></span></h3>
+                <div id="appIcons" role="group" aria-label="Choose the inventory window and taskbar icon"></div>
+              </div>
               <div class="workspaceBlock qlOrderBlock"><h3 class="helpTitle">Quick logout order <button type="button" class="helpDot" data-help="Sets which stock entry Quick Logout deducts first: FEFO uses earliest expiry; FIFO uses earliest logged-in entry." aria-expanded="false">?</button></h3><div class="segToggle" id="qlMode" role="group" aria-label="Quick logout order"><button type="button" data-mode="fefo">FEFO</button><button type="button" data-mode="fifo">FIFO</button></div></div>
             </div>
           </div>
@@ -2673,6 +2714,7 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
     load: () => api('load'),
     save: data => api('save', data),
     saveName: data => api('save-name', data),
+    saveIcon: data => api('save-icon', data),
     lock: () => api('lock'),
     unlock: () => api('unlock'),
     activity: () => api('activity'),
@@ -2860,7 +2902,7 @@ function entryInScope(e){if(e.left>0)return true;if(prefs.dataScope==='all')retu
 let _loadingDepth=0,_loadingShowT=null;
 function beginLoading(){_loadingDepth++;if(_loadingDepth===1){document.body.classList.add('isBusy');clearTimeout(_loadingShowT);_loadingShowT=setTimeout(()=>{if(_loadingDepth>0)$('#loadingBar').classList.add('show')},150)}}
 function endLoading(){_loadingDepth=Math.max(0,_loadingDepth-1);if(_loadingDepth===0){document.body.classList.remove('isBusy');clearTimeout(_loadingShowT);$('#loadingBar').classList.remove('show')}}
-async function load(){beginLoading();try{let r=await desk.load();st=r.status||st;if(!r.ok)return toast(r.error);db=r.data;db.catalogLog??=[];lastDataRefresh=new Date();db.settings??={};migrateCountCheckpoints();normalizeSettings();hydratePrefs();applyAppearance();applyAppName();render();renderBackupDir()}finally{endLoading()}}
+async function load(){beginLoading();try{let r=await desk.load();st=r.status||st;if(!r.ok)return toast(r.error);db=r.data;db.catalogLog??=[];lastDataRefresh=new Date();db.settings??={};migrateCountCheckpoints();normalizeSettings();hydratePrefs();applyAppearance();applyAppName();applyAppIcon();render();renderBackupDir()}finally{endLoading()}}
 async function saveData(data,save=desk.save){
   beginLoading();
   try{
@@ -3383,6 +3425,7 @@ function returnToAllItems(){if(!itemFromAll)return;itemFromAll=false;if(!$('#all
 function closeItemModal(){$('#itemModal').classList.remove('open');sel=null;returnToAllItems()}
 function openItem(id,fromAll){
   itemFromAll=!!fromAll;hideTip();sel=id;
+  $('#entryList').replaceChildren();
   $('#itemModal').classList.add('open');
   const it=item(id);
   if(it?.noEx){$('#inExp').value='9999-12-31';_noExpPrefill=true}
@@ -3416,7 +3459,7 @@ $('#stockLayout').onclick=e=>{
 };
 const stockBands=[
   ['Expired','var(--bad)'],['Expires within 30 days','var(--warn)'],
-  ['Over 30 days left','var(--good)'],['No expiry','var(--accent)'],['Expiry unknown','var(--muted)']
+  ['Over 30 days left','var(--good)'],['No expiry','var(--no-expiry)'],['Expiry unknown','var(--muted)']
 ];
 function stockBand(en){
   if(en.exp==='9999-12-31')return 3;
@@ -3446,14 +3489,31 @@ function stockSummaryHTML(it){
     <div class="stockBreakdown">${keys.join('')}<div class="stockPar"><span>Par level ${par?fmtNum(par):'—'}</span><span class="pill ${isLow(it)?'bad':'good'}">${status}</span></div></div>
   </div><div class="stockLotTitle"><b>Stock by lot</b><span class="stockCaption">Earliest expiry first</span></div>`;
 }
-function overviewLotHTML(en,total){
-  const band=stockBand(en),expiry=band>=3?stockBands[band][0]:fmt(en.exp);
-  return `<button type="button" class="stockLotToggle" aria-expanded="false" style="--dot:${stockBands[band][1]}">
-    <i class="stockDot"></i><b>${esc(en.lot||'No lot')}</b><strong>${fmtNum(en.left)} left</strong>
-    <span class="stockCaption">${band===0?'Expired ':band<3?'Expires ':''}${expiry}</span>
-    <span class="stockCaption">${fmtNum(en.qty)} received</span>
-    <span class="stockTrack"><i style="width:${total?100*en.left/total:0}%"></i></span>
+function lotHeaderHTML(en,color,open){
+  const band=stockBand(en);
+  const expiry=band>=3?stockBands[band][0]:(band===0?'Expired ':'Expires ')+fmt(en.exp);
+  const pct=en.qty>0?Math.min(100,Math.max(0,100*en.left/en.qty)):0;
+  // A segment represents one unit for small receipts. Larger ones use ten equal divisions.
+  const segments=Number.isInteger(en.qty)&&en.qty>0&&en.qty<=20?en.qty:10;
+  const remaining=fmtNum(en.left),received=fmtNum(en.qty);
+  return `<button type="button" class="stockLotToggle" aria-expanded="${open}"
+      style="--dot:${stockBands[band][1]};--lot-fill:${color};--step:${100/segments}%">
+    <b class="lotName">${esc(en.lot||'No lot')}</b>
+    <span class="lotBalance"><b>${remaining}</b> of ${received} <em>left</em></span>
+    <span class="lotMeta">
+      <span class="lotExpiry"><i class="stockDot"></i>${expiry}</span>
+      <span>Logged in ${fmt(en.date)} by ${esc(en.by||'Unknown')}</span>
+    </span>
+    <span class="lotTrack" title="${remaining} left of ${received} received · ${fmtNum(en.qty-en.left)} used"><i style="width:${pct}%"></i></span>
   </button>`;
+}
+function lotMovementHTML(row,incoming){
+  return `<div class="lotMovement ${incoming?'in':'out'}">
+    <b>${incoming?'↘ Log in':'↗ Log out'}</b>
+    <span>${fmt(row.date)} · ${esc(row.by||'Unknown')}</span>
+    <strong>${incoming?'+':'−'}${fmtNum(row.qty)}</strong>
+    ${row.remarks?`<small>${esc(row.remarks)}</small>`:''}
+  </div>`;
 }
 function renderItem(){
   let all=$('#showRemoved').checked,a=entries(sel,all).filter(entryInScope),i=item(sel);if(!i)return;
@@ -3471,23 +3531,31 @@ function renderItem(){
   }
   $('#mTitle').textContent=i.name;
   $('#mSub').innerHTML=`${overview?'':bal(i.id)+' remaining · '}${esc(catOf(i))} · ${esc(i.catalog||'no catalog no.')} &nbsp; ${saPill(i.shipmentAction)}`;
-  const er=expInfo(sel);$('#mExpMeta').innerHTML=er?`Earliest exp: <b>${fmt(er.earliest.exp)}</b> (${esc(er.earliest.lot||'—')}) · Latest exp: <b>${fmt(er.latest.exp)}</b> (${esc(er.latest.lot||'—')})`:'';
-  $('#entryList').innerHTML=a.map(e=>{
-    const used=e.qty-e.left;
-    const head=overview?overviewLotHTML(e,bal(sel)):`<div><b class="mono">${esc(e.lot)}</b><div>Exp: ${datePill(e.exp)}</div></div><div class="entrybar"><i style="width:${Math.max(0,e.left/e.qty*100)}%;background:${itemColor(i.id)}"></i><i class="used" style="width:${used/e.qty*100}%;background:${itemColor(i.id)}"></i></div><b>${e.left}/${e.qty}</b>`;
-    const quick=e.left>0?`<button class="btn quickEntry write" data-entry="${esc(e.id)}" type="button" aria-label="Log out one from ${esc(e.lot)}">−1</button>`:'';
-    const movements=outs(e.id).map(o=>`${fmt(o.date)} — ${o.qty} by ${esc(o.by)}${o.remarks?' · '+esc(o.remarks):''}`).join('<br>');
-    return `<div class="entry"><div class="entryhead">${head}${quick}</div>
-      <div class="details"><b>Entry</b> ${fmt(e.date)} by ${esc(e.by)}${e.remarks?' · '+esc(e.remarks):''}<br>${movements||'No log outs.'}</div></div>`;
+  const dated=entries(sel).filter(e=>stockBand(e)<3).sort((l,r)=>l.exp.localeCompare(r.exp));
+  const expiryLabel=e=>`<b>${fmt(e.exp)}</b> (${esc(e.lot||'—')})`;
+  $('#mExpMeta').innerHTML=dated.length>1?
+    `Earliest exp: ${expiryLabel(dated[0])} · Latest exp: ${expiryLabel(dated.at(-1))}`:
+    dated.length?`Expires ${expiryLabel(dated[0])}`:'';
+  const list=$('#entryList'),color=itemColor(i.id);
+  const expanded=new Set([...list.querySelectorAll('.entry.open')].map(el=>el.dataset.entryId));
+  list.innerHTML=a.map(e=>{
+    const open=expanded.has(e.id);
+    const quick=e.left>0?`<button class="btn quickEntry write" data-entry="${esc(e.id)}" type="button" aria-label="Log out one from ${esc(e.lot)}" title="Log out one">−1</button>`:'';
+    return `<div class="entry${open?' open':''}" data-entry-id="${esc(e.id)}">
+      <div class="entryhead">${lotHeaderHTML(e,color,open)}${quick}</div>
+      <div class="details">${lotMovementHTML(e,true)}${outs(e.id).map(o=>lotMovementHTML(o,false)).join('')}</div>
+    </div>`;
   }).join('')||'<div class="emptyState">No entries in the current data scope.</div>';
-  $$('#entryList .entryhead').forEach(head=>head.onclick=e=>{
+  list.onclick=e=>{
+    const head=e.target.closest('.entryhead');
+    if(!head)return;
     const quick=e.target.closest('.quickEntry');
     if(quick)return quickEntryLogout(sel,quick.dataset.entry);
     const open=head.parentElement.classList.toggle('open');
-    head.querySelector('.stockLotToggle')?.setAttribute('aria-expanded',String(open));
-  });
+    head.querySelector('.stockLotToggle').setAttribute('aria-expanded',String(open));
+  };
   const prev=$('#outEntry').value;
-  $('#outEntry').replaceChildren(...entries(sel).map(e=>new Option(`${e.lot} · ${e.left} left · ${fmt(e.exp)}`,e.id)));
+  $('#outEntry').replaceChildren(...entries(sel).map(e=>new Option(`${e.lot} · ${e.left} left · ${e.exp==='9999-12-31'?'No expiry':fmt(e.exp)}`,e.id)));
   if(entries(sel).some(e=>e.id===prev))$('#outEntry').value=prev;
 }
 $('#showRemoved').onchange=renderItem;
@@ -4591,6 +4659,30 @@ function renderAppearance(){
 }
 function renderQuickLogout(){const m=db.settings.quickLogoutMode||'fefo';$$('#qlMode button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m))}
 $$('#qlMode button').forEach(b=>b.onclick=async()=>{db.settings.quickLogoutMode=b.dataset.mode;renderQuickLogout();if(st.owned)await commit();toast(`Quick Logout now uses ${b.dataset.mode==='fifo'?'earliest entry (FIFO)':'earliest expiry (FEFO)'}`)});
+const appIcons=new Map([
+  ['tabby','Silver tabby'],['shiba','Shiba Inu'],['golden','Golden Retriever'],['orange-tabby','Orange tabby'],
+  ['wolf','Grey wolf'],['rabbit','White rabbit'],['red-panda','Red panda'],['panda','Giant panda'],
+  ['otter','River otter'],['owl','Snowy owl']
+]);
+$('#appIcons').innerHTML=[...appIcons].map(([id,label])=>
+  `<button type="button" class="write" data-icon="${id}" aria-label="${label}" title="${label}"><img src="/animals/${id}.png" alt="" draggable="false"></button>`
+).join('');
+function applyAppIcon(){
+  const id=appIcons.has(db.settings.appIcon)?db.settings.appIcon:'tabby';
+  const url='/animals/'+id+'.png';
+  document.documentElement.style.setProperty('--app-icon','url("'+url+'")');
+  $('link[rel=icon]').href=url;
+  $('#appIconName').textContent=appIcons.get(id);
+  $$('#appIcons button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.icon===id)));
+}
+$('#appIcons').onclick=async e=>{
+  const id=e.target.closest('[data-icon]')?.dataset.icon;
+  if(!appIcons.has(id))return;
+  if(await saveStaged({...db,settings:{...db.settings,appIcon:id}},desk.saveIcon)){
+    applyAppIcon();
+    toast(appIcons.get(id),false,{title:'App icon updated',icon:'ok'});
+  }
+};
 function applyAppName(){const name=(db.settings.appName||'Inventory').trim()||'Inventory';document.title=name;$('#brandName').textContent=name;if($('#appName'))$('#appName').value=name}
 $('#saveAppName').onclick=async()=>{
   const name=$('#appName').value.trim().replace(/(\.exe)+$/i,'').trim();

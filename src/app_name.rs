@@ -43,7 +43,7 @@ fn file_name(name: &str) -> Result<String, &'static str> {
 }
 
 #[cfg(windows)]
-fn move_exe(from: &Path, to: &Path) -> std::io::Result<()> {
+pub(crate) fn move_exe(from: &Path, to: &Path) -> std::io::Result<()> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Storage::FileSystem::MoveFileExW;
     let wide = |p: &Path| p.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>();

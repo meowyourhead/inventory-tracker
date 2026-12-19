@@ -417,6 +417,62 @@ const groups = {
     }
   },
 
+  async portraits(out) {
+    const saved={db,st,saveIcon:desk.saveIcon};
+    try {
+      st={...st,owned:true};
+      db={...db,settings:{...db.settings,appIcon:'tabby'}};
+      applyAppIcon();
+      go('settings');
+      const choices=[...document.querySelectorAll('#appIcons button')];
+      await Promise.all(choices.map(b=>b.querySelector('img').decode()));
+      check(out,'Ten unique app portraits load',new Set(choices.map(b=>b.querySelector('img').src)).size===10);
+      let written;
+      desk.saveIcon=async data=>{written=data.settings.appIcon;return {ok:true}};
+      for(const b of [...choices,choices[0]]){
+        written=null;
+        b.click();await tick();
+        check(out,'Saved '+b.title+' icon updates selection and title',
+          written===b.dataset.icon&&b.getAttribute('aria-pressed')==='true'&&
+          $('#appIconName').textContent===b.title&&
+          getComputedStyle($('#brandName'),'::before').backgroundImage.includes('/'+written+'.png'));
+      }
+      desk.saveIcon=async()=>({ok:false,error:'Test save error'});
+      choices[1].click();await tick();
+      check(out,'Save failure keeps the previous icon',db.settings.appIcon==='tabby'&&choices[0].getAttribute('aria-pressed')==='true');
+      go('scanops');
+      const a=$('#renameCategory'),b=$('#addItem');
+      check(out,'Catalog actions have equal dimensions',a.offsetWidth>0&&a.offsetWidth===b.offsetWidth&&a.offsetHeight===b.offsetHeight);
+    } finally {
+      desk.saveIcon=saved.saveIcon;
+      ({db,st}=saved);
+      applyAppIcon();go('dashboard');
+    }
+  },
+
+  async lotCards(out) {
+    const saved={db,stockLayout};
+    try {
+      const receipt={id:'receipt',itemId:'sample',type:'in',lot:'Lot 1',qty:10,by:'Robin',date:today(),exp:'9999-12-31'};
+      db={...db,items:[{id:'sample',name:'Sample'}],transactions:[
+        receipt,{...receipt,id:'withdrawal',entryId:'receipt',type:'out',qty:4,by:'Morgan'}
+      ]};
+      reindex();stockLayout='classic';openItem('sample');
+      const meta=$('#entryList .lotMeta');
+      check(out,'Collapsed entry includes date and user',meta.textContent.includes(fmt(today()))&&meta.textContent.includes('Robin'));
+      check(out,'No expiry is not shown as year 9999',!$('#mExpMeta').textContent.includes('9999')&&meta.textContent.includes('No expiry'));
+      check(out,'Classic shows remaining fraction',$('.lotTrack i').style.width==='60%'&&getComputedStyle($('.lotTrack')).maskImage==='none');
+      $('.stockLotToggle').click();
+      check(out,'Expanded movements show signed incoming and outgoing quantities',
+        $('.entry.open .lotMovement.in strong').textContent==='+10'&&$('.lotMovement.out strong').textContent==='−4');
+      stockLayout='overview';renderItem();
+      check(out,'Overview retains the open receipt, segmented bar and summary',
+        $('.entry.open .lotTrack i').style.width==='60%'&&getComputedStyle($('.lotTrack')).maskImage!=='none'&&$('.stockRing strong').textContent==='6');
+    } finally {
+      closeItemModal();({db,stockLayout}=saved);render();
+    }
+  },
+
   async nameChange(out) {
     const saved={db,st,saveName:desk.saveName,hint:$('#appNameHint').textContent};
     try {

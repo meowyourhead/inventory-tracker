@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # Mirrors the asset map in src/main.rs (serve).
 ASSETS = {
     "/build/icon.png": "assets/icon.png",
+    "/animals/tabby.png": "assets/icon.png",
+    **{f"/animals/{p.name}": str(p) for p in (ROOT / "assets/animals").glob("*.png")},
     "/theme/cyberpunk-logo.svg": "assets/cyberpunk-logo.svg",
     "/theme/genshin-logo.svg": "assets/genshin-logo.svg",
     "/theme/zzz-logo.png": "assets/zzz-logo.png",
@@ -100,7 +102,7 @@ def make_handler(data, readonly):
             length = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(length) if length else b"null"
             method = path[len("/api/"):]
-            if method in ("save", "save-name"):
+            if method in ("save", "save-name", "save-icon"):
                 if readonly:
                     result = {"ok": False, "error": "read-only preview"}
                 else:

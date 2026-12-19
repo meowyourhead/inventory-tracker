@@ -117,8 +117,17 @@ Running clients pick the release up on their next check.
   can be protected retroactively.
 - Choose **Overview** on a stock card to see total stock on hand, including
   expired units, broken down by expiry and compared with the par level.
-  Each bar shows the lot's share of total stock. Expand a lot to see its
-  movements. The **Classic** and **Overview** choice stays on this computer.
+  Each bar shows how much of the original receipt remains. **Classic** uses
+  a solid bar and **Overview** uses segments coloured by expiry. Both show
+  the log-in date and user. Expand a receipt for signed log-ins and log-outs.
+  The **Classic** and **Overview** choice stays on this computer.
+- With editing enabled, choose **Settings → App icon** to save one of ten
+  animal portraits with the inventory. This changes the title bar, running
+  window, taskbar and the launched executable in File Explorer. The folder
+  must be writable. Selecting the same portrait again refreshes the file.
+  The app reapplies the saved choice when a new build first starts. The
+  personalized executable has a different SHA-256 from the release download.
+  Verify the downloaded file before launching it.
 - Saving **Inventory name** under **Settings → Workspace** also renames
   the running Windows executable in its current folder. Existing files
   are never overwritten. Update shortcuts and reopen the renamed app
@@ -334,6 +343,7 @@ Development builds (`cargo run`) can check for updates but never install one.
 |---|---|
 | `src/main.rs` | Native window, WebView2 host, custom protocol, API dispatch |
 | `src/app_name.rs` | Windows filename validation, executable rename and rollback |
+| `src/exe_icon.rs` | Windows icon resources, staged file replacement and rollback |
 | `src/state.rs` | Data cache, atomic saves, edit lock, auto-backups, file watcher, update orchestration |
 | `src/update.rs` | GitHub Releases update channel: version check, verified download, self-replace |
 | `src/xlsm.rs` | XLSM/XLSX parser (calamine); dates emitted as `YYYY-MM-DD` |

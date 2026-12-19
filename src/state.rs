@@ -30,6 +30,7 @@ const STALE_MS: i64 = 30_000;
 
 #[derive(Debug, Clone)]
 pub enum AppEvent {
+    Icon(usize),
     Push {
         channel: &'static str,
         payload: Value,
@@ -229,8 +230,8 @@ impl AppState {
     }
 
     /// Warm the parsed-data cache before the window appears.
-    pub fn prewarm(&self) {
-        let _ = self.load_data();
+    pub fn initial_icon(&self) -> usize {
+        crate::icon_index(&self.load_data())
     }
 
     pub fn set_hwnd(&self, hwnd: isize) {
@@ -347,6 +348,7 @@ impl AppState {
     /// response body instead of cloning it into a temporary `Value`.
     pub fn load_response_bytes(&self) -> Vec<u8> {
         let data = self.load_data();
+        self.send_event(AppEvent::Icon(crate::icon_index(&data)));
         let reply = LoadResponse {
             ok: true,
             data: &data,
@@ -375,6 +377,28 @@ impl AppState {
         crate::app_name::rename_and_save(current, data, |data| self.save(data))
     }
 
+    pub fn save_icon(&self, data: Value) -> Value {
+        if !self.owned() {
+            return json!({"ok":false,"error":"Enable editing to change the icon."});
+        }
+        #[cfg(windows)]
+        {
+            let path = self
+                .executable
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if self.updating.load(Ordering::SeqCst) {
+                return json!({"ok":false,"error":"Wait for the update to finish."});
+            }
+            let Some(current) = path.as_ref() else {
+                return json!({"ok":false,"error":"Cannot locate the running application."});
+            };
+            crate::exe_icon::apply(current, crate::icon_index(&data), || self.save(data))
+        }
+        #[cfg(not(windows))]
+        self.save(data)
+    }
+
     pub fn save(&self, data: Value) -> Value {
         if !self.owned() {
             return json!({
@@ -392,7 +416,9 @@ impl AppState {
             let _ = fs::create_dir_all(dir);
         }
         let meta = self.metadata();
+        let icon = crate::icon_index(&data);
         self.store().set(meta, Arc::new(data));
+        self.send_event(AppEvent::Icon(icon));
         self.did_save.store(true, Ordering::SeqCst);
         json!({ "ok": true })
     }
