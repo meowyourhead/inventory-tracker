@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.14** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.15** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -184,10 +184,9 @@ Running clients pick the release up on their next check.
   cream selection rows and gold diamonds; both use their own typefaces.
   Genshin follows the game's pause menus: a hanging pennant sidebar, a dark
   title band, framed panels and pill buttons with icon medallions (light mode
-  uses navy chrome over frosted blue paper). Its **Blurred backdrop** switch
-  (Settings → Appearance, Genshin only, stored per computer) shows a soft,
-  out-of-focus landscape behind the menus; it is off when Effects is Low, and the
-  backdrop and animations stop while the window is minimized.
+  uses navy chrome). The starfield cycles through all seven elemental colours
+  in shuffled order, changing at local midnight. **Blurred backdrop** adds
+  soft light behind the panels. Low effects keeps only the static gradient.
   There is no typeface picker: Claude uses Claude Sans, the rest SF Pro. ZZZ is a port of the Zenless UI component kit
   (ChrisChan13/zenless-ui): glossy black panels, hard black outlines, blue
   primary controls, checkerboard button fills, pill inputs, hazard striping,

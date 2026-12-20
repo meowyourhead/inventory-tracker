@@ -765,12 +765,24 @@ html[data-family=cyberpunk] .brandtext::after{animation:cp-flicker 7s steps(1) i
 @keyframes cp-flicker{0%,94%,100%{opacity:1}95%{opacity:.4}96%{opacity:.9}97%{opacity:.55}}
 #genshinStars{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:layout paint style}
 html[data-family=genshin] #genshinStars{display:block}
-/* Genshin blurred backdrop: a vector landscape, rasterised once and blurred,
-   sitting under the starfield. Off on Low graphics and while minimized. */
-#genshinScene{display:none;position:fixed;inset:-48px;z-index:0;pointer-events:none;overflow:hidden}
-#genshinScene svg{display:block;width:100%;height:100%;filter:blur(13px) saturate(1.12);transform:translateZ(0)}
-html[data-family=genshin][data-mode=dark] #genshinScene svg{filter:blur(13px) saturate(1.1) brightness(.86)}
-html[data-family=genshin][data-gblur=on] #genshinScene{display:block}
+/* Elemental character-screen sky. */
+@media screen{
+html[data-family=genshin]{--sky-tone:#e9a638}
+html[data-genshin-element=anemo]{--sky-tone:#35ceb0}
+html[data-genshin-element=electro]{--sky-tone:#a07aea}
+html[data-genshin-element=dendro]{--sky-tone:#94c948}
+html[data-genshin-element=hydro]{--sky-tone:#258ce9}
+html[data-genshin-element=pyro]{--sky-tone:#ed6340}
+html[data-genshin-element=cryo]{--sky-tone:#8edff6}
+html[data-family=genshin][data-mode] body{
+  --zenith:color-mix(in srgb,var(--sky-tone) 29%,#0b1029);
+  --horizon:color-mix(in srgb,var(--sky-tone) 74%,#243558);
+  background:radial-gradient(ellipse 75% 58% at 55% 83%,var(--horizon),transparent 98%),linear-gradient(var(--zenith),color-mix(in srgb,var(--zenith),var(--horizon)) 78%,var(--zenith))}
+html[data-family=genshin][data-mode=light] body{--zenith:color-mix(in srgb,var(--sky-tone) 42%,#eff4ff);--horizon:color-mix(in srgb,var(--sky-tone) 18%,white)}
+#genshinScene{display:none;position:fixed;inset:0;z-index:0;pointer-events:none}
+html[data-family=genshin][data-gblur=on] #genshinScene{display:block;background:radial-gradient(ellipse 33% 75% at 55% 80%,#ffffff21,transparent),linear-gradient(118deg,transparent 27%,#ffffff0c 40%,transparent 46%)}
+}
+@media print{#genshinScene,#genshinStars{display:none!important}}
 html[data-graphics=low] #genshinScene,html[data-app-hidden="1"] #genshinScene,html[data-app-hidden="1"] #genshinStars{display:none!important}
 .gsDrift{position:absolute;left:var(--x);top:var(--y);animation:gs-drift var(--dr) linear var(--tdelay) 1}
 .gsDrift.gsStill{animation:none}
@@ -2426,7 +2438,7 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
             </div>
             <div class="appearanceOptions">
               <div class="graphicsRow"><span class="grLabel">Effects</span><div id="effectsMode" class="segToggle" role="group" aria-label="Visual effects"><button type="button" data-effects="low" aria-pressed="false">Low</button><button type="button" data-effects="standard" aria-pressed="true">Standard</button><button type="button" data-effects="full" aria-pressed="false">Full</button></div><button type="button" class="helpDot" data-help="Low turns off decorative overlays, blur, shadows and animation for slower computers. Standard shows the full theme and follows Windows&#39; reduce-animation setting. Full also animates when Windows asks for reduced motion. Stored on this computer only." aria-expanded="false">?</button></div>
-              <div id="genshinBlurRow" class="graphicsRow"><label class="switch"><input id="genshinBlurToggle" type="checkbox"><span class="track"></span><span class="swLbl">Blurred backdrop</span></label><button type="button" class="helpDot" data-help="Genshin theme only. Shows a soft, out-of-focus landscape behind the menus, like the game&#39;s pause screens, with frosted panels over it. Turned off automatically when Effects is set to Low. This preference is stored on this computer only." aria-expanded="false">?</button></div>
+              <div id="genshinBlurRow" class="graphicsRow"><label class="switch"><input id="genshinBlurToggle" type="checkbox"><span class="track"></span><span class="swLbl">Blurred backdrop</span></label><button type="button" class="helpDot" data-help="Genshin theme only. Adds a soft glow behind the panels. The starfield changes element daily at local midnight. Turned off automatically when Effects is set to Low. This preference is stored on this computer only." aria-expanded="false">?</button></div>
             </div>
           </div>
 
@@ -2480,7 +2492,7 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
     </section>
   </main>
 </div>
-<div id="genshinScene" aria-hidden="true"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gs-sky1)"/><stop offset=".55" style="stop-color:var(--gs-sky2)"/><stop offset="1" style="stop-color:var(--gs-sky3)"/></linearGradient><radialGradient id="gsGlow"><stop offset="0" style="stop-color:var(--gs-glow);stop-opacity:.95"/><stop offset=".45" style="stop-color:var(--gs-glow);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--gs-glow);stop-opacity:0"/></radialGradient></defs><rect width="1600" height="1000" fill="url(#gsSky)"/><circle cx="1130" cy="300" r="470" fill="url(#gsGlow)"/><g style="fill:var(--gs-cloud)" opacity=".55"><ellipse cx="300" cy="210" rx="260" ry="46"/><ellipse cx="520" cy="250" rx="200" ry="34"/><ellipse cx="1350" cy="170" rx="240" ry="40"/><ellipse cx="980" cy="420" rx="300" ry="30"/></g><path style="fill:var(--gs-m1)" d="M0 560 L120 470 L210 520 L330 410 L450 500 L560 430 L690 520 L820 380 L930 470 L1060 400 L1190 500 L1300 430 L1430 510 L1600 440 V1000 H0Z"/><path style="fill:var(--gs-m2)" d="M0 660 L160 580 L300 640 L430 560 L620 650 L760 600 L900 680 L1100 590 L1260 660 L1420 600 L1600 650 V1000 H0Z"/><g style="fill:var(--gs-m3)"><path d="M380 1000 V700 L470 690 L560 705 L640 700 V1000Z"/><rect x="498" y="420" width="34" height="290"/><path d="M490 424 L515 330 L540 424Z"/><rect x="560" y="520" width="22" height="190"/><path d="M554 524 L571 466 L588 524Z"/><path d="M640 640 L1000 600 L1000 612 L640 652Z"/></g><g style="fill:var(--gs-lamp)"><circle cx="515" cy="470" r="5"/><circle cx="515" cy="540" r="4"/><circle cx="571" cy="580" r="4"/><circle cx="860" cy="618" r="3"/></g><g style="fill:var(--gs-m3)"><path d="M1060 1000 V720 L1180 700 L1330 735 L1600 700 V1000Z"/><path d="M1200 720 L1225 620 L1250 720Z"/><path d="M1240 725 L1270 600 L1300 725Z"/><path d="M1300 730 L1322 650 L1344 730Z"/><path d="M1420 715 L1450 590 L1480 715Z"/><path d="M1490 712 L1515 630 L1540 712Z"/></g><path style="fill:var(--gs-fg)" d="M0 860 C240 820 420 900 700 870 C980 840 1240 900 1600 850 V1000 H0Z"/><path style="fill:var(--gs-snow)" opacity=".55" d="M0 930 C300 900 560 960 860 935 C1160 910 1360 950 1600 925 V1000 H0Z"/></svg></div>
+<div id="genshinScene" aria-hidden="true"></div>
 <div id="genshinStars" aria-hidden="true"></div><div id="itemModal" class="modalbg">
   <div class="modal">
     <div class="hd"><div><h2 id="mTitle"></h2><span id="mSub" class="muted"></span><div id="mExpMeta" class="mSubMeta"></div></div><div class="grow"></div>
@@ -4619,11 +4631,30 @@ function initGenshinBlur(){applyGenshinBlur();const cb=$('#genshinBlurToggle');i
 /* Random Genshin starfield with cursor parallax, ported from the Kanban app. */
 const GS_PALETTE=[['#ffffff','rgba(255,255,255,.55)'],['#fff6df','rgba(255,246,223,.55)'],['#ffe9a8','rgba(255,233,168,.52)'],['#f2cf72','rgba(242,207,114,.48)'],['#c4ecff','rgba(196,236,255,.42)']];
 const GENSHIN_ELEMENTS=['geo','anemo','electro','dendro','hydro','pyro','cryo'];
-function gsDayIndex(d){const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%GENSHIN_ELEMENTS.length}
+function gsDayIndex(d){
+  const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+  const week=Math.floor(day/7);
+  function shuffle(seed){
+    const order=GENSHIN_ELEMENTS.map((_,i)=>i);
+    for(let i=6;i>0;i--){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const j=Math.floor(seed/4294967296*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    return order;
+  }
+  const order=shuffle(Math.imul(week,2654435761));
+  if(order[0]===shuffle(Math.imul(week-1,2654435761))[6]) [order[0],order[1]]=[order[1],order[0]];
+  return order[day-week*7];
+}
+let gsMidnight;
 function applyGenshinElement(){
-  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),yesterday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
-  let i=gsDayIndex(today);if(i===gsDayIndex(yesterday))i=(i+1)%GENSHIN_ELEMENTS.length;
-  const el=GENSHIN_ELEMENTS[i];document.documentElement.dataset.genshinElement=el;return el;
+  clearTimeout(gsMidnight);
+  const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  gsMidnight=setTimeout(applyGenshinElement,next-now+100);
+  const el=GENSHIN_ELEMENTS[gsDayIndex(now)];
+  document.documentElement.dataset.genshinElement=el;
+  return el;
 }
 let gsBuildT=0,gsBuiltKey='';
 function gsReset(){const host=$('#genshinStars');if(host)host.style.transform='none'}
