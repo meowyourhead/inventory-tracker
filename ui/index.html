@@ -1394,8 +1394,21 @@ body.scanActive main{height:var(--vh-fix,100vh);min-height:0;overflow:hidden;dis
 body.scanActive #scanops{flex:1;min-height:0;overflow:hidden}
 body.scanActive .scanWorkspace{height:100%;min-height:0}
 .rightViewTabs{flex:0 0 auto}
-.catalogActions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:100%}
-#main .catalogActions .btn{height:34px;min-height:34px;margin:0;font-size:12px;padding:0 12px;white-space:nowrap}
+#catalogPanel .rightViewTabs{padding:10px 12px;justify-content:space-between;gap:8px}
+#rightViewTabs{flex:0 1 200px}
+#rightViewTabs button{padding:5px 10px;font-size:12px}
+.catalogActions,.catalogCategoryGroup{display:flex;align-items:center;gap:6px}
+#catalogPanel:has(#historyView.active) .catalogActions{display:none}
+#catalogPanel :is(.catalogActions,.hd.catalogFilters) .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-height:30px;height:30px;margin:0;padding:0 10px;font-size:12px;white-space:nowrap}
+#catalogPanel :is(.catalogActions,.catalogFilters) .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#catalogView .hd.catalogFilters{flex-wrap:wrap;gap:8px;padding:0 12px 10px}
+#catalogView .searchWrap{flex:1 1 140px;min-width:124px;max-width:none}
+#catalogView :is(#catalogSearch,#catalogCategory){height:30px;min-height:30px;font-size:12px;padding-block:0}
+#catalogCategory{max-width:clamp(130px,18vw,240px)}
+#catalogPanel .hd.catalogFilters #renameCategory{width:30px;padding:0}
+#catalogPanel :is(#clearCatalogFilters,#bulkEditBtn,.catActions .resetBtn):not(:hover,:focus-visible){background:transparent;border-color:transparent;box-shadow:none;color:var(--muted)}
+#catalogView :is(th,td):nth-child(6),#catalogView :is(th,td):nth-child(7){text-align:right;font-variant-numeric:tabular-nums}
+#scanCatPager{border-top:1px solid var(--line)}
 .rightViewPane{display:none;flex:1 1 auto;min-height:0;height:auto;overflow:hidden;padding-bottom:0}
 .rightViewPane.active{display:flex;flex-direction:column}
 .rightPaneScroll{flex:1 1 auto;min-height:0;overflow:auto}
@@ -2342,9 +2355,22 @@ html[data-family=claude] :is(.dashCardsPane #items,#allModal>.modal>.panel,#stat
         <div id="scanDivider" class="scanDivider" role="separator" aria-label="Resize Scan and Catalog panels"></div>
         <div id="catalogPanel" class="scanRight">
           <div class="card">
-            <div class="rightViewTabs"><div class="tabs" id="rightViewTabs"><button class="active" data-right-view="catalogView">Catalog</button><button data-right-view="historyView">History</button></div><div class="grow"></div><div class="catalogActions"><button id="renameCategory" class="btn write" type="button">Rename category</button><button id="addItem" class="btn primary write">New item</button></div></div>
+            <div class="rightViewTabs">
+              <div class="tabs" id="rightViewTabs"><button class="active" data-right-view="catalogView">Catalog</button><button data-right-view="historyView">History</button></div>
+              <div class="catalogActions">
+                <button id="bulkEditBtn" class="btn small write" title="Batch edit all matching items across pages">Batch edit (0)</button>
+                <button id="addItem" class="btn small primary write" type="button" aria-label="New item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>New item</button>
+              </div>
+            </div>
             <div id="catalogView" class="rightViewPane active">
-              <div class="hd" style="flex-wrap:wrap"><div class="searchWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="catalogSearch" placeholder="Search catalog…"></div><select id="catalogCategory" class="miniSel" title="Filter catalog by category"></select><button id="clearCatalogFilters" class="btn small">Clear</button><button id="bulkEditBtn" class="btn small write" title="Batch edit every item matching the current search and category filter, including pages not shown">Batch edit (0)</button></div>
+              <div class="hd catalogFilters">
+                <div class="searchWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="catalogSearch" aria-label="Search catalog" placeholder="Search catalog…"></div>
+                <div class="catalogCategoryGroup">
+                  <select id="catalogCategory" class="miniSel" title="Filter catalog by category"></select>
+                  <button id="renameCategory" class="btn small write" type="button" title="Rename category" aria-label="Rename category" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1L21 6.5 17.5 3 5 15.5 4 20ZM14 6.5l3.5 3.5"/></svg></button>
+                </div>
+                <button id="clearCatalogFilters" class="btn small" aria-label="Clear catalog filters">Clear</button>
+              </div>
               <div class="rightPaneScroll"><table><thead><tr id="scanCatHead"><th class="sortable" data-scan-cat-sort="name">Item</th><th class="sortable" data-scan-cat-sort="category">Category</th><th class="sortable" data-scan-cat-sort="shipment">Shipment task</th><th class="sortable" data-scan-cat-sort="catalog">Catalog no.</th><th class="sortable" data-scan-cat-sort="pack">Pack</th><th class="sortable" data-scan-cat-sort="reorder">Par level</th><th class="sortable" data-scan-cat-sort="lt">LT</th><th></th></tr></thead><tbody id="cat"></tbody></table></div><div id="scanCatPager" class="pager"></div>
             </div>
             <div id="historyView" class="rightViewPane">

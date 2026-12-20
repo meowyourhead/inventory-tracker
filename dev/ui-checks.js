@@ -442,7 +442,8 @@ const groups = {
       check(out,'Save failure keeps the previous icon',db.settings.appIcon==='tabby'&&choices[0].getAttribute('aria-pressed')==='true');
       go('scanops');
       const a=$('#renameCategory'),b=$('#addItem');
-      check(out,'Catalog actions have equal dimensions',a.offsetWidth>0&&a.offsetWidth===b.offsetWidth&&a.offsetHeight===b.offsetHeight);
+      check(out,'Rename sits beside the category filter',a.previousElementSibling===$('#catalogCategory')&&a.getAttribute('aria-label')==='Rename category');
+      check(out,'Catalog actions are compact',a.offsetWidth>0&&a.offsetWidth===a.offsetHeight&&a.offsetHeight===b.offsetHeight&&b.offsetWidth<115);
     } finally {
       desk.saveIcon=saved.saveIcon;
       ({db,st}=saved);

@@ -17,8 +17,9 @@ use windows_sys::Win32::{
     },
     UI::{
         Shell::{
-            SHChangeNotify, SHGetFileInfoW, SHUpdateImageW, SHCNE_UPDATEDIR, SHCNE_UPDATEITEM,
-            SHCNF_FLUSH, SHCNF_PATHW, SHFILEINFOW, SHGFI_SMALLICON, SHGFI_SYSICONINDEX,
+            SHChangeNotify, SHGetFileInfoW, SHUpdateImageW, SHCNE_ASSOCCHANGED, SHCNE_UPDATEDIR,
+            SHCNE_UPDATEITEM, SHCNF_FLUSH, SHCNF_IDLIST, SHCNF_PATHW, SHFILEINFOW, SHGFI_SMALLICON,
+            SHGFI_SYSICONINDEX,
         },
         WindowsAndMessaging::{RT_GROUP_ICON, RT_ICON},
     },
@@ -78,7 +79,7 @@ fn shell_icon(path: &Path) -> Option<ShellIcon> {
     }
 }
 
-fn notify(path: &Path, previous: Option<ShellIcon>) {
+fn notify(path: &Path, previous: Option<ShellIcon>, committed: bool) {
     let name = wide(path);
     // The replacement can have a different key even at an identical path.
     let current = shell_icon(path);
@@ -104,6 +105,18 @@ fn notify(path: &Path, previous: Option<ShellIcon>) {
                 SHCNE_UPDATEDIR as i32,
                 SHCNF_PATHW | SHCNF_FLUSH,
                 wide(parent).as_ptr().cast(),
+                ptr::null(),
+            );
+        }
+        if committed && !cfg!(test) {
+            // Explorer's Details/List views can keep the previous pixels for
+            // the same EXE path even after processing SHUpdateImageW. Ask
+            // the shell to invalidate its image cache after the file events
+            // have been delivered. This event requires two null item IDs.
+            SHChangeNotify(
+                SHCNE_ASSOCCHANGED as i32,
+                SHCNF_IDLIST | SHCNF_FLUSH,
+                ptr::null(),
                 ptr::null(),
             );
         }
@@ -269,7 +282,8 @@ fn replace(current: &Path, index: usize, save: impl FnOnce() -> Value) -> io::Re
     let previous = shell_icon(current);
     move_exe(current, &old)?;
     let result = move_exe(&staged, current).map(|()| save());
-    if !matches!(&result,Ok(r) if r["ok"]==true) {
+    let committed = matches!(&result, Ok(r) if r["ok"] == true);
+    if !committed {
         let restored = if result.is_ok() {
             move_exe(current, &staged)
         } else {
@@ -283,14 +297,16 @@ fn replace(current: &Path, index: usize, save: impl FnOnce() -> Value) -> io::Re
                 backup.display()
             )));
         }
-    } else if fs::remove_file(&old).is_err() {
-        // The first swap may leave a mapped image until this process exits.
-        // Use the same Windows cleanup mechanism as the updater.
-        if self_replace::self_delete_at(&old).is_err() {
-            let _ = work.keep();
-        }
     }
-    notify(current, previous);
+    // The first swap may leave a mapped image until this process exits.
+    // Keep the original if even the updater's deferred cleanup fails.
+    if committed && fs::remove_file(&old).is_err() && self_replace::self_delete_at(&old).is_err() {
+        let _ = work.keep();
+    } else {
+        // Finish staging cleanup before asking Explorer to redraw the folder.
+        drop(work);
+    }
+    notify(current, previous, committed);
     result
 }
 
