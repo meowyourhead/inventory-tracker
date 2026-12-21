@@ -109,7 +109,9 @@ html[data-mode=dark] .quickEntry{color:#101826!important}
    interface sits inside that sky — rosy light on paper by day, the full dusk
    sky at night. Solid panels float on the sky (no frost, unlike Glass). */
 html[data-family=dusk][data-mode=light]{--bg:#f7eff3;--card:#ffffff;--line:#ead9e3;--muted:#6d5a78}
-html[data-family=dusk][data-mode=dark]{--bg:#16142c;--card:#221e40;--line:#3b3463;--ink:#f1eefa;--muted:#b0a8d0}
+html[data-family=dusk][data-mode=dark]{--bg:#121026;--card:#211d3b;--line:#605780;--ink:#fffaff;--muted:#d2cbe9;--accent:#c7baff;--a2:#ffbcd9;--bad:#ff919c;--soft:#393055}
+html[data-family=dusk][data-mode=dark] :is(.btn.primary,.scanActions .btn,.logoutBtn,.badge,.quickEntry):not(:disabled){color:#19132f!important}
+html[data-family=dusk][data-mode=dark] :is(input,textarea)::placeholder{color:#bcb4d6;opacity:1}
 html[data-family=dusk][data-mode=light] body{background:linear-gradient(180deg,color-mix(in srgb,#f8b2b2 40%,#fff),color-mix(in srgb,#f8b2b2 15%,#fff) 28%,transparent 56%),linear-gradient(0deg,color-mix(in srgb,#403d88 9%,#fff),transparent 30%),var(--bg);background-attachment:fixed}
 html[data-family=dusk][data-mode=dark] body{background:linear-gradient(180deg,#3a2f5c,#2a2350 34%,#1a1738 70%,#131126);background-attachment:fixed}
 /* Dusk: the ramp shows up in the display type — deep stops by day, bright
@@ -1166,36 +1168,47 @@ html[data-mode=dark] #itemModal{--no-expiry:#81bcff}
 #entryList{container:lots / inline-size}
 #entryList .entry{margin-bottom:8px}
 #entryList .entryhead{padding:10px 12px;gap:12px}
-.stockLotToggle{flex:1;min-width:0;display:grid;align-items:center;grid-template-columns:10px minmax(0,1fr) auto;gap:5px 9px;cursor:pointer;border:0;padding:0;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left}
-.stockLotToggle::before{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg)}
-.stockLotToggle[aria-expanded=true]::before{transform:rotate(45deg)}
+.stockLotHeader{flex:1;min-width:0;display:grid;align-items:center;grid-template-columns:10px minmax(0,1fr) auto;gap:5px 9px;cursor:pointer;border:0;padding:0;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left}
+.stockLotHeader::before{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg)}
+.entry.open .stockLotHeader::before{transform:rotate(45deg)}
 .lotName{overflow-wrap:anywhere;font-size:13px;line-height:1.2}
+.lotHeading{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;min-width:0}
+.lotIdentity{display:flex;align-items:center;gap:4px;min-width:0}
+.stockLotToggle{min-width:0;border:none;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+[data-copy]{display:inline-grid;place-items:center;vertical-align:middle;flex:none;width:22px;height:22px;border:0;border-radius:5px;background:transparent;color:inherit;cursor:pointer;padding:0}
+[data-copy]:hover{background:var(--soft);color:var(--accent)}
+html[data-family=genshin] button[data-copy],html[data-family=genshin] button[data-copy] *{cursor:url("/cursors/gi_link.cur") 0 0,auto}
 .lotBalance{display:flex;align-items:baseline;gap:4px;font-size:11.5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .lotBalance b{font-size:16px;color:var(--ink);line-height:1}
 .lotBalance em{font-style:normal;color:var(--ink)}
 .lotMeta{grid-column:2/-1;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;line-height:1.35;font-size:11.5px;color:var(--muted)}
 .lotMeta span{overflow-wrap:anywhere}
-.lotExpiry{display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
+.lotExpiry{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:1.35;color:var(--ink)}
 .lotExpiry .stockDot{width:7px;height:7px}
 .lotTrack{grid-column:2/-1;height:6px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,transparent);margin-top:3px}
 .lotTrack i{display:block;height:100%;background:var(--lot-fill);border-radius:inherit}
 .overview .lotTrack{height:10px;border-radius:2px;mask:linear-gradient(90deg,#000 calc(100% - 2px),transparent 0) 0 0 / var(--step) 100% repeat-x}
 .overview .lotTrack i{background:var(--dot);border-radius:0}
 #entryList .details{padding:3px 12px 6px}
-.lotMovement{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:2px 10px;padding:8px 0;font-size:12px;font-variant-numeric:tabular-nums;--direction:#057349}
+.lotMovement{display:flex;min-width:0;white-space:nowrap;align-items:center;gap:6px;padding:4px 0;font-size:11.5px;font-variant-numeric:tabular-nums;--direction:#057349}
+.lotMeta .lotMovement{flex:1;min-width:155px;padding:0}
+.lotMovement span,.lotMovement small{overflow:hidden;text-overflow:ellipsis}
+.lotMovement small{flex:0 1 auto;max-width:35%}
+.lotMovement strong{margin-left:auto}
+.lotMeta{flex-wrap:nowrap;align-items:center}
 .lotMovement.out{--direction:#bb2639}
 html[data-mode=dark] .lotMovement{--direction:#79e6af}
 html[data-mode=dark] .lotMovement.out{--direction:#ff979d}
 .lotMovement+.lotMovement{border-top:1px solid var(--line)}
 .lotMovement b,.lotMovement strong{color:var(--direction);font-weight:750}
-.lotMovement b{background:color-mix(in srgb,var(--direction) 10%,transparent);border-radius:5px;padding:3px 5px;text-align:center;font-size:11.5px}
-.lotMovement strong{font-size:14px}
-.lotMovement span,.lotMovement small{overflow-wrap:anywhere}
-.lotMovement small{grid-column:2/-1;color:var(--muted);font-size:11.5px}
+.lotMovement b{background:color-mix(in srgb,var(--direction) 10%,transparent);border-radius:5px;padding:1px 4px;text-align:center;font-size:11.5px}
+.lotMovement strong{font-size:12px}
+.lotMovement b{flex:none}
+.lotMovement small{color:var(--muted);font-size:11.5px}
 @container lots (max-width:390px){
   #entryList .entryhead{gap:6px;padding:9px}
   .lotMeta{display:grid;gap:3px}
-  .lotMovement{grid-template-columns:64px minmax(0,1fr) auto;column-gap:6px}
+  .lotMeta .lotMovement{min-width:0}
 }
 @container stockCard (max-width:780px){
   #itemModal .modalbody{grid-template-columns:minmax(0,1fr)}
@@ -1463,15 +1476,32 @@ body.scanActive main{height:var(--vh-fix,100vh);min-height:0;overflow:hidden;dis
 body.scanActive #scanops{flex:1;min-height:0;overflow:hidden}
 body.scanActive .scanWorkspace{height:100%;min-height:0}
 .rightViewTabs{flex:0 0 auto}
-#catalogPanel .rightViewTabs{padding:10px 12px;justify-content:space-between;gap:8px}
+#catalogPanel{container:catalog / inline-size}
+#catalogPanel .rightViewTabs{display:flex;align-items:center;flex-wrap:nowrap;padding:9px 10px;gap:8px;overflow-x:auto;scrollbar-width:thin}
+#catalogPanel .rightViewTabs .hd{display:flex;align-items:center;gap:6px;padding:0;flex:1;min-width:0;flex-wrap:nowrap;border:0;margin:0}
+#catalogPanel:not(:has(#catalogView.active)) .catalogFilters,#catalogPanel:not(:has(#categoriesView.active)) .categoryFilters{display:none}
+#catalogPanel .rightViewTabs .searchWrap{flex:1 1 180px;min-width:100px;max-width:none}
+#catalogPanel .rightViewTabs .btn{white-space:nowrap;flex:none}
+#catalogPanel .catalogCategoryGroup{flex:0 1 165px;min-width:95px}
+#catalogPanel #catalogCategory{width:100%;min-width:0;max-width:none;text-overflow:ellipsis}
+#catalogPanel .rightViewTabs .searchWrap input{width:100%;min-width:0}
+@container catalog (max-width:850px){
+  #catalogPanel .rightViewTabs,#catalogPanel .rightViewTabs .hd,#catalogPanel .catalogActions{gap:4px}
+  #catalogPanel #rightViewTabs button,#catalogPanel .rightViewTabs .btn{padding-inline:6px;font-size:11px}
+  #catalogPanel .catalogCategoryGroup{flex-basis:115px}
+}
+@container catalog (max-width:710px){
+  #catalogPanel .rightViewTabs :is(#clearCatalogFilters,#addItem,#bulkEditBtn){font-size:0;gap:0;width:29px;min-width:29px;padding:0}
+  #catalogPanel #clearCatalogFilters::before{content:'↺';font:18px system-ui}
+  #catalogPanel #bulkEditBtn::before{content:'✎';font:18px system-ui}
+  #catalogPanel .rightViewTabs .catalogFilters{min-width:232px}
+}
 #rightViewTabs{flex:0 1 auto;max-width:100%}
 #rightViewTabs button{flex:1 0 auto}
-#categoriesView .hd{padding:0 12px 10px;gap:8px;flex-wrap:wrap}
-#categoriesView .searchWrap{flex:1 1 155px;min-width:120px;max-width:none}
 #categorySearch{height:30px;min-height:30px;font-size:12px}
 #categoryList{padding:0 12px 12px;overflow-anchor:none}
 .categoryGroup{border-top:1px solid var(--line)}
-.categoryGroup summary{display:flex;align-items:center;gap:10px;padding:13px 8px;cursor:pointer;list-style:none;font-size:13px}
+.categoryGroup summary{display:flex;align-items:center;gap:10px;padding:7px 8px;cursor:pointer;list-style:none;font-size:13px}
 .categoryGroup summary::before{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
 .categoryGroup[open] summary::before{transform:rotate(45deg)}
 .categoryGroup summary::after{content:'';order:-1;width:9px;height:9px;border-radius:50%;background:var(--category-dot);flex:none}
@@ -1485,8 +1515,15 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 .categoryGroup summary strong{flex:0 1 auto}
 .categoryGroup summary .muted{margin-left:auto;order:2}
 .categoryTools .btn{font-size:11px;padding:4px 8px;min-height:26px}
+.categoryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:4px 8px}
+.categoryMember{min-width:0;padding:3px 5px;border:1px solid var(--line);border-radius:var(--radius-sm,6px)}
 .categoryMember .histItem{flex:1;font-size:12px}
-.categoryMember .btn{padding:3px 7px;font-size:11px}
+.categoryMember button[data-edit],.categoryGroup [data-action=edit]{border:0;background:none;color:inherit;text-align:left;padding:0;cursor:pointer;font:inherit;overflow-wrap:anywhere}
+.categoryMember button[data-edit]{min-width:0;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.categoryGroup :is([data-edit],[data-action=edit]):hover{text-decoration:underline;text-underline-offset:3px}
+.categoryMember .muted{font-variant-numeric:tabular-nums}
+.categoryMember .catActions .resetBtn{height:22px;min-height:22px;margin:0}
+.readOnly .categoryGroup :is([data-edit],[data-action=edit]){opacity:1;pointer-events:none}
 .categoryGroup[open]{padding-bottom:8px}
 @media(max-width:1050px){#catalogPanel .rightViewPane{flex:none;height:clamp(380px,65vh,760px)}}
 #rightViewTabs button{padding:5px 10px;font-size:12px}
@@ -1494,10 +1531,7 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 #catalogPanel:not(:has(#catalogView.active)) .catalogActions{display:none}
 #catalogPanel :is(.catalogActions,.hd.catalogFilters) .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-height:30px;height:30px;margin:0;padding:0 10px;font-size:12px;white-space:nowrap}
 #catalogPanel :is(.catalogActions,.catalogFilters) .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#catalogView .hd.catalogFilters{flex-wrap:wrap;gap:8px;padding:0 12px 10px}
-#catalogView .searchWrap{flex:1 1 140px;min-width:124px;max-width:none}
-#catalogView :is(#catalogSearch,#catalogCategory){height:30px;min-height:30px;font-size:12px;padding-block:0}
-#catalogCategory{max-width:clamp(130px,18vw,240px)}
+#catalogPanel :is(#catalogSearch,#catalogCategory){height:30px;min-height:30px;font-size:12px;padding-block:0}
 #catalogPanel .pager,#histPager{font-variant-numeric:tabular-nums;overflow-anchor:none}
 .pager button[data-nav]{display:grid;place-items:center;flex:0 0 26px;padding:0}
 .pager button[data-nav]:not(:hover){background:transparent;border-color:transparent;box-shadow:none;color:var(--ink)}
@@ -2085,7 +2119,7 @@ body:has(#dashboard.active) .top,body:has(#charts.active) .top{flex:0 0 auto}
 #dashChartsToggle[aria-expanded=true] .drawerArrow{transform:rotate(180deg)}
 html[data-family=cyberpunk] #dashChartsToggle{border-radius:3px;color:var(--cp-cyan);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 @media screen and (min-width:1051px){
-  #dashboard .dashChartsPane{flex:0 0 calc(45% - 32px);padding-top:5px}
+  #dashboard .dashChartsPane{flex:0 0 calc(45% - 32px)}
   #dashboard.chartsOff .dashCardsPane{flex-basis:calc(100% - 32px)}
   #dashboard.chartsOff .dashChartsPane{visibility:hidden}
   #dashboard.drawerMotion .dashCardsPane{transition:flex-basis .34s cubic-bezier(.22,.8,.23,1)}
@@ -2134,7 +2168,7 @@ html[data-family=cyberpunk] #dashChartsToggle{border-radius:3px;color:var(--cp-c
 .dashCardsPane #items::-webkit-scrollbar-track{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:99px}
 .dashCardsPane #items::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 70%,var(--muted));border:2px solid transparent;background-clip:padding-box;border-radius:99px}
 .dashCardsPane #items::-webkit-scrollbar-thumb:hover{background:var(--accent);border:2px solid transparent;background-clip:padding-box}
-.dashChartsPane{flex:1 1 45%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-top:24px}
+.dashChartsPane{flex:1 1 45%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-top:4px}
 .dashChartsPane .dashPanels{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin:0;overflow:hidden}
 .dashChartsPane .panel{min-height:0;overflow:hidden;padding:6px 8px;display:flex;flex-direction:column}
 .dashChartsPane .panel .panelTitle{margin-bottom:3px;gap:4px;align-items:center}
@@ -2431,7 +2465,7 @@ html[data-family=claude] .scanDivider:is(:hover,.dragging){background:var(--a2)}
   html[data-family=zzz] :is(#activity,#stockcount,#scanops) {padding:4px 6px 9px}
   html[data-family=zzz] .scanRight{overflow:visible}
   html[data-family=zzz] .scanWorkspace{padding-bottom:9px}
-  html[data-family=zzz] #dashboard .dashChartsPane{padding-top:15px}
+  html[data-family=zzz] #dashboard:not(.chartsOff) .dashChartsPane{padding-top:8px}
 }
 #categoryBatchForm .field{margin-top:14px}
 #categoryBatchForm .categoryPalette{display:grid;grid-template-columns:repeat(6,24px);gap:9px 14px;padding:2px}
@@ -2587,27 +2621,27 @@ html[data-family=zzz] .searchWrap .inlineClearWrap{display:flex;align-items:cent
           <div class="card">
             <div class="rightViewTabs">
               <div class="tabs" id="rightViewTabs"><button class="active" data-right-view="catalogView">Catalog</button><button data-right-view="categoriesView">Categories</button><button hidden disabled data-right-view="historyView">History</button></div>
-              <div class="catalogActions">
-                <button id="bulkEditBtn" class="btn small write" title="Batch edit all matching items across pages">Batch edit (0)</button>
-                <button id="addItem" class="btn small primary write" type="button" aria-label="New item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>New item</button>
-              </div>
-            </div>
-            <div id="catalogView" class="rightViewPane active">
               <div class="hd catalogFilters">
                 <div class="searchWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="catalogSearch" aria-label="Search catalog" placeholder="Search catalog…"></div>
                 <div class="catalogCategoryGroup">
                   <select id="catalogCategory" class="miniSel" title="Filter catalog by category"></select>
 
                 </div>
-                <button id="clearCatalogFilters" class="btn small" aria-label="Clear catalog filters">Clear</button>
+                <button id="clearCatalogFilters" title="Clear catalog filters" class="btn small" aria-label="Clear catalog filters">Clear</button>
               </div>
-              <div class="rightPaneScroll"><table><thead><tr id="scanCatHead"><th class="sortable" data-scan-cat-sort="name">Item</th><th class="sortable" data-scan-cat-sort="category">Category</th><th class="sortable" data-scan-cat-sort="shipment">Shipment task</th><th class="sortable" data-scan-cat-sort="catalog">Catalog no.</th><th class="sortable" data-scan-cat-sort="pack">Pack</th><th class="sortable" data-scan-cat-sort="reorder">Par level</th><th class="sortable" data-scan-cat-sort="lt">LT</th><th></th></tr></thead><tbody id="cat"></tbody></table></div><div id="scanCatPager" class="pager"></div>
-            </div>
-            <div id="categoriesView" class="rightViewPane">
-              <div class="hd">
+              <div class="hd categoryFilters">
                 <div class="searchWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="categorySearch" aria-label="Search categories or items" placeholder="Search categories or items…"></div>
                 <button id="newCategory" class="btn small primary write" title="Create a category with its first item">+ New category</button>
               </div>
+              <div class="catalogActions">
+                <button id="bulkEditBtn" class="btn small write" title="Batch edit all matching items across pages">Batch edit (0)</button>
+                <button id="addItem" title="New item" class="btn small primary write" type="button" aria-label="New item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>New item</button>
+              </div>
+            </div>
+            <div id="catalogView" class="rightViewPane active">
+              <div class="rightPaneScroll"><table><thead><tr id="scanCatHead"><th class="sortable" data-scan-cat-sort="name">Item</th><th class="sortable" data-scan-cat-sort="category">Category</th><th class="sortable" data-scan-cat-sort="shipment">Shipment task</th><th class="sortable" data-scan-cat-sort="catalog">Catalog no.</th><th class="sortable" data-scan-cat-sort="pack">Pack</th><th class="sortable" data-scan-cat-sort="reorder">Par level</th><th class="sortable" data-scan-cat-sort="lt">LT</th><th></th></tr></thead><tbody id="cat"></tbody></table></div><div id="scanCatPager" class="pager"></div>
+            </div>
+            <div id="categoriesView" class="rightViewPane">
               <div class="rightPaneScroll" id="categoryList"></div>
             </div>
             <div id="historyView" class="rightViewPane">
@@ -3944,24 +3978,26 @@ function lotHeaderHTML(en,color,open){
   // A segment represents one unit for small receipts. Larger ones use ten equal divisions.
   const segments=Number.isInteger(en.qty)&&en.qty>0&&en.qty<=20?en.qty:10;
   const remaining=fmtNum(en.left),received=fmtNum(en.qty);
-  return `<button type="button" class="stockLotToggle" aria-expanded="${open}"
+  return `<div class="stockLotHeader"
       style="--dot:${stockBands[band][1]};--lot-fill:${color};--step:${100/segments}%">
-    <b class="lotName">${esc(en.lot||'No lot')}</b>
+    <span class="lotHeading">
+      <span class="lotIdentity"><button type="button" class="stockLotToggle" aria-expanded="${open}"><b class="lotName">${esc(en.lot||'No lot')}</b></button>${copyControl(en.lot)}</span>
+      <span class="lotExpiry"><i class="stockDot"></i>${expiry}</span>
+    </span>
     <span class="lotBalance"><b>${remaining}</b> of ${received} <em>left</em></span>
     <span class="lotMeta">
-      <span class="lotExpiry"><i class="stockDot"></i>${expiry}</span>
-      <span>Logged in ${fmt(en.date)} by ${esc(en.by||'Unknown')}</span>
+      ${lotMovementHTML(en,true)}
     </span>
     <span class="lotTrack" title="${remaining} left of ${received} received · ${fmtNum(en.qty-en.left)} used"><i style="width:${pct}%"></i></span>
-  </button>`;
+  </div>`;
 }
 function lotMovementHTML(row,incoming){
-  return `<div class="lotMovement ${incoming?'in':'out'}">
+  return `<span class="lotMovement ${incoming?'in':'out'}">
     <b>${incoming?'↘ Log in':'↗ Log out'}</b>
-    <span>${fmt(row.date)} · ${esc(row.by||'Unknown')}</span>
+    <span title="${fmt(row.date)} · ${esc(row.by||'Unknown')}">${fmt(row.date)} · ${esc(row.by||'Unknown')}</span>
     <strong>${incoming?'+':'−'}${fmtNum(row.qty)}</strong>
-    ${row.remarks?`<small>${esc(row.remarks)}</small>`:''}
-  </div>`;
+    ${row.remarks?`<small title="${esc(row.remarks)}" aria-label="${esc(row.remarks)}">${incoming?'ⓘ':esc(row.remarks)}</small>`:''}
+  </span>`;
 }
 function renderItem(){
   let all=$('#showRemoved').checked,a=entries(sel,all).filter(entryInScope),i=item(sel);if(!i)return;
@@ -3991,7 +4027,7 @@ function renderItem(){
     const quick=e.left>0?`<button class="btn quickEntry write" data-entry="${esc(e.id)}" type="button" aria-label="Log out one from ${esc(e.lot)}" title="Log out one">−1</button>`:'';
     return `<div class="entry${open?' open':''}" data-entry-id="${esc(e.id)}">
       <div class="entryhead">${lotHeaderHTML(e,color,open)}${quick}</div>
-      <div class="details">${copyControl(e.lot)} Copy lot ${lotMovementHTML(e,true)}${outs(e.id).map(o=>lotMovementHTML(o,false)).join('')}</div>
+      <div class="details">${outs(e.id).map(o=>lotMovementHTML(o,false)).join('')||'<small class="muted">No withdrawals</small>'}</div>
     </div>`;
   }).join('')||'<div class="emptyState">No entries in the current data scope.</div>';
   list.onclick=e=>{
@@ -4108,7 +4144,7 @@ function histRowActions(t){if(t.type==='cat_remove')return `<button class="btn d
   if(reason)return `<button type="button" class="btn undoIcon" disabled title="${reason}" aria-label="${reason}">↶</button>`;
   return '<button type="button" class="btn danger undoIcon write" title="Undo latest transaction for this item" aria-label="Undo latest transaction for this item" data-undo>↶</button>';
 }
-function stockItemCell(it,name){
+function stockItemCell(it,name,editable=false){
   const label=esc(name);
   if(!it?.id)return label;
   return `<div class="histItem"><button type="button" class="histCardLink" data-stock-card="${esc(it.id)}"
@@ -4117,7 +4153,7 @@ function stockItemCell(it,name){
       <path d="M4.5 5h6M16.5 5h1M4.5 12.5h4M12 12.5h5"/>
       <rect x="4" y="7.5" width="14" height="2.5" rx="1" fill="currentColor" stroke="none" opacity=".22"/>
       <rect x="4" y="7.5" width="9" height="2.5" rx="1" fill="currentColor" stroke="none"/></svg>
-    </button><span title="${label}">${label}</span></div>`;
+    </button>${editable?`<button type="button" data-edit="${esc(it.id)}" title="Edit ${label}">${label}</button>`:`<span title="${label}">${label}</span>`}</div>`;
 }
 function renderHist(){
   $('#activity').classList.add('compactTable');prefs.activityDensity='compact';
@@ -4229,17 +4265,20 @@ function renderCategories(){
     group.dataset.category=name;
     group.style.setProperty('--category-dot',categoryColor(name));
     const count=members.length===items.length?itemCountLabel(items.length):members.length+' of '+itemCountLabel(items.length);
-    group.innerHTML=`<summary><strong>${esc(name)}</strong><span class="muted">${count}</span>
+    group.innerHTML=`<summary><strong><button type="button" data-action="edit" title="Edit category name and colour">${esc(name)}</button></strong><span class="muted">${count}</span>
       <span class="categoryTools">
-        <button class="btn small write" data-action="edit" title="Edit category name and colour">Edit</button>
         <button class="btn small write" data-action="add">+ New item</button>
       </span></summary>`;
     function showMembers(){
       if(group.querySelector('.categoryMember'))return;
       members.sort((a,b)=>a.name.localeCompare(b.name));
-      group.insertAdjacentHTML('beforeend',members.map(i=>`<div class="categoryMember">${stockItemCell(i,i.name)}<span class="muted">${bal(i.id)} on hand</span><button class="btn small write" data-edit="${esc(i.id)}" aria-label="Edit ${esc(i.name)}">Edit</button></div>`).join(''));
+      group.insertAdjacentHTML('beforeend',`<div class="categoryGrid">${members.map(i=>`<div class="categoryMember">
+        ${stockItemCell(i,i.name,true)}
+        <span class="muted" title="On hand" aria-label="${bal(i.id)} on hand">${bal(i.id)}</span>
+        <span class="catActions"><button type="button" class="btn small resetBtn write" data-remove="${esc(i.id)}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></span>
+      </div>`).join('')}</div>`);
     }
-    group.open=opened.has(name)||!!query||(!list.children.length&&groups.size===1);
+    group.open=opened.has(name)||!!query||(groups.size===1&&![...list.querySelectorAll('details')].some(d=>d.dataset.category===name));
     if(group.open)showMembers();
     group.ontoggle=()=>{if(group.open)showMembers()};
     content.append(group);
@@ -4251,10 +4290,11 @@ function renderCategories(){
 $('#categorySearch').oninput=()=>{renderCategories();$('#categoryList').scrollTop=0};
 $('#newCategory').onclick=()=>startCatalogItem('__new__');
 $('#categoryList').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-action],button[data-edit]');
+  const b=e.target.closest('button[data-action],button[data-edit],button[data-remove]');
   if(!b)return;
   e.preventDefault();
   const name=b.closest('details').dataset.category,action=b.dataset.action;
+  if(b.dataset.remove)return removeCat(b.dataset.remove);
   if(!st.owned)return toast('Enable editing to change catalog items');
   if(b.dataset.edit)return editCat(b.dataset.edit);
   if(action==='add')return startCatalogItem(name);
@@ -4760,7 +4800,7 @@ function renderScanRecent(){
   const q=($('#scanRecentSearch').value||'').toLowerCase(),dateFilter=$('#scanRecentDate').value,act=$('#scanRecentAction').value,category=$('#scanRecentCategory').value,iid=$('#scanRecentItem').value,k=scanHistSort.key,d=scanHistSort.dir,vals={date:t=>t.date,action:t=>t.type,item:t=>(t.itemName||item(t.itemId)?.name||'').toLowerCase(),lot:t=>(t.lot||'').toLowerCase(),qty:t=>+t.qty||0,by:t=>(t.by||'').toLowerCase()};const allRows=[...db.transactions.filter(t=>!t.undone),...(db.catalogLog||[])].filter(t=>inScope(t.date));let rows=allRows.filter(t=>{const name=t.itemName||item(t.itemId)?.name||'',cat=t.category||catOf(item(t.itemId)||{});return inRange(t.date,dateFilter)&&(!act||t.type===act)&&(!category||cat===category)&&(!iid||t.itemId===iid)&&(!q||[name,t.category||item(t.itemId)?.catalog,t.lot,t.by].join(' ').toLowerCase().includes(q))}).sort((a,b)=>{const x=vals[k](a),y=vals[k](b);if(x<y)return-d;if(x>y)return d;const at=+a.ts||0,bt=+b.ts||0;if(at<bt)return-d;if(at>bt)return d;return 0});const totalRows=rows.length,pageSize=scanHistPageSize;scanHistPage=Math.min(scanHistPage,Math.max(1,Math.ceil(totalRows/pageSize)));rows=rows.slice((scanHistPage-1)*pageSize,scanHistPage*pageSize);$$('#scanHistoryHead th[data-scan-hist-sort]').forEach(th=>{const key=th.dataset.scanHistSort,label=th.textContent.replace(/[ ▲▼]$/,'');th.innerHTML=label+(key===k?` <span class="arw">${d>0?'▲':'▼'}</span>`:'')});$('#scanRecent').innerHTML=rows.map(t=>{const name=t.itemName||item(t.itemId)?.name||'',cat=t.category||catOf(item(t.itemId)||{}),isCat=t.type==='cat_add'||t.type==='cat_remove'||t.type==='cat_bulk_edit',action=histRowActions(t),editable=t.type==='in'||t.type==='out';return `<tr${editable?` class="clickRow" data-tx="${t.id}"`:''}><td title="${fmtDT(t)}">${fmtDT(t)}</td><td>${actionPill(t.type,true)}</td><td>${stockItemCell(item(t.itemId),name)}</td><td>${categoryPill({category:cat})}</td><td class="mono">${isCat?'—':esc(t.lot||'')}</td><td>${isCat?'—':t.qty}</td><td>${esc(t.by||'')}</td><td>${action}</td></tr>`}).join('')||'<tr><td colspan="8"><div class="emptyState">No activity matches. Clear filters or widen the date range.</div></td></tr>';scanHistPage=renderPager($('#scanHistPager'),totalRows,scanHistPage,pageSize,p=>{scanHistPage=p;renderScanRecent()})}
 let _scanRecentSearchT;$('#scanRecentSearch').oninput=()=>{clearTimeout(_scanRecentSearchT);_scanRecentSearchT=setTimeout(()=>{scanHistPage=1;renderScanRecent()},120)};$('#scanRecentDate').onchange=()=>{scanHistPage=1;renderScanRecent()};$('#scanRecentCategory').onchange=()=>{scanHistPage=1;renderScanRecent()};$('#scanRecentAction').onchange=()=>{scanHistPage=1;renderScanRecent()};$('#scanRecentItem').onchange=()=>{scanHistPage=1;renderScanRecent()};
 $$('#scanCatHead th[data-scan-cat-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.scanCatSort;if(scanCatSort.key===k)scanCatSort.dir*=-1;else scanCatSort={key:k,dir:1};renderCat()});$$('#scanHistoryHead th[data-scan-hist-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.scanHistSort;if(scanHistSort.key===k)scanHistSort.dir*=-1;else scanHistSort={key:k,dir:k==='date'?-1:1};renderScanRecent()});
-$$('#rightViewTabs button').forEach(b=>b.onclick=()=>{$$('#rightViewTabs button').forEach(x=>x.classList.toggle('active',x===b));$$('.rightViewPane').forEach(p=>p.classList.toggle('active',p.id===b.dataset.rightView));requestAnimationFrame(renderScanPane);$(b.dataset.rightView==='categoriesView'?'#categorySearch':'#bulkScan').focus()});
+$$('#rightViewTabs button').forEach(b=>b.onclick=()=>{$$('#rightViewTabs button').forEach(x=>x.classList.toggle('active',x===b));$$('.rightViewPane').forEach(p=>p.classList.toggle('active',p.id===b.dataset.rightView));requestAnimationFrame(renderScanPane);$(b.dataset.rightView==='categoriesView'?'#categorySearch':b.dataset.rightView==='catalogView'?'#catalogSearch':'#scanRecentSearch').focus()});
 let _catalogSearchT;$('#catalogSearch').oninput=()=>{clearTimeout(_catalogSearchT);_catalogSearchT=setTimeout(()=>{scanCatPage=1;renderCat()},120)};$('#catalogCategory').onchange=()=>{scanCatPage=1;renderCat()};$('#clearCatalogFilters').onclick=()=>{$('#catalogSearch').value='';$('#catalogCategory').value='';scanCatPage=1;renderCat()};
 
 /* ============ DASHBOARD PRINT ============ */
@@ -6284,7 +6324,7 @@ $('#recentReset').onclick=()=>{
   $('#scanRecentDate').value='all';scanHistPage=1;fillBulkCatalog();renderScanRecent();
 };
 function copyControl(value){
-  return value?'<button type="button" title="Copy '+esc(value)+'" aria-label="Copy '+esc(value)+'" style="border:0;color:inherit;background:transparent;cursor:pointer" data-copy="'+esc(value)+'">⧉</button>':'';
+  return value?'<button type="button" title="Copy '+esc(value)+'" aria-label="Copy '+esc(value)+'" data-copy="'+esc(value)+'"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3V3h10v1"/></svg></button>':'';
 }
 function recentIds(){
   try{return JSON.parse(localStorage.getItem(localKey('recent'))||'[]').filter(id=>item(id))}catch{return []}

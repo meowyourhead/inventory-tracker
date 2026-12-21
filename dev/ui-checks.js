@@ -399,11 +399,14 @@ const groups = {
       check(out, 'New items inherit the selected category and its color',
         $('#cCategory').value === 'Lab' && catalogColor === '#112233');
       $('#catClose').click();
+      $('#rightViewTabs [data-right-view=catalogView]').click();
+      check(out,'Catalog focuses its search field',document.activeElement===$('#catalogSearch'));
       $('#rightViewTabs [data-right-view=categoriesView]').click();
       await tick();
       $('#categorySearch').value='Alpha';
       $('#categorySearch').dispatchEvent(new Event('input'));
       check(out,'Item search shows matching items and full category size',document.querySelectorAll('#categoryList .categoryMember').length===1&&$('#categoryList summary').textContent.includes('1 of 2 items'));
+      check(out,'Item label and remove icon target the matching item',$('#categoryList [data-edit="a"]').textContent==='Alpha'&&!!$('#categoryList [data-remove="a"]'));
       $('#categoryList [data-action=add]').click();
       check(out,'Category action preselects new item category',$('#cCategory').value==='Lab');
       $('#catClose').click();
@@ -414,7 +417,7 @@ const groups = {
       const edit=()=>$('#categoryList [data-action=edit]').click();
       const outside=el=>el.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));
       edit();
-      check(out,'Edit replaces category rename and batch buttons',!$('#categoryList [data-action=rename]')&&$('#categoryList [data-action=edit]').textContent==='Edit');
+      check(out,'Category label opens editor without separate edit button',$('#categoryList [data-action=edit]').textContent==='Lab'&&!$('#categoryList .categoryTools [data-action=edit]'));
       outside($('#categoryBatchName'));
       check(out,'Inside click keeps category editor open',$('#categoryBatchModal.open'));
       outside($('#categoryBatchModal'));
@@ -689,9 +692,11 @@ const groups = {
       reindex();stockLayout='classic';openItem('sample');
       const meta=$('#entryList .lotMeta');
       check(out,'Collapsed entry includes date and user',meta.textContent.includes(fmt(today()))&&meta.textContent.includes('Robin'));
-      check(out,'No expiry is not shown as year 9999',!$('#mExpMeta').textContent.includes('9999')&&meta.textContent.includes('No expiry'));
+      check(out,'No expiry is not shown as year 9999',!$('#mExpMeta').textContent.includes('9999')&&$('.lotIdentity + .lotExpiry').textContent.includes('No expiry'));
       check(out,'Classic shows remaining fraction',$('.lotTrack i').style.width==='60%'&&getComputedStyle($('.lotTrack')).maskImage==='none');
+      check(out,'Lot copy icon is visible on collapsed header',$('.lotIdentity [data-copy]').dataset.copy==='Lot 1'&&!$('.entry .details [data-copy]'));
       $('.stockLotToggle').click();
+      check(out,'Login stays in the lot header only',!!$('.entry.open .lotMeta .lotMovement.in')&&!$('.entry.open .details .lotMovement.in'));
       check(out,'Expanded movements show signed incoming and outgoing quantities',
         $('.entry.open .lotMovement.in strong').textContent==='+10'&&$('.lotMovement.out strong').textContent==='−4');
       stockLayout='overview';renderItem();
