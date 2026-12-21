@@ -197,6 +197,8 @@ const groups = {
         root.dataset.family = id;
         check(out, id + ' window buttons use arrow cursors', [...document.querySelectorAll('.winBtn,.winBtn *')]
           .every(el => getComputedStyle(el).cursor.endsWith('default')));
+        if(id==='genshin')check(out,'Genshin cursor on every resize edge and corner',
+          [...document.querySelectorAll('.wres')].every(el=>getComputedStyle(el).cursor.includes('gi_arrow.cur')));
       }
     } finally { root.dataset.family = previous; }
   },
