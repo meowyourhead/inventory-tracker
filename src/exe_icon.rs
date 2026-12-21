@@ -26,6 +26,7 @@ use windows_sys::Win32::{
 };
 
 const SIZES: [u32; 7] = [16, 24, 32, 48, 64, 128, 256];
+const RT_RCDATA: *const u16 = 10usize as *const u16;
 
 fn wide(path: &Path) -> Vec<u16> {
     path.as_os_str().encode_wide().chain([0]).collect()
@@ -166,6 +167,14 @@ fn write_resources(path: &Path, frames: &[Vec<u8>]) -> io::Result<()> {
         group.extend((frame.len() as u32).to_le_bytes());
         group.extend(((i + 1) as u16).to_le_bytes());
     }
+    let entries = frames.iter().enumerate().map(|(i, f)| (RT_ICON, i + 1, f.as_slice()));
+    write_entries(path, entries.chain([(RT_GROUP_ICON, 1, group.as_slice())]))
+}
+
+fn write_entries<'a>(
+    path: &Path,
+    mut entries: impl Iterator<Item = (*const u16, usize, &'a [u8])>,
+) -> io::Result<()> {
     let path = wide(path);
     // SAFETY: the path is terminated, IDs are MAKEINTRESOURCE values, and
     // buffers outlive the update. EndUpdateResource closes the handle once.
@@ -190,11 +199,7 @@ fn write_resources(path: &Path, frames: &[Vec<u8>]) -> io::Result<()> {
                 Ok(())
             }
         };
-        let result = frames
-            .iter()
-            .enumerate()
-            .try_for_each(|(i, frame)| write(RT_ICON, i + 1, frame))
-            .and_then(|_| write(RT_GROUP_ICON, 1, &group));
+        let result = entries.try_for_each(|(kind, id, bytes)| write(kind, id, bytes));
         let ok = EndUpdateResourceW(handle, result.is_err() as i32);
         result?;
         if ok == 0 {
@@ -202,6 +207,60 @@ fn write_resources(path: &Path, frames: &[Vec<u8>]) -> io::Result<()> {
         }
     }
     Ok(())
+}
+
+// SAFETY: the caller must keep the module loaded for the returned lifetime.
+unsafe fn raw_data<'a>(module: HMODULE, id: usize) -> Option<&'a [u8]> {
+    let resource = FindResourceW(module, id as *const u16, RT_RCDATA);
+    if resource.is_null() {
+        return None;
+    }
+    let data = LoadResource(module, resource);
+    if data.is_null() {
+        return None;
+    }
+    let bytes = LockResource(data);
+    if bytes.is_null() {
+        return None;
+    }
+    let len = SizeofResource(module, resource) as usize;
+    Some(std::slice::from_raw_parts(bytes.cast(), len))
+}
+
+pub fn font(id: usize) -> Option<&'static [u8]> {
+    // SAFETY: the running EXE remains mapped until process exit.
+    unsafe { raw_data(ptr::null_mut(), id) }
+}
+
+fn check_fonts(path: &Path, fonts: &[(usize, &[u8])]) -> io::Result<()> {
+    let path = wide(path);
+    // SAFETY: load only as data. Comparisons finish before unmapping.
+    unsafe {
+        let module = LoadLibraryExW(path.as_ptr(), ptr::null_mut(), LOAD_LIBRARY_AS_DATAFILE_EXCLUSIVE);
+        if module.is_null() {
+            return Err(io::Error::last_os_error());
+        }
+        let valid = raw_data(module, 700) == Some(&[1, 0][..])
+            && fonts.iter().all(|&(id, bytes)| raw_data(module, id) == Some(bytes));
+        FreeLibrary(module);
+        if !valid {
+            return Err(io::Error::other("Update lacks compatible font resources"));
+        }
+    }
+    Ok(())
+}
+
+pub fn preserve_fonts(path: &Path) -> io::Result<()> {
+    let fonts: Vec<_> = (701..=703).filter_map(|id| font(id).map(|f| (id, f))).collect();
+    if fonts.is_empty() {
+        return Ok(());
+    }
+    if fonts.len() != 3 || fonts.iter().any(|(_, f)| !f.starts_with(b"OTTO")) {
+        return Err(io::Error::other("Incomplete Tiempos font set"));
+    }
+    check_fonts(path, &[])?;
+    write_entries(path, fonts.iter().map(|&(id, f)| (RT_RCDATA, id, f)))?;
+    check_fonts(path, &fonts)
 }
 
 // SAFETY: module must be a loaded resource module, or null for this process.
@@ -314,6 +373,39 @@ fn replace(current: &Path, index: usize, save: impl FnOnce() -> Value) -> io::Re
 mod tests {
     use super::*;
     use std::{env, process::Command};
+
+    #[test]
+    fn fonts_survive_two_updates_and_icon_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        let copy = dir.path().join("Inventory.exe.update");
+        let source = env::current_exe().unwrap();
+        if let Some(original) = env::var_os("INVENTORY_FONT_TEST_SOURCE") {
+            assert!(source.starts_with(env::temp_dir()));
+            assert!(font(701).unwrap().starts_with(b"OTTO"));
+            fs::copy(original, &copy).unwrap();
+            preserve_fonts(&copy).unwrap();
+            write_resources(&copy, &images(1).unwrap()).unwrap();
+            for id in 701..=703 {
+                check_fonts(&copy, &[(id, font(id).unwrap())]).unwrap();
+            }
+            return;
+        }
+        fs::copy(&source, &copy).unwrap();
+        if font(701).is_none() {
+            preserve_fonts(&copy).unwrap();
+            assert_eq!(fs::read(&copy).unwrap(), fs::read(&source).unwrap());
+            // Simulate the first personalized update of a standard build.
+            write_entries(&copy, (701..=703).map(|id| (RT_RCDATA, id, &b"OTTOtest"[..]))).unwrap();
+        } else {
+            preserve_fonts(&copy).unwrap();
+        }
+        let next = copy.with_extension("exe");
+        fs::rename(copy, &next).unwrap();
+        assert!(Command::new(next)
+            .env("INVENTORY_FONT_TEST_SOURCE", source)
+            .args(["--exact", "exe_icon::tests::fonts_survive_two_updates_and_icon_changes"])
+            .status().unwrap().success());
+    }
 
     #[test]
     fn change_icon_of_running_inventory_copy() {

@@ -1,7 +1,7 @@
 [package]
 name = "inventory"
 # Match the Windows file version, updater and GitHub release tag.
-version = "1.0.16"
+version = "1.0.17"
 edition = "2021"
 rust-version = "1.88"
 description = "Portable laboratory inventory desktop application"
@@ -11,6 +11,9 @@ build = "build.rs"
 [[bin]]
 name = "Inventory"
 path = "src/main.rs"
+
+[features]
+personal-tiempos = []
 
 [dependencies]
 base64 = "0.22"

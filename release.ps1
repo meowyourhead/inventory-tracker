@@ -1,4 +1,4 @@
-param([string]$Destination)
+param([string]$Destination, [switch]$PersonalTiempos)
 
 $ErrorActionPreference = 'Stop'
 if (!$Destination) {
@@ -16,11 +16,17 @@ $exe = Join-Path $root 'Inventory.exe'
 $stage = Join-Path $root ("Inventory-{0}.tmp" -f [guid]::NewGuid())
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    cargo test --locked
+    $buildArgs = @()
+    $target = 'target'
+    if ($PersonalTiempos) {
+        $buildArgs = @('--features', 'personal-tiempos')
+        $target = 'target\personal'
+    }
+    cargo test --locked @buildArgs
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
-    cargo build --release --locked --target-dir target
+    cargo build --release --locked --target-dir $target @buildArgs
     if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
-    $source = 'target\release\Inventory.exe'
+    $source = Join-Path $target 'release\Inventory.exe'
     $hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
     Copy-Item -LiteralPath $source -Destination $stage
     if ((Get-FileHash -LiteralPath $stage).Hash -ne $hash) { throw 'Copy verification failed.' }

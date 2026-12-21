@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.16** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.17** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -211,7 +211,13 @@ Running clients pick the release up on their next check.
   Claude pairs sans-serif controls with serif headings and item names.
   Optional personal Tiempos files in the `fonts` folder beside the EXE
   (`tiempos-headline.otf`, `tiempos-text.otf`, `tiempos-medium.otf`) override
-  the bundled serif faces. These files stay local and are excluded from releases.
+  the bundled serif faces. For a personal portable copy, run
+  `powershell -File .\release.ps1 -PersonalTiempos` with those files in
+  `..\fonts`. This embeds them in the EXE under `target\personal\release`
+  and installs it in the deployment folder. Standard downloads omit these
+  fonts. The built-in updater verifies the download, transfers embedded
+  fonts locally and checks them before replacing the EXE. Manual replacement
+  with a standard download loses the embedded fonts. Keep personal builds private.
   ZZZ is a port of the Zenless UI component kit
   (ChrisChan13/zenless-ui): glossy black panels, hard black outlines, blue
   primary controls, checkerboard button fills, pill inputs, hazard striping,

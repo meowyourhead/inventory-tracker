@@ -340,6 +340,12 @@ fn static_asset(path: &str) -> Option<(&'static [u8], &'static str)> {
         return Some((*bytes, "image/png"));
     }
     Some(match path {
+        #[cfg(windows)]
+        "/fonts/tiempos-headline.otf" => (exe_icon::font(701)?, "font/otf"),
+        #[cfg(windows)]
+        "/fonts/tiempos-text.otf" => (exe_icon::font(702)?, "font/otf"),
+        #[cfg(windows)]
+        "/fonts/tiempos-medium.otf" => (exe_icon::font(703)?, "font/otf"),
         "/build/icon.png" => (ICON_PNG, "image/png"),
         "/theme/cyberpunk-logo.svg" => (CYBERPUNK_LOGO, "image/svg+xml"),
         "/theme/genshin-logo.svg" => (GENSHIN_LOGO, "image/svg+xml"),
@@ -389,7 +395,8 @@ fn serve(state: Arc<AppState>, request: Request<Vec<u8>>, responder: RequestAsyn
         responder.respond(static_response(bytes, content_type));
         return;
     }
-    // Optional personal fonts live alongside the executable, outside release assets.
+    // Standard builds can still load personal fonts from the deployment folder.
+    #[cfg(not(feature = "personal-tiempos"))]
     if let Some(name @ ("tiempos-headline.otf" | "tiempos-text.otf" | "tiempos-medium.otf")) =
         path.strip_prefix("/fonts/")
     {
@@ -699,6 +706,16 @@ fn load_icon(index: usize) -> Option<Icon> {
     let image = image.to_rgba8();
     let (width, height) = image.dimensions();
     Icon::from_rgba(image.into_raw(), width, height).ok()
+}
+
+#[cfg(all(test, feature = "personal-tiempos"))]
+#[test]
+fn personal_fonts_are_embedded() {
+    for face in ["headline", "text", "medium"] {
+        let (bytes, mime) = static_asset(&format!("/fonts/tiempos-{face}.otf")).unwrap();
+        assert_eq!(mime, "font/otf");
+        assert!(bytes.starts_with(b"OTTO"));
+    }
 }
 
 #[test]

@@ -14,6 +14,15 @@ fn main() {
         let version = std::env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "0.0.0".into());
         let mut res = winresource::WindowsResource::new();
         res.set_icon("assets/icon.ico");
+        // RCDATA 700 marks support for carrying local fonts through updates.
+        res.append_rc_content("\n700 RCDATA BEGIN 1 END\n");
+        if std::env::var_os("CARGO_FEATURE_PERSONAL_TIEMPOS").is_some() {
+            for (id, face) in [(701, "headline"), (702, "text"), (703, "medium")] {
+                let file = format!("../fonts/tiempos-{face}.otf");
+                println!("cargo:rerun-if-changed={file}");
+                res.append_rc_content(&format!("{id} RCDATA \"{file}\"\n"));
+            }
+        }
         res.set("ProductName", "Inventory");
         res.set("FileDescription", "Inventory");
         res.set("InternalName", "Inventory");
@@ -26,7 +35,7 @@ fn main() {
             res.set_version_info(winresource::VersionInfo::PRODUCTVERSION, v);
         }
         if let Err(err) = res.compile() {
-            println!("cargo:warning=could not embed Windows resources: {err}");
+            panic!("Could not embed Windows resources: {err}");
         }
     }
 }

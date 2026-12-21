@@ -290,6 +290,9 @@ pub fn install(release: &Release, progress: &dyn Fn(u64, u64)) -> Result<PathBuf
     let staged = dir.join("Inventory.exe.update");
 
     let result = download(release, &staged, progress).and_then(|()| {
+        #[cfg(windows)]
+        crate::exe_icon::preserve_fonts(&staged)
+            .map_err(|e| format!("Cannot preserve embedded Tiempos fonts: {e}"))?;
         self_replace::self_replace(&staged)
             .map_err(|e| format!("Cannot replace the app executable: {e}"))
     });
