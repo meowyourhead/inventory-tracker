@@ -389,6 +389,22 @@ fn serve(state: Arc<AppState>, request: Request<Vec<u8>>, responder: RequestAsyn
         responder.respond(static_response(bytes, content_type));
         return;
     }
+    // Optional personal fonts live alongside the executable, outside release assets.
+    if let Some(name @ ("tiempos-headline.otf" | "tiempos-text.otf" | "tiempos-medium.otf")) =
+        path.strip_prefix("/fonts/")
+    {
+        if let Ok(bytes) = std::env::current_exe()
+            .and_then(|exe| std::fs::read(exe.with_file_name("fonts").join(name)))
+        {
+            responder.respond(
+                Response::builder()
+                    .header(CONTENT_TYPE, "font/otf")
+                    .body(bytes)
+                    .expect("valid font response"),
+            );
+            return;
+        }
+    }
 
     let Some(method) = path.strip_prefix("/api/").map(str::to_string) else {
         responder.respond(not_found_response());
@@ -438,6 +454,7 @@ fn dispatch_value(state: &Arc<AppState>, method: &str, body: &[u8]) -> Value {
         "unlock" => state.unlock(),
         "backup" => state.backup(),
         "backup-status" => state.backup_status(),
+        "snapshot" => state.snapshot(),
         "choose-backup-dir" => state.choose_backup_dir(),
         "open-backup-dir" => state.open_backup_dir(),
         "restore" => state.restore(),

@@ -10,13 +10,17 @@ in memory only; the data file is never written.
 import argparse
 import json
 import mimetypes
+import tomllib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
 
 # Mirrors the asset map in src/main.rs (serve).
 ASSETS = {
+    **{f"/fonts/tiempos-{face}.otf": str(ROOT.parent / "fonts" / f"tiempos-{face}.otf")
+       for face in ("headline", "text", "medium")},
     "/build/icon.png": "assets/icon.png",
     "/animals/tabby.png": "assets/icon.png",
     **{f"/animals/{p.name}": str(p) for p in (ROOT / "assets/animals").glob("*.png")},
@@ -50,6 +54,10 @@ def make_handler(data, readonly):
         return {"owned": not readonly, "user": "preview", "lock": None, "dataFile": "(preview)"}
 
     def api(method):
+        if method == "update-info":
+            return {"version": VERSION}
+        if method == "update-check":
+            return {"ok": True, "current": VERSION, "latest": VERSION, "available": False}
         if method == "load":
             return {"ok": True, "data": state["data"], "status": status()}
         if method == "lock":
@@ -58,6 +66,8 @@ def make_handler(data, readonly):
             return {"ok": True, "status": status()}
         if method == "activity":
             return True
+        if method == "snapshot":
+            return {"ok": not readonly}
         if method == "backup-status":
             return {"ok": True, "path": "(preview)", "isDefault": True, "exists": True}
         if method.startswith("window-") or method == "resize":

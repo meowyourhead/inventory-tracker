@@ -219,7 +219,7 @@ impl AppState {
             })?;
         }
 
-        if !self.data_file.exists() {
+        if !self.data_file.try_exists().map_err(|e| e.to_string())? {
             write_json_atomic(&self.data_file, &Self::empty_data())
                 .map_err(|e| format!("Cannot create {}:\n{e}", self.data_file.display()))?;
         }
@@ -319,35 +319,41 @@ impl AppState {
     }
 
     fn load_data(&self) -> Arc<Value> {
+        self.try_load().unwrap_or_else(|| Arc::new(Self::empty_data()))
+    }
+
+    fn try_load(&self) -> Option<Arc<Value>> {
         let mut store = self.store();
         let meta = self.metadata();
 
         if store.matches(meta) {
             if let Some(cached) = &store.cache {
-                return Arc::clone(&cached.value);
+                return Some(Arc::clone(&cached.value));
             }
         }
-        // If the file disappeared, fall back to empty data.
+        // Do not replace an open inventory with empty data on a failed read.
         let parsed = fs::read(&self.data_file)
             .ok()
             .and_then(|raw| serde_json::from_slice::<Value>(&raw).ok());
 
         match parsed {
-            Some(value) => {
+            Some(value) if value["items"].is_array() && value["transactions"].is_array() => {
                 let value = Arc::new(value);
                 if meta.is_some() {
                     store.set(meta, Arc::clone(&value));
                 }
-                value
+                Some(value)
             }
-            None => Arc::new(Self::empty_data()),
+            _ => None,
         }
     }
 
     /// Serialized `load` reply. Writes the cached document straight into the
     /// response body instead of cloning it into a temporary `Value`.
     pub fn load_response_bytes(&self) -> Vec<u8> {
-        let data = self.load_data();
+        let Some(data) = self.try_load() else {
+            return br#"{"ok":false,"error":"Inventory unavailable or invalid. Check the data folder before continuing."}"#.to_vec();
+        };
         self.send_event(AppEvent::Icon(crate::icon_index(&data)));
         let reply = LoadResponse {
             ok: true,
@@ -406,6 +412,9 @@ impl AppState {
                 "error": "Editing lock is not owned by this session",
                 "status": self.status_value()
             });
+        }
+        if self.try_load().is_none() {
+            return json!({"ok":false,"error":"Inventory unavailable or invalid. Changes were not saved."});
         }
         if let Err(e) = write_json_atomic(&self.data_file, &data) {
             return json!({ "ok": false, "error": e.to_string() });
@@ -604,7 +613,17 @@ impl AppState {
         let custom = self.custom_backup_dir();
         let is_default = custom.is_none();
         let dir = custom.unwrap_or_else(|| self.backups_dir.clone());
+        let latest = fs::read_dir(&dir).into_iter().flatten().flatten()
+            .filter(|e| {
+                let name = e.file_name();
+                let s = name.to_string_lossy();
+                s.starts_with("inventory-backup_") && s.ends_with(".json")
+            })
+            .filter_map(|e| e.metadata().ok()?.modified().ok()?.duration_since(UNIX_EPOCH).ok())
+            .max().map(|d| d.as_millis() as u64);
         json!({
+            "latest": latest,
+            "online": self.data_file.is_file(),
             "ok": true,
             "path": dir.to_string_lossy(),
             "isDefault": is_default,
@@ -678,15 +697,24 @@ impl AppState {
                 return json!({ "ok": false, "error": "Invalid inventory JSON" });
             }
         };
-        if let Err(e) = write_json_atomic(&self.data_file, &data) {
-            return json!({ "ok": false, "error": e.to_string() });
+        // Preview only. Confirmation goes through the normal lock-checked save.
+        json!({ "ok": true, "data": data, "path": path.to_string_lossy() })
+    }
+
+    pub fn snapshot(&self) -> Value {
+        if !self.owned() {
+            return json!({"ok":false,"error":"Editing lock lost"});
         }
-        let meta = self.metadata();
-        self.store().set(meta, Arc::new(data));
-        // The UI reloads through `load` after a successful restore, so the
-        // document is not echoed back here (it can be several megabytes).
-        self.push("data", Value::Null);
-        json!({ "ok": true, "path": path.to_string_lossy() })
+        let dir = self.backup_dir();
+        let stamp = chrono::Local::now().format("%Y-%m-%d_%H-%M-%S_%f");
+        let path = dir.join(format!("inventory-backup_{stamp}_by-{}.json", sanitize_user(&self.user)));
+        match snapshot_file(&self.data_file, &path) {
+            Ok(()) => {
+                self.prune_auto_backups(&dir, 30);
+                json!({"ok":true})
+            }
+            Err(e) => json!({"ok":false,"error":format!("Backup failed: {e}")}),
+        }
     }
 
     fn parent_window(&self) -> Option<ParentWindow> {
@@ -950,6 +978,37 @@ fn backup_dir_setting(data: &Value) -> Option<PathBuf> {
         .map(str::trim)
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
+}
+
+fn snapshot_file(source: &Path, dest: &Path) -> std::io::Result<()> {
+    let raw = fs::read(source)?;
+    let data: Value = serde_json::from_slice(&raw).map_err(std::io::Error::other)?;
+    if !data["items"].is_array() || !data["transactions"].is_array() {
+        return Err(std::io::Error::other("Invalid inventory document"));
+    }
+    if let Some(parent) = dest.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    write_bytes_atomic(dest, &raw)
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn snapshots_require_readable_inventory_and_preserve_original_bytes() {
+    let temp = tempfile::tempdir().unwrap();
+    let source = temp.path().join("inventory.json");
+    let dest = temp.path().join("backup").join("snapshot.json");
+    assert!(snapshot_file(&source, &dest).is_err());
+    fs::write(&source, b"{}").unwrap();
+    assert!(snapshot_file(&source, &dest).is_err());
+    assert!(!dest.exists());
+    let raw = br#"{ "items": [], "transactions": [], "settings": {} }"#;
+    fs::write(&source, raw).unwrap();
+    snapshot_file(&source, &dest).unwrap();
+    assert_eq!(fs::read(&dest).unwrap(), raw);
+    fs::write(&source, b"{").unwrap();
+    assert!(snapshot_file(&source, &dest).is_err());
+    assert_eq!(fs::read(&dest).unwrap(), raw);
 }
 
 pub fn write_json_atomic(path: &Path, value: &Value) -> std::io::Result<()> {

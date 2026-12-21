@@ -4,12 +4,106 @@
 
 const $ = s => document.querySelector(s);
 const tick = () => new Promise(r => setTimeout(r, 30));
+async function waitForWrite(){
+  for(let i=0;i<100;i++){
+    await tick();
+    if(!$('#main').inert&&!$('#scReviewForm').inert)return;
+  }
+  throw Error('Pending backup or save did not finish');
+}
 
 function check(out, name, pass, detail) {
   out.push(detail === undefined ? { name, pass: !!pass } : { name, pass: !!pass, detail: String(detail) });
 }
 
 const groups = {
+  async titleControls(out) {
+    const root = document.documentElement, saved = {...root.dataset};
+    const owned = st.owned, status = $('#saveState').textContent;
+    try {
+      saveIndicator('');
+      check(out, 'No reserved space for save confirmation', !$('#saveState').offsetWidth);
+      for (const {id: family} of FAMILIES) {
+        root.dataset.family = family;
+        const measure = editing => {
+          st.owned = editing;
+          statusUI();
+          const btn = $(editing ? '#stop' : '#edit');
+          const gap = btn.getBoundingClientRect().left - $('#bell').getBoundingClientRect().right;
+          return [btn.offsetWidth, btn.offsetHeight, Math.round(gap / (btn.getBoundingClientRect().width / btn.offsetWidth)), btn.scrollWidth <= btn.clientWidth];
+        };
+        const a = measure(false), b = measure(true);
+        check(out, family + ' keeps edit controls aligned beside the bell',
+          a.join() === b.join() && b[0] > 0 && b[2] >= 0 && b[2] <= 8 && b[3], [a,b]);
+      }
+    } finally {
+      Object.assign(root.dataset, saved);
+      st.owned = owned;
+      statusUI();
+      saveIndicator(status);
+    }
+  },
+  async safeguards(out) {
+    const saved={db,st,scCounts,scUndoStack,scDraftTs,lotDraft,batchQueue,batchToken,batchReady};
+    const original={save:desk.save,snapshot:desk.snapshot,restore:desk.restore};
+    const draft=localStorage.getItem(SC_DRAFT_KEY);
+    let writes=0;
+    try{
+      st={...st,owned:true,dataFile:'preview-'+uid()};
+      desk.save=async()=>{writes++;return {ok:true}};
+      desk.snapshot=async()=>({ok:true});
+      db={items:[{id:'kit',name:'Kit',catalog:'ABC',aliases:['BOX-111','PACK-222']}],
+        settings:{},catalogLog:[],transactions:['A','B'].map((lot,i)=>({
+          id:'in'+i,itemId:'kit',type:'in',lot,exp:i?'2099-01-01':'2000-01-01',qty:5,date:'2024-01-01',ts:i+1}))};
+      reindex();scCounts={};lotDraft={};scUndoStack=[];
+      check(out,'Packaging codes resolve to one item',matchItemByRef('box111')===item('kit')&&findBulkItem('PACK-222')===item('kit'));
+      check(out,'Physical and usable stock differ',bal('kit')===10&&usable('kit')===5);
+      await logOutOne('kit','in0');
+      check(out,'Expired quick log-out blocked',!writes&&db.transactions.length===2);
+      batchReady=true;batchToken='';
+      batchQueue=[{key:uid(),dir:'out',itemId:'kit',entryId:'in0',lot:'A',qty:2,exp:'2000-01-01'}];
+      cacheBatch();batchQueue=[];recoverBatch();
+      check(out,'Batch recovers with expiry protection',batchQueue[0]?.qty===2&&batchIssues().some(x=>x.includes('expired')));
+      batchQueue=[];db.transactions[0].batchToken=batchToken;recoverBatch();
+      check(out,'Posted batch cannot resume',!batchQueue.length);
+      go('stockcount');countLots('kit');
+      Array.from(document.querySelectorAll('#cfExtra input')).forEach((el,i)=>{
+        el.value=[3,7,0][i];el.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+      $('#cfOk').click();
+      check(out,'Offsetting lot differences survive a matching total',scCounts.kit===10&&scChanges().length===1);
+      $('#scApply').click();
+      check(out,'Review shows both lot adjustments',scReviewChanges.length===2);
+      desk.snapshot=async()=>({ok:false,error:'Offline'});
+      $('#scReviewForm').requestSubmit();await tick();
+      check(out,'Failed backup stops count and retains draft',!writes&&scCounts.kit===10);
+      desk.snapshot=async()=>({ok:true});
+      $('#scReviewForm').requestSubmit();await tick();
+      check(out,'Lot movements reconcile without changing total',writes===1&&bal('kit')===10&&usable('kit')===7);
+      countLots('kit');
+      const grouped=document.querySelectorAll('#cfExtra input');
+      check(out,'Repeated receipts share one quantity per lot and expiry',grouped.length===3);
+      grouped.forEach((el,i)=>{
+        el.value=[3,4,3][i];el.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+      $('#cfOk').click();$('#scApply').click();
+      check(out,'New lot and shortage appear together',scReviewChanges.some(x=>x.newLot)&&scReviewChanges.some(x=>x.delta===-3));
+      closeScReview();scClear();
+      $('#healthCheck').click();
+      check(out,'Health check is read only',!_cfCb&&writes===1);
+      $('#cfOk').click();
+      desk.restore=async()=>({ok:true,path:'Test',data:{items:[],transactions:[]}});
+      await $('#restoreBtn').onclick();
+      check(out,'Restore preview precedes writing',!!$('#confirmModal.open')&&writes===1);
+      $('#cfCancel').click();
+    }finally{
+      closeScReview();$('#cfCancel').click();localStorage.removeItem(localKey('batch'));
+      Object.assign(desk,original);
+      ({db,st,scCounts,scUndoStack,scDraftTs,lotDraft,batchQueue,batchToken,batchReady}=saved);
+      if(draft===null)localStorage.removeItem(SC_DRAFT_KEY);else localStorage.setItem(SC_DRAFT_KEY,draft);
+      reindex();render();go('dashboard');
+    }
+  },
   async smoke(out) {
     check(out, '#items exists', $('#items'));
     check(out, 'window.desk defined', typeof window.desk === 'object');
@@ -285,7 +379,7 @@ const groups = {
       set(form.elements.by,'Sam');
       set(form.elements.remarks,'Shelf A');
       form.requestSubmit();
-      await tick();
+      await waitForWrite();
       const rows=db.transactions.slice(2), plus=rows.at(-1);
       check(out,'One write records exact entries and quantities',writes===1&&rows.length===3&&
         rows[0].entryId==='entry0'&&rows[0].qty===2&&rows[1].entryId==='entry1'&&rows[1].qty===3);
@@ -307,7 +401,7 @@ const groups = {
       renderStockCount();
       $('#scApply').click();
       form.requestSubmit();
-      await tick();
+      await waitForWrite();
       const extra=db.transactions.at(-2);
       check(out,'Default surplus receipt and zero count save together',writes===2&&bal('b')===0&&bal('a')===5&&
         extra.lot==='ADJUSTMENT'&&extra.exp==='9999-12-31'&&extra.date===today());
@@ -315,7 +409,7 @@ const groups = {
       db.transactions.push(receipt,{...receipt,id:'other',itemId:'b'});
       reindex();
       scCounts={a:6};renderStockCount();
-      $('#scApply').click();$('#cfOk').click();await tick();
+      $('#scApply').click();$('#cfOk').click();await waitForWrite();
       check(out,'Matching count protects just the counted item',writes===3&&
         undoReason(db.transactions.at(-2),stockUndoIndex())===countLockReason&&
         !undoReason(db.transactions.at(-1),stockUndoIndex()));
@@ -432,10 +526,11 @@ const groups = {
       for(const b of [...choices,choices[0]]){
         written=null;
         b.click();await tick();
-        check(out,'Saved '+b.title+' icon updates selection and title',
+        check(out,'Saved '+b.title+' updates the icon and keeps the title text-only',
           written===b.dataset.icon&&b.getAttribute('aria-pressed')==='true'&&
           $('#appIconName').textContent===b.title&&
-          getComputedStyle($('#brandName'),'::before').backgroundImage.includes('/'+written+'.png'));
+          $('link[rel=icon]').href.includes('/'+written+'.png')&&
+          getComputedStyle($('#brandName'),'::before').content==='none');
       }
       desk.saveIcon=async()=>({ok:false,error:'Test save error'});
       choices[1].click();await tick();

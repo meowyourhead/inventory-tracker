@@ -1,5 +1,6 @@
 # Build output
 /target/
+/tiempos-font-family.zip
 *.exe
 Inventory.exe.update
 Inventory-*.zip

@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.15** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.16** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -29,7 +29,7 @@ Keep the folder writable. If the stick is write-protected the app cannot create
 `inventory.json` and shows an error dialog.
 
 `AutoBackups\` is the default automatic-backup folder. In **Settings → Data &
-Backup** you can choose a different folder (for example a local drive, a USB
+backup → Automatic backups** you can choose a different folder (for example a local drive, a USB
 disk or a shared path) and open it in Explorer. The choice is stored in the
 inventory settings, so it is shared by every client that opens the same
 `inventory.json`; use a path every client can reach.
@@ -86,6 +86,27 @@ Running clients pick the release up on their next check.
 
 ## Features
 
+- **Count → Lots** groups receipts by lot and expiry. Enter each quantity
+  (including zeros), then review shortages and surpluses independently.
+  Shortages consume the oldest receipts in that group first. The optional
+  new-lot field opens receipt details during review. Typing a replacement
+  item total clears its lot breakdown. Drafts stay on the current computer.
+- **Scan → Batch** recovers an unfinished queue locally for the same user
+  and inventory. Review it before confirming or use Clear to discard it.
+  In a catalog item, expand **Additional barcodes** for comma-separated
+  aliases. Each code identifies the same item without changing pack size.
+- Expired units remain in physical balances. Routine log-out blocks them
+  and quick log-out skips them. Use a stock count to record a disposal.
+- **Dashboard → ⋯** includes recent cards and Clear filters. Copy codes
+  from a stock card and lot numbers from expanded entries. Ctrl+N creates
+  an item, Ctrl+Enter submits the focused dialog form, and Ctrl+Z uses
+  Count undo or a recent eligible action outside text inputs.
+- **Settings → Data & Backup** has a read-only stock health check and
+  automatic snapshots after edits (default every 30 minutes, configurable
+  per user and inventory). Snapshots share the 30-file retention limit.
+  Batch edits, batch deletes, batch scans, counts and JSON restores require
+  a successful safety copy. JSON restore shows a comparison first.
+
 - Item catalogue, stock entries, lots, expiry dates and stock movement history.
 - Catalog and history rows open their edit dialog when clicked. Per-row edit
   buttons were removed; undo, restore and remove actions remain as buttons.
@@ -122,7 +143,7 @@ Running clients pick the release up on their next check.
   the log-in date and user. Expand a receipt for signed log-ins and log-outs.
   The **Classic** and **Overview** choice stays on this computer.
 - With editing enabled, choose **Settings → App icon** to save one of ten
-  animal portraits with the inventory. This changes the title bar, running
+  animal portraits with the inventory. This changes the running
   window, taskbar and the launched executable in File Explorer. The folder
   must be writable. Selecting the same portrait again refreshes the file.
   The app reapplies the saved choice when a new build first starts. The
@@ -187,7 +208,11 @@ Running clients pick the release up on their next check.
   uses navy chrome). The starfield cycles through all seven elemental colours
   in shuffled order, changing at local midnight. **Blurred backdrop** adds
   soft light behind the panels. Low effects keeps only the static gradient.
-  There is no typeface picker: Claude uses Claude Sans, the rest SF Pro. ZZZ is a port of the Zenless UI component kit
+  Claude pairs sans-serif controls with serif headings and item names.
+  Optional personal Tiempos files in the `fonts` folder beside the EXE
+  (`tiempos-headline.otf`, `tiempos-text.otf`, `tiempos-medium.otf`) override
+  the bundled serif faces. These files stay local and are excluded from releases.
+  ZZZ is a port of the Zenless UI component kit
   (ChrisChan13/zenless-ui): glossy black panels, hard black outlines, blue
   primary controls, checkerboard button fills, pill inputs, hazard striping,
   the 印品鸿蒙体 typeface and the ZZZ wordmark, based on
@@ -277,8 +302,7 @@ Running clients pick the release up on their next check.
   to date. Global data scope applies to Dashboard
   history, Scan history, usage and stock-level charts; in-stock items remain
   visible.
-- Configurable automatic-backup folder with **Choose folder** and **Open
-  folder** actions in Settings.
+- Open or change the backup folder under **Automatic backups** in Settings.
 - JSON backup and restore with native Windows file dialogs.
 - XLSM/XLSX restoration with preview, merge/replace modes, validation and an
   automatic JSON backup before import. Ledger workbooks with placeholder
