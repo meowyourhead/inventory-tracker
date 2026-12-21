@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.18** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.19** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -192,9 +192,14 @@ Running clients pick the release up on their next check.
   dates conflict. A matching open lot defaults to **Out**. A new lot defaults
   to **In**. Review the direction and quantity before confirming. Scans
   without a lot retain the usual default stock selection.
-- The Dashboard toolbar is a single row: Cards/Table, category chips, search,
-  Sort (cards) or Columns (table), and a **⋯** menu with **Print** and **Open
-  all items**.
+- The **Charts** handle at the bottom center of the Dashboard slides the chart drawer open and closed.
+  The choice stays on this device for the current user and inventory.
+  The separate Charts tab remains available.
+- **Trends** in Dashboard and All Items shows daily closing stock by item
+  over one, three, six or twelve months within the global data scope.
+  Each graph uses its own scale. Hover to inspect a date and quantity.
+  A dashed line marks par. Current usable stock excludes expired units.
+  Click a graph to open the stock card.
 - Dashboard table view supports checkbox selection, a **Batch delete** button
   beside the search field (shown only in Table view), and a compact
   single-line layout with **Balance** after **Status**. Dashboard cards use
@@ -265,7 +270,7 @@ Running clients pick the release up on their next check.
   separate Low stock label. Dashboard cards keep a small top gap so the hover
   lift never clips the first row.
 - **Open all items** (Dashboard ⋯ menu) fills the window. Switch between
-  Cards and Table without changing the dashboard layout. Search and filters stay
+  Cards, Table and Trends without changing the dashboard layout. Search and filters stay
   pinned while the card grid or table scrolls with a visible themed scrollbar;
   a live count shows how many items match. Opening a reagent here and closing
   it returns to the same window, filters and scroll position.

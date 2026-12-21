@@ -11,10 +11,10 @@
 /* ZZZ's face: 印品鸿蒙体 (single regular weight; 600+ is synthesised bold). */
 @font-face{font-family:"ZZZ UI";src:url("/fonts/yinpin-hongmeng.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 /* Kanban reference faces, embedded so the themes look identical on any PC. */
-@font-face{font-family:"Rajdhani";src:url("/fonts/rajdhani-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"Rajdhani";src:url("/fonts/rajdhani-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:"Rajdhani";src:url("/fonts/rajdhani-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"Share Tech Mono";src:url("/fonts/share-tech-mono-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Rajdhani";src:url("/fonts/rajdhani-500.woff2") format("woff2");font-weight:500;font-style:normal;size-adjust:106%;font-display:swap}
+@font-face{font-family:"Rajdhani";src:url("/fonts/rajdhani-600.woff2") format("woff2");font-weight:600;font-style:normal;size-adjust:106%;font-display:swap}
+@font-face{font-family:"Rajdhani";src:url("/fonts/rajdhani-700.woff2") format("woff2");font-weight:700;font-style:normal;size-adjust:106%;font-display:swap}
+@font-face{font-family:"Share Tech Mono";src:url("/fonts/share-tech-mono-400.woff2") format("woff2");font-weight:400;font-style:normal;size-adjust:106%;font-display:swap}
 @font-face{font-family:"Alegreya Sans";src:url("/fonts/alegreya-sans-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Alegreya Sans";src:url("/fonts/alegreya-sans-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
 @font-face{font-family:"Alegreya Sans";src:url("/fonts/alegreya-sans-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
@@ -64,7 +64,7 @@ html[data-family=pink][data-mode=dark]{--bg:#2a1220;--card:#33172a;--line:#4a1f3
    and Share Tech Mono, black-cherry glass, crimson rails, cyan read-outs, cut
    corners, scanlines and a fixed HUD frame. The light variant is the reference
    app's alternate light palette (rose paper, red line-work). */
-html[data-family=cyberpunk][data-mode=dark]{--bg:#060205;--card:#1a0a12;--line:color-mix(in srgb,#ff2e4d 32%,transparent);--ink:#ffeef1;--muted:#ff9aa6;--accent:#ff2e4d;--a2:#00e7ff;--good:#8bff3c;--warn:#fcee0a;--bad:#ff2e4d;--cp-red:#ff2e4d;--cp-red-deep:#c8102e;--cp-cyan:#00e7ff;--cp-cyan-bright:#b5f4ff;--cp-yellow:#fcee0a;--cp-green:#8bff3c;--cp-ink:#07040a;--cp-btn-fg:#ff6b7d;--cp-well:rgba(48,17,28,.82);--cp-well-2:rgba(74,28,43,.88);--cp-input:rgba(8,2,6,.62);--cp-sel-cyan:rgba(0,231,255,.18);--soft:rgba(255,46,77,.22);--goodbg:rgba(139,255,60,.14);--warnbg:rgba(252,238,10,.14);--badbg:rgba(255,46,77,.16);--shadow-sm:none;--shadow-md:0 0 0 1px rgba(255,46,77,.45);--shadow-lg:0 30px 70px rgba(0,0,0,.6)}
+html[data-family=cyberpunk][data-mode=dark]{--bg:#060205;--card:#1a0a12;--line:color-mix(in srgb,#ff5660 50%,transparent);--ink:#ffeef1;--muted:#ffacb4;--accent:#ff5660;--a2:#00faff;--good:#8bff3c;--warn:#fcee0a;--bad:#ff5660;--cp-red:#ff5660;--cp-red-deep:#c8102e;--cp-cyan:#00faff;--cp-cyan-bright:#b5f4ff;--cp-yellow:#fcee0a;--cp-green:#8bff3c;--cp-ink:#07040a;--cp-btn-fg:#ff8288;--cp-well:#1c0911;--cp-well-2:#300f1a;--cp-input:rgba(8,2,6,.62);--cp-sel-cyan:rgba(0,250,255,.13);--soft:rgba(255,46,77,.14);--goodbg:rgba(139,255,60,.14);--warnbg:rgba(252,238,10,.14);--badbg:rgba(255,46,77,.16);--shadow-sm:none;--shadow-md:0 0 0 1px rgba(255,46,77,.45);--shadow-lg:0 30px 70px rgba(0,0,0,.6)}
 html[data-family=cyberpunk][data-mode=light]{--bg:#f2e4e9;--card:#fffafc;--line:rgba(216,31,63,.3);--ink:#38060f;--muted:#8a2836;--accent:#d81f3f;--a2:#008fa6;--good:#1f7a1f;--warn:#8a6d00;--bad:#a5102a;--cp-red:#d81f3f;--cp-red-deep:#a5102a;--cp-cyan:#008fa6;--cp-cyan-bright:#00a7c2;--cp-yellow:#b8a000;--cp-green:#2f9e2f;--cp-ink:#ffffff;--cp-btn-fg:#b3162b;--cp-well:rgba(255,255,255,.58);--cp-well-2:rgba(255,255,255,.9);--cp-input:rgba(255,255,255,.92);--cp-sel-cyan:rgba(0,143,166,.12);--soft:rgba(216,31,63,.16);--goodbg:rgba(31,122,31,.12);--warnbg:rgba(138,109,0,.14);--badbg:rgba(165,16,42,.14);--shadow-sm:none;--shadow-md:0 0 0 1px rgba(216,31,63,.3);--shadow-lg:0 24px 60px rgba(120,20,40,.28)}
 /* Genshin: the Kanban quest-menu palette. Dark slate panels and cream selected
    rows over a painterly sky by default; the light variant is the reference's
@@ -125,6 +125,7 @@ html[data-family=cyberpunk][data-mode=light]{--cp-vignette:rgba(120,20,40,.12)}
 html[data-family=cyberpunk] body{font-weight:600;letter-spacing:.02em;background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--cp-red) 58%,transparent) 0 2px,transparent 2px 7px) 14px 0/3px 100% no-repeat fixed,repeating-linear-gradient(180deg,color-mix(in srgb,var(--cp-red) 58%,transparent) 0 2px,transparent 2px 7px) right 14px top 0/3px 100% no-repeat fixed,radial-gradient(55% 45% at 62% 24%,color-mix(in srgb,var(--cp-cyan) 10%,transparent),transparent 72%),radial-gradient(80% 55% at 50% -8%,color-mix(in srgb,var(--cp-red) 24%,transparent),transparent 72%),linear-gradient(180deg,#16070e 0%,#0b0307 46%,#050204 100%) fixed}
 html[data-family=cyberpunk][data-mode=light] body{background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--cp-red) 55%,transparent) 0 2px,transparent 2px 7px) 14px 0/3px 100% no-repeat fixed,repeating-linear-gradient(180deg,color-mix(in srgb,var(--cp-red) 55%,transparent) 0 2px,transparent 2px 7px) right 14px top 0/3px 100% no-repeat fixed,radial-gradient(55% 45% at 62% 24%,color-mix(in srgb,var(--cp-cyan) 9%,transparent),transparent 70%),radial-gradient(80% 55% at 50% -8%,color-mix(in srgb,var(--cp-red) 14%,transparent),transparent 72%),linear-gradient(180deg,#f8e7ec 0%,#f0e6ea 46%,#e5e9ef 100%) fixed}
 html[data-family=cyberpunk] body::before{content:'';position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+html[data-family=cyberpunk][data-mode=dark] body::before{opacity:.18}
 html[data-family=cyberpunk][data-mode=light] body::before{opacity:.1}
 html[data-family=cyberpunk] body::after{content:'';position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(125% 95% at 50% 42%,transparent 52%,var(--cp-vignette))}
 /* Genshin: painterly sky, translucent slate wash and a quiet star drift. */
@@ -338,15 +339,19 @@ html[data-family=azure] :is(.dashCardsPane #items,#allModal>.modal>.panel,#statM
    corners, scanlines and a fixed HUD frame. The light variant is the
    reference's alternate rose-paper palette. */
 html[data-family=cyberpunk],html[data-family=cyberpunk] body,html[data-family=cyberpunk] button,html[data-family=cyberpunk] input,html[data-family=cyberpunk] select,html[data-family=cyberpunk] textarea{font-family:"Rajdhani","Segoe UI",system-ui,sans-serif}
-html[data-family=cyberpunk] body{font-weight:600;letter-spacing:.02em}
+html[data-family=cyberpunk] body{font-weight:700;letter-spacing:.02em}
+@media screen{
+  html[data-family=cyberpunk] :is(body,button,input,select,textarea){-webkit-text-stroke-width:.18px}
+  html[data-family=cyberpunk] :is(svg,#scPaper){-webkit-text-stroke-width:0}
+}
 html[data-family=cyberpunk] .brandtext,html[data-family=cyberpunk] .panelTitle h3,html[data-family=cyberpunk] .hd h2,html[data-family=cyberpunk] .hd h3,html[data-family=cyberpunk] th,html[data-family=cyberpunk] nav button,html[data-family=cyberpunk] .btn,html[data-family=cyberpunk] .kpi .kLabel,html[data-family=cyberpunk] .toastTitle{font-family:"Rajdhani","Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.08em}
 html[data-family=cyberpunk] .mono,html[data-family=cyberpunk] .qty,html[data-family=cyberpunk] .kpi .kVal,html[data-family=cyberpunk] .uTot,html[data-family=cyberpunk] .estVal,html[data-family=cyberpunk] .coverRow b,html[data-family=cyberpunk] .topRow b,html[data-family=cyberpunk] .pill,html[data-family=cyberpunk] .estHead,html[data-family=cyberpunk] .miniSel,html[data-family=cyberpunk] .field label,html[data-family=cyberpunk] label,html[data-family=cyberpunk] .muted{font-family:"Share Tech Mono",ui-monospace,Consolas,monospace;font-weight:400;letter-spacing:.03em}
 html[data-family=cyberpunk] aside{background:linear-gradient(180deg,color-mix(in srgb,var(--cp-well) 88%,#000),#070205);border-right:1px solid color-mix(in srgb,var(--cp-red) 55%,transparent)}
 html[data-family=cyberpunk][data-mode=light] aside{background:linear-gradient(180deg,rgba(255,250,252,.96),rgba(248,231,236,.96))}
 html[data-family=cyberpunk] .brandtext{font-family:"Rajdhani";font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--cp-red);padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,var(--cp-red) 40%,transparent);margin-bottom:8px}
-html[data-family=cyberpunk] .brandtext::after{content:"NC-OS // 2.077";display:block;margin-top:4px;color:var(--cp-btn-fg);font-family:"Share Tech Mono";font-size:7px;letter-spacing:.14em}
+html[data-family=cyberpunk] .brandtext::after{content:"NC-OS // 2.077";display:block;margin-top:4px;color:var(--cp-btn-fg);font-family:"Share Tech Mono";font-size:9px;letter-spacing:.055em}
 html[data-family=cyberpunk] nav{gap:3px}
-html[data-family=cyberpunk] nav button{border-radius:0;border-left:3px solid transparent;font-family:"Rajdhani";font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:10px 8px;color:var(--cp-btn-fg)}
+html[data-family=cyberpunk] nav button{border-radius:0;border-left:3px solid transparent;font-family:"Rajdhani";font-size:16px;font-weight:700;letter-spacing:.032em;text-transform:uppercase;padding:10px 8px;color:var(--cp-btn-fg)}
 html[data-family=cyberpunk] nav button:hover{background:color-mix(in srgb,var(--cp-red) 14%,transparent);color:var(--cp-cyan)}
 html[data-family=cyberpunk] nav button.active{background:color-mix(in srgb,var(--cp-cyan) 10%,transparent);color:var(--cp-cyan);border-left-color:var(--cp-cyan);box-shadow:none}
 html[data-family=cyberpunk] .top{background:linear-gradient(180deg,color-mix(in srgb,var(--cp-well) 72%,transparent),transparent);border-bottom:2px solid var(--cp-red);box-shadow:0 1px 14px color-mix(in srgb,var(--cp-red) 45%,transparent)}
@@ -363,9 +368,9 @@ html[data-family=cyberpunk] .btn.danger:hover{background-color:var(--cp-btn-fg);
 html[data-family=cyberpunk] .expandBtn{border-radius:0;border:1px solid color-mix(in srgb,var(--cp-cyan) 50%,transparent);background:transparent;color:var(--cp-cyan)}
 html[data-family=cyberpunk] .expandBtn:hover{background:var(--cp-cyan);color:var(--cp-ink);border-color:var(--cp-cyan)}
 html[data-family=cyberpunk] .segToggle,html[data-family=cyberpunk] .tabs{background:transparent;border:0;border-radius:0;padding:0;gap:4px}
-html[data-family=cyberpunk] .segToggle button,html[data-family=cyberpunk] .tabs button{border-radius:0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--cp-red);font-family:"Rajdhani";font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:12px;padding:6px 12px;box-shadow:none}
+html[data-family=cyberpunk] .segToggle button,html[data-family=cyberpunk] .tabs button{border-radius:0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--cp-red);font-family:"Rajdhani";font-weight:700;text-transform:uppercase;letter-spacing:.055em;font-size:14px;padding:6px 12px;box-shadow:none}
 html[data-family=cyberpunk] .segToggle button.active,html[data-family=cyberpunk] .tabs button.active{background:color-mix(in srgb,var(--cp-cyan) 10%,transparent);color:var(--cp-cyan);border-bottom-color:var(--cp-cyan);box-shadow:none}
-html[data-family=cyberpunk] input,html[data-family=cyberpunk] select,html[data-family=cyberpunk] textarea{border-radius:0;background:var(--cp-input);border:1px solid color-mix(in srgb,var(--cp-red) 55%,transparent);color:var(--cp-cyan);font-family:"Rajdhani";font-weight:600}
+html[data-family=cyberpunk] input,html[data-family=cyberpunk] select,html[data-family=cyberpunk] textarea{border-radius:0;background:var(--cp-input);border:1px solid color-mix(in srgb,var(--cp-red) 55%,transparent);color:var(--cp-cyan);font-family:"Rajdhani";font-weight:700}
 html[data-family=cyberpunk] input:focus,html[data-family=cyberpunk] select:focus,html[data-family=cyberpunk] textarea:focus{border-color:var(--cp-cyan);box-shadow:inset 0 0 0 1px var(--cp-cyan);outline:none}
 html[data-family=cyberpunk] .searchWrap{background:var(--cp-input);border:1px solid color-mix(in srgb,var(--cp-red) 70%,transparent);clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
 html[data-family=cyberpunk] .searchWrap input{border:0;background:transparent;box-shadow:none;color:var(--cp-cyan)}
@@ -373,39 +378,44 @@ html[data-family=cyberpunk] .searchWrap:focus-within{border-color:var(--cp-cyan)
 html[data-family=cyberpunk] .searchWrap svg{stroke:var(--cp-red)}
 html[data-family=cyberpunk] .miniSel{border-radius:0}
 
-html[data-family=cyberpunk] th{font-family:"Share Tech Mono";font-weight:400;color:var(--cp-red);font-size:10px;letter-spacing:.08em;border-bottom:1px solid color-mix(in srgb,var(--cp-red) 55%,transparent)}
+html[data-family=cyberpunk] th{font-family:"Share Tech Mono";font-weight:400;color:var(--cp-red);font-size:12px;letter-spacing:.08em;border-bottom:1px solid color-mix(in srgb,var(--cp-red) 55%,transparent)}
 html[data-family=cyberpunk] td{border-bottom:1px solid color-mix(in srgb,var(--cp-red) 20%,transparent)}
 html[data-family=cyberpunk] tbody tr:hover td{background:color-mix(in srgb,var(--cp-red) 10%,transparent)}
 html[data-family=cyberpunk] tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--cp-cyan)}
-html[data-family=cyberpunk] .pill{border-radius:0;font-size:10px;font-weight:400;letter-spacing:.04em;text-transform:uppercase;border:1px solid transparent}
+html[data-family=cyberpunk] .pill{border-radius:0;font-size:11px;font-weight:400;letter-spacing:.04em;text-transform:uppercase;border:1px solid transparent}
 html[data-family=cyberpunk] .pill.good{background:rgba(139,255,60,.1);color:var(--cp-green);border-color:color-mix(in srgb,var(--cp-green) 50%,transparent)}
 html[data-family=cyberpunk] .pill.warn{background:rgba(252,238,10,.1);color:var(--cp-yellow);border-color:color-mix(in srgb,var(--cp-yellow) 50%,transparent)}
 html[data-family=cyberpunk] .pill.bad{background:rgba(255,46,77,.14);color:var(--cp-red);border-color:color-mix(in srgb,var(--cp-red) 55%,transparent)}
 html[data-family=cyberpunk] .pill.qc,html[data-family=cyberpunk] .pill.info{background:rgba(0,231,255,.1);color:var(--cp-cyan);border-color:color-mix(in srgb,var(--cp-cyan) 50%,transparent)}
 html[data-family=cyberpunk] .pill.neutral{background:transparent;color:var(--cp-btn-fg);border-color:color-mix(in srgb,var(--cp-red) 35%,transparent)}
 html[data-family=cyberpunk] .card{position:relative;border-radius:0;background-color:var(--cp-well);border:1px solid color-mix(in srgb,var(--cp-red) 62%,transparent);box-shadow:none;color:var(--ink)}
-html[data-family=cyberpunk] .card:not(.item){clip-path:polygon(12px 0,0 12px,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);background-image:linear-gradient(135deg,transparent calc(12px * .707),color-mix(in srgb,var(--cp-red) 62%,transparent) calc(12px * .707) calc(12px * .707 + 1.5px),transparent calc(12px * .707 + 1.5px)),linear-gradient(315deg,transparent calc(12px * .707),color-mix(in srgb,var(--cp-red) 62%,transparent) calc(12px * .707) calc(12px * .707 + 1.5px),transparent calc(12px * .707 + 1.5px));background-origin:border-box}
+html[data-family=cyberpunk] :is(.card:not(.item),.modal,.notifPanel,.colPick,.comboDropdown,.expiryPopover,.chartComboMenu,.toast){
+  --cut:transparent 5.5px,color-mix(in srgb,var(--cp-red) 62%,transparent) 5.6px 6.7px,transparent 6.8px;
+  --frame:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+  clip-path:var(--frame);--corners:linear-gradient(135deg,var(--cut)),linear-gradient(225deg,var(--cut)),linear-gradient(315deg,var(--cut)),linear-gradient(45deg,var(--cut));background-image:var(--corners);background-origin:border-box
+}
+html[data-family=cyberpunk] .itemName h3{font-size:16px;font-weight:700}
 html[data-family=cyberpunk] .card:not(.item)::before,html[data-family=cyberpunk] .card:not(.item)::after{content:none}
-html[data-family=cyberpunk] .card.item{background:var(--cp-well-2);padding:10px 12px 10px 16px;border:1px solid color-mix(in srgb,var(--cp-red) 62%,transparent);clip-path:none}
-html[data-family=cyberpunk] .card.item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cp-red);transition:background .14s}
+html[data-family=cyberpunk] .card.item{background:var(--cp-well-2);padding:12px 14px;border:1px solid color-mix(in srgb,var(--cp-red) 62%,transparent);clip-path:none}
+html[data-family=cyberpunk] .card.item::before{content:'';position:absolute;inset:22% -1px;pointer-events:none;border-inline:3px solid var(--cp-red);transition:border-color .14s}
 html[data-family=cyberpunk] .card.item::after{content:'';position:absolute;inset:2px;pointer-events:none;opacity:0;transition:opacity .14s;background:linear-gradient(var(--cp-cyan),var(--cp-cyan)) left top/10px 2px no-repeat,linear-gradient(var(--cp-cyan),var(--cp-cyan)) left top/2px 10px no-repeat,linear-gradient(var(--cp-cyan),var(--cp-cyan)) right top/10px 2px no-repeat,linear-gradient(var(--cp-cyan),var(--cp-cyan)) right top/2px 10px no-repeat,linear-gradient(var(--cp-cyan),var(--cp-cyan)) left bottom/10px 2px no-repeat,linear-gradient(var(--cp-cyan),var(--cp-cyan)) left bottom/2px 10px no-repeat,linear-gradient(var(--cp-cyan),var(--cp-cyan)) right bottom/10px 2px no-repeat,linear-gradient(var(--cp-cyan),var(--cp-cyan)) right bottom/2px 10px no-repeat}
 html[data-family=cyberpunk] .card.item:hover,html[data-family=cyberpunk] .card.item:focus-visible{background:var(--cp-sel-cyan);border-color:var(--cp-cyan);transform:none;box-shadow:none;outline:none}
-html[data-family=cyberpunk] .card.item:hover::before,html[data-family=cyberpunk] .card.item:focus-visible::before{background:var(--cp-cyan)}
+html[data-family=cyberpunk] .card.item:hover::before,html[data-family=cyberpunk] .card.item:focus-visible::before{border-color:var(--cp-cyan)}
 html[data-family=cyberpunk] .card.item:hover::after,html[data-family=cyberpunk] .card.item:focus-visible::after{opacity:1}
 html[data-family=cyberpunk] .entry{border-radius:0;border-color:color-mix(in srgb,var(--cp-red) 30%,transparent);background:color-mix(in srgb,var(--cp-red) 5%,transparent)}
 html[data-family=cyberpunk] .entryhead{padding:9px 10px}
 html[data-family=cyberpunk] .details{border-top-color:color-mix(in srgb,var(--cp-red) 30%,transparent)}
 html[data-family=cyberpunk] .dashPanels{counter-reset:cp-panel}
 html[data-family=cyberpunk] .dashPanels .panel:not(.chartOff){counter-increment:cp-panel}
-html[data-family=cyberpunk] .panelTitle h3{display:flex;align-items:center;gap:9px;font-family:"Rajdhani";font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--cp-cyan)}
+html[data-family=cyberpunk] .panelTitle h3{display:flex;align-items:center;gap:9px;font-family:"Rajdhani";font-weight:700;font-size:16px;letter-spacing:.055em;text-transform:uppercase;color:var(--cp-cyan)}
 html[data-family=cyberpunk] .panelTitle h3::before{content:'';flex:none;width:3px;height:12px;background:var(--cp-red)}
 html[data-family=cyberpunk] .dashPanels .panel .panelTitle h3::before{content:counter(cp-panel,decimal-leading-zero);width:auto;height:auto;padding:1px 6px;background:var(--cp-cyan);color:var(--cp-ink);font-family:"Share Tech Mono";font-size:11px;font-weight:400;letter-spacing:0;clip-path:polygon(0 0,100% 0,100% 60%,calc(100% - 5px) 100%,0 100%)}
-html[data-family=cyberpunk] .panelTitle span{font-family:"Share Tech Mono";font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--cp-btn-fg)}
+html[data-family=cyberpunk] .panelTitle span{font-family:"Share Tech Mono";font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--cp-btn-fg)}
 html[data-family=cyberpunk] .hd{border-bottom:1px solid color-mix(in srgb,var(--cp-red) 38%,transparent)}
 html[data-family=cyberpunk] .hd h2,html[data-family=cyberpunk] .hd h3{font-family:"Rajdhani";font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--cp-cyan)}
-html[data-family=cyberpunk] .setCard h3,html[data-family=cyberpunk] .card.panel>h3{font-family:"Rajdhani";font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--cp-cyan);font-size:13px;padding-left:9px;border-left:3px solid var(--cp-red)}
+html[data-family=cyberpunk] .setCard h3,html[data-family=cyberpunk] .card.panel>h3{font-family:"Rajdhani";font-weight:700;text-transform:uppercase;letter-spacing:.055em;color:var(--cp-cyan);font-size:15px;padding-left:9px;border-left:3px solid var(--cp-red)}
 html[data-family=cyberpunk] .qty{color:var(--cp-cyan)}
-html[data-family=cyberpunk] .packTag,html[data-family=cyberpunk] .barCap,html[data-family=cyberpunk] .expLine .lbl{font-family:"Share Tech Mono";font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--cp-btn-fg)}
+html[data-family=cyberpunk] .packTag,html[data-family=cyberpunk] .barCap,html[data-family=cyberpunk] .expLine .lbl{font-family:"Share Tech Mono";font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--cp-btn-fg)}
 html[data-family=cyberpunk] .bar,html[data-family=cyberpunk] .uBar,html[data-family=cyberpunk] .expiryStack,html[data-family=cyberpunk] .topTrack,html[data-family=cyberpunk] .estTrack{background:color-mix(in srgb,var(--cp-red) 18%,transparent);border-radius:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cp-red) 32%,transparent)}
 html[data-family=cyberpunk] .seg,html[data-family=cyberpunk] .uSeg{border-radius:0}
 html[data-family=cyberpunk] .topRow:hover,html[data-family=cyberpunk] .estRow:hover{background:color-mix(in srgb,var(--cp-cyan) 8%,transparent)}
@@ -415,12 +425,12 @@ html[data-family=cyberpunk] .coverRow{border-bottom-color:color-mix(in srgb,var(
 html[data-family=cyberpunk] .kpi .kVal{color:var(--cp-cyan)}
 html[data-family=cyberpunk] .kpi .kHint{font-family:"Share Tech Mono";letter-spacing:.04em}
 html[data-family=cyberpunk] .modalbg{background:rgba(8,2,5,.8)}
-html[data-family=cyberpunk] .modal,html[data-family=cyberpunk] .notifPanel,html[data-family=cyberpunk] .colPick,html[data-family=cyberpunk] .comboDropdown,html[data-family=cyberpunk] .expiryPopover{--cpc:var(--cp-red);background:var(--cp-well-2);border:1px solid var(--cpc);border-radius:0;box-shadow:inset 0 0 60px color-mix(in srgb,var(--cp-red) 12%,transparent),0 30px 70px rgba(0,0,0,.6);color:var(--ink)}
-html[data-family=cyberpunk] .modal{clip-path:polygon(16px 0,0 16px,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%);background-image:linear-gradient(135deg,transparent calc(16px * .707),var(--cpc) calc(16px * .707) calc(16px * .707 + 1.5px),transparent calc(16px * .707 + 1.5px)),linear-gradient(315deg,transparent calc(16px * .707),var(--cpc) calc(16px * .707) calc(16px * .707 + 1.5px),transparent calc(16px * .707 + 1.5px));background-origin:border-box}
+html[data-family=cyberpunk] .chartComboMenu,html[data-family=cyberpunk] .modal,html[data-family=cyberpunk] .notifPanel,html[data-family=cyberpunk] .colPick,html[data-family=cyberpunk] .comboDropdown,html[data-family=cyberpunk] .expiryPopover{--cpc:var(--cp-red);background-color:var(--cp-well-2);--cut:transparent 5.5px,var(--cpc) 5.6px 6.9px,transparent 7px;border:1px solid var(--cpc);border-radius:0;box-shadow:inset 0 0 60px color-mix(in srgb,var(--cp-red) 12%,transparent),0 30px 70px rgba(0,0,0,.6);color:var(--ink)}
 html[data-family=cyberpunk] .modal .hd{background:transparent;position:relative;border-bottom:1px solid color-mix(in srgb,var(--cp-red) 45%,transparent)}
-html[data-family=cyberpunk] .modal .hd::after{content:'';position:absolute;left:16px;right:16px;bottom:2px;height:2px;background:linear-gradient(90deg,var(--cp-red) 0 34%,var(--cp-cyan) 34% 46%,color-mix(in srgb,var(--cp-red) 45%,transparent) 46%)}
+html[data-family=cyberpunk] .modal .hd::after{content:'';position:absolute;left:16px;right:16px;bottom:2px;height:2px;background:linear-gradient(90deg,var(--cp-red) 0 43%,var(--cp-cyan) 43% 57%,var(--cp-red) 57%)}
+html[data-family=cyberpunk] .modal :is(.btn,.searchWrap){clip-path:none}
 html[data-family=cyberpunk] .tooltip{background:var(--cp-well-2);border:1px solid color-mix(in srgb,var(--cp-red) 60%,transparent);border-radius:0;color:var(--ink);font-family:"Share Tech Mono";font-size:11.5px}
-html[data-family=cyberpunk] .toast{background:var(--cp-cyan);color:var(--cp-ink);border:0;border-radius:0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));box-shadow:0 0 20px color-mix(in srgb,var(--cp-cyan) 35%,transparent)}
+html[data-family=cyberpunk] .toast{background:var(--cp-cyan);color:var(--cp-ink);border:0;border-radius:0;box-shadow:0 0 20px color-mix(in srgb,var(--cp-cyan) 35%,transparent)}
 html[data-family=cyberpunk] .toastMsg{color:color-mix(in srgb,var(--cp-ink) 80%,transparent)}
 html[data-family=cyberpunk] .toastBar{background:var(--cp-ink)}
 html[data-family=cyberpunk] .token span{border-radius:0;font-family:"Share Tech Mono";font-size:10.5px;text-transform:uppercase;background:transparent;border-color:color-mix(in srgb,var(--cp-cyan) 45%,transparent);color:var(--cp-cyan)}
@@ -761,10 +771,24 @@ html[data-family=zzz] ::-webkit-scrollbar-thumb:hover{background:var(--zzz-blue)
 /* ---------------------------------------------------------- Theme motion */
 /* Kanban-style motion. The generic reduced-motion rule near the end of the
    stylesheet disables these unless Settings → Effects is set to Full. */
-html[data-family=cyberpunk] .app::before{content:'';position:fixed;left:0;right:0;top:-180px;height:180px;z-index:3;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(0,231,255,.06) 55%,transparent);animation:cp-sweep 9s linear infinite;will-change:transform}
-html[data-family=cyberpunk] .brandtext::after{animation:cp-flicker 7s steps(1) infinite}
-@keyframes cp-sweep{from{transform:translateY(0)}to{transform:translateY(calc(100vh + 180px))}}
-@keyframes cp-flicker{0%,94%,100%{opacity:1}95%{opacity:.4}96%{opacity:.9}97%{opacity:.55}}
+html[data-family=cyberpunk] .cpGlitch{animation:cp-split 320ms steps(1) !important}
+@keyframes cp-split{
+  0%,58%{text-shadow:-2px 0 var(--cp-red),2px 0 var(--cp-cyan);transform:translateX(1px)}
+  20%,74%{transform:translateX(-1px);text-shadow:2px 0 var(--cp-cyan),-2px 0 var(--cp-red)}
+  38%,90%{transform:none;text-shadow:none}
+}
+@media screen{
+  html[data-family=cyberpunk] .cpTear{position:fixed;pointer-events:none;z-index:2147483646;width:32vw;height:48px;opacity:0;
+    background:linear-gradient(var(--cp-cyan),var(--cp-cyan)) 0 0/68% 2px no-repeat,
+      linear-gradient(var(--cp-red),var(--cp-red)) 95% 36%/47% 4px no-repeat,
+      repeating-linear-gradient(transparent 0 3px,var(--cp-cyan) 3px 4px) 20% 85%/64% 18px no-repeat;
+    animation:cp-tear 320ms steps(1) both}
+}
+@keyframes cp-tear{
+  0%,58%{opacity:.36;transform:translateX(-4%)}
+  16%,72%{opacity:.24;transform:translate(6%,4px) scaleX(-.8)}
+  34%,86%,100%{opacity:0}
+}
 #genshinStars{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:layout paint style}
 html[data-family=genshin] #genshinStars{display:block}
 /* Elemental character-screen sky. */
@@ -838,7 +862,7 @@ main{padding:22px 26px 60px;min-width:0}
    old sidebar spot (bottom rules, stacked taglines); this flattens it to one
    line while keeping each theme's colour and typeface. */
 #main .top .brandtext{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:36%;margin:0;padding:0;border:0;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:1}
-html[data-family=cyberpunk] #main .top .brandtext{font-size:12.5px}
+html[data-family=cyberpunk] #main .top .brandtext{font-size:14px}
 html[data-family=cyberpunk] #main .top .brandtext::after{display:inline;margin:0 0 0 9px;vertical-align:.12em}
 html[data-family=zzz] #main .top .brandtext{padding:5px 15px 5px 9px;font-size:11.5px}
 html[data-family=genshin] #main .top .brandtext{font-size:14px}
@@ -1079,12 +1103,12 @@ tr.clickRow{cursor:pointer}
 #allModal>.modal,#scPrintModal>#scPrintForm{width:100%;max-width:none;height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
 #allModal .allTools{flex-wrap:wrap}
 #allModal #allBody.card{overflow:auto}
-#allBody .itemTop,html[data-family=zzz] #items .itemTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
-:is(#allBody,html[data-family=zzz] #items) .itemTop .grow{display:none}
-:is(#allBody,html[data-family=zzz] #items) .qtyGroup{display:contents}
-:is(#allBody,html[data-family=zzz] #items) .qty{grid-column:2;grid-row:1;justify-self:end}
-:is(#allBody,html[data-family=zzz] #items) .packTag{grid-column:1;grid-row:2;max-width:100%}
-:is(#allBody,html[data-family=zzz] #items) .qtyGroup small{grid-column:2;grid-row:2;font-size:10px;color:var(--muted)}
+#allBody .itemTop,html:is([data-family=zzz],[data-family=cyberpunk]) #items .itemTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .itemTop .grow{display:none}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .qtyGroup{display:contents}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .qty{grid-column:2;grid-row:1;justify-self:end}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .packTag{grid-column:1;grid-row:2;max-width:100%}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .qtyGroup small{grid-column:2;grid-row:2;font-size:10px;color:var(--muted)}
 html[data-family=zzz][data-mode=dark] #allModal>.modal>.panel{background:var(--bg)}
 #allBody .itemName h3{white-space:normal;overflow-wrap:anywhere}
 #allViewToggle{flex:none}
@@ -1475,8 +1499,11 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 #catalogView :is(#catalogSearch,#catalogCategory){height:30px;min-height:30px;font-size:12px;padding-block:0}
 #catalogCategory{max-width:clamp(130px,18vw,240px)}
 #catalogPanel .pager,#histPager{font-variant-numeric:tabular-nums;overflow-anchor:none}
-.pager button[data-page]{flex:0 1 var(--slot);min-width:0;padding:0 2px;line-height:1;white-space:nowrap}
-.pager button[data-nav]{flex-basis:28px;font-size:15px}
+.pager button[data-nav]{display:grid;place-items:center;flex:0 0 26px;padding:0}
+.pager button[data-nav]:not(:hover){background:transparent;border-color:transparent;box-shadow:none;color:var(--ink)}
+.pageReadout{display:inline-flex;align-items:center;gap:7px;margin:0 4px;font:500 13px/1 system-ui;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.pager .pageReadout input.pageJump,#scPrintForm #scPageLabel input.pageJump{position:static;opacity:1;width:var(--digits);min-width:40px;height:27px;min-height:0;padding:0 4px;text-align:center;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;box-shadow:none;user-select:text}
+.pageReadout input.pageJump:focus{outline:2px solid currentColor;outline-offset:1px}
 #histScroll{flex:1 1 auto;min-height:0;overflow:auto}
 @media(max-width:1000px){#activity.active .card{height:clamp(380px,75vh,900px);overflow:hidden}}
 #catalogPanel :is(#clearCatalogFilters,#bulkEditBtn,.catActions .resetBtn):not(:hover,:focus-visible){background:transparent;border-color:transparent;box-shadow:none;color:var(--muted)}
@@ -1870,7 +1897,7 @@ body:has(#scPrintModal.open) #toast{visibility:hidden}
 #scPrintForm .acts{align-items:center;flex-wrap:wrap;margin-top:14px}
 .scPrintNav{gap:6px;margin-right:auto;font-size:12px}
 .scPrintNav button{min-width:30px}
-#scPageLabel{width:9ch;flex:none;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#scPageLabel{flex:none}
 #stockcount .pager{flex:0 0 auto}
 @media(max-width:1000px){#stockcount{height:auto;overflow:visible}}
 
@@ -2007,6 +2034,7 @@ main:has(#settings.active){padding-bottom:16px}
 @media(max-width:1180px){.items{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 /* Dashboard fits one page: cards scroll in the top pane, charts stay in the bottom pane. */
 body:has(#dashboard.active),body:has(#charts.active){overflow:hidden}
+@media screen{body:has(#dashboard.active) main{padding-bottom:6px}}
 body:has(#dashboard.active) main,body:has(#charts.active) main{height:var(--vh-fix,100vh);min-height:0;overflow:hidden;display:flex;flex-direction:column}
 body:has(#dashboard.active) .top,body:has(#charts.active) .top{flex:0 0 auto}
 #dashboard.active,#charts.active{flex:1 1 auto;height:auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
@@ -2050,6 +2078,56 @@ body:has(#dashboard.active) .top,body:has(#charts.active) .top{flex:0 0 auto}
 #chartsHost #expiry.expiryRows4 .expiryWindow,.dashChartsPane #expiry.expiryRows4 .expiryWindow{display:flex;flex-direction:column;justify-content:center;min-height:0}
 #chartsHost #expiry.expiryRows4 .expiryStack,.dashChartsPane #expiry.expiryRows4 .expiryStack{height:clamp(8px,42%,20px)}
 .dashCardsPane{position:relative;flex:0 0 55%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#dashboard.chartsOff #items{max-height:none}
+#dashChartsToggle{display:flex;align-items:center;justify-content:center;align-self:center;gap:7px;flex:none;margin:4px auto 0;height:28px;width:116px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#dashChartsToggle:hover,#dashChartsToggle:focus-visible{border-color:var(--accent);color:var(--accent)}
+#dashChartsToggle svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#dashChartsToggle[aria-expanded=true] .drawerArrow{transform:rotate(180deg)}
+html[data-family=cyberpunk] #dashChartsToggle{border-radius:3px;color:var(--cp-cyan);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+@media screen and (min-width:1051px){
+  #dashboard .dashChartsPane{flex:0 0 calc(45% - 32px);padding-top:5px}
+  #dashboard.chartsOff .dashCardsPane{flex-basis:calc(100% - 32px)}
+  #dashboard.chartsOff .dashChartsPane{visibility:hidden}
+  #dashboard.drawerMotion .dashCardsPane{transition:flex-basis .34s cubic-bezier(.22,.8,.23,1)}
+  #dashboard.drawerMotion.chartsOff .dashChartsPane{transition:visibility 0s .34s}
+}
+#dashboard.drawerMotion .drawerArrow{transition:transform .3s ease}
+@media screen and (max-width:1050px){
+  #dashboard .dashChartsPane{interpolate-size:allow-keywords;overflow:clip}
+  #dashboard.chartsOff .dashChartsPane{height:0;padding-top:0;visibility:hidden}
+  #dashboard #dashChartsToggle{position:sticky;bottom:4px;z-index:2}
+  #dashboard.drawerMotion .dashChartsPane{transition:height .34s ease,padding-top .34s ease,visibility .34s}
+}
+@media print{#dashChartsToggle,#dashboard.chartsOff .dashChartsPane{display:none!important}}
+#dashboard .viewBar{column-gap:7px}
+#dashboard .colWrap:has(>button.hide){display:none}
+@media(max-width:1200px){#viewToggle button{padding-inline:8px}}
+.trendTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:11.5px;color:var(--muted)}
+.trendTools strong{font-size:12px;color:var(--ink)}
+.trendTools .segToggle{margin-left:auto}
+.trendTools .segToggle button{padding:4px 10px;font-size:11px}
+.trendGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:12px}
+.dashCardsPane #items.trends{padding:6px 8px 12px}
+.trendGrid .trendTile{position:relative;min-width:0;padding:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.trendTile:hover{border-color:var(--plot)}
+.trendOpen{display:block;width:100%;padding:13px 14px 10px;text-align:left;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
+.trendOpen:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.trendTitle{display:flex;align-items:flex-start;gap:8px;min-height:32px}
+.trendTitle strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;overflow:hidden;flex:1;font-size:13px;line-height:16px}
+.trendState{flex:none;background:color-mix(in srgb,var(--tone) 12%,transparent);color:color-mix(in srgb,var(--tone) 78%,var(--ink));font-size:10px;font-weight:650;border-radius:20px;padding:3px 8px}
+.trendQty{display:flex;align-items:baseline;gap:5px;margin:1px 0 5px;color:var(--muted);font-size:11.5px}
+.trendQty b{font-size:24px;letter-spacing:-.03em;font-weight:650;color:var(--ink)}
+.trendQty small{margin-left:auto;font-size:11px}
+.trendPlot{display:block;position:relative;color:var(--plot)}
+.trendPlot svg{display:block;height:73px;width:100%;overflow:visible}
+.trendPlot path{vector-effect:non-scaling-stroke}
+.trendPlot:hover::after{content:'';position:absolute;left:var(--cursor,50%);top:0;bottom:0;border-left:1px solid var(--muted);pointer-events:none}
+.trendAxis{display:flex;justify-content:space-between;gap:4px;align-items:center;color:var(--muted);font-size:10.5px;padding-top:4px}
+.trendAxis .hasPar::before{content:'';display:inline-block;width:14px;border-top:1.5px dashed var(--muted);margin-right:5px;vertical-align:middle}
+.trendTile .logoutBtn{position:absolute;right:12px;top:51px;width:22px;height:21px}
+.trendTile:has(.logoutBtn) .trendQty{padding-right:29px}
+.trendPlot:hover+.trendAxis .parKey{color:var(--ink)}
+.trendAxis .reading::before{display:none}
 .dashCardsPane .viewBar{flex:0 0 auto;margin-bottom:8px}
 .dashCardsPane #items{flex:1 1 auto;min-height:0;overflow:auto;margin:0;padding:8px 4px 0 0;align-content:start;grid-auto-rows:max-content;scrollbar-gutter:stable;scrollbar-width:thin!important;scrollbar-color:color-mix(in srgb,var(--accent) 70%,var(--muted)) color-mix(in srgb,var(--ink) 8%,transparent)}
 .dashCardsPane #items::-webkit-scrollbar{display:block!important;width:9px!important;height:9px!important}
@@ -2424,13 +2502,13 @@ html[data-family=zzz] .searchWrap .inlineClearWrap{display:flex;align-items:cent
     <section id="dashboard" class="view active">
       <div class="dashCardsPane">
       <div class="viewBar">
-        <div class="segToggle" id="viewToggle"><button data-view="card">Cards</button><button data-view="table">Table</button></div>
+        <div class="segToggle" id="viewToggle" role="group" aria-label="Dashboard layout"><button data-view="card">Cards</button><button data-view="table">Table</button><button data-view="trends">Trends</button></div>
         <div id="catFilter" class="catTokens" title="Filter by category"></div>
         <div class="grow"></div>
         <div class="searchWrap dashSearchWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="dashSearch" placeholder="Search items…" aria-label="Search items"></div>
         <button id="batchDeleteBtn" type="button" class="btn small danger write hide" disabled title="Remove all checkbox-selected items from the catalog"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M6 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/><path d="M8 7v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7"/></svg><span id="batchDeleteLabel">Batch delete</span></button>
         <div class="colWrap"><button id="colBtn" class="btn small hide">Columns ▾</button><div id="colPick" class="colPick"></div></div>
-        <div class="colWrap sortWrap"><button id="sortBtn" type="button" class="btn small sortBtn hide" aria-haspopup="menu" aria-expanded="false" title="Arrange cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="m3 16 4 4 4-4"/><path d="M14 6h7M14 12h5M14 18h3"/></svg><span id="sortLabel">Name A–Z</span><svg class="sortCaret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div id="sortMenu" class="colPick sortMenu" role="menu" aria-label="Arrange cards by"></div></div>
+        <div class="colWrap sortWrap"><button id="sortBtn" type="button" class="btn small sortBtn hide" aria-haspopup="menu" aria-expanded="false" title="Arrange items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="m3 16 4 4 4-4"/><path d="M14 6h7M14 12h5M14 18h3"/></svg><span id="sortLabel">Name A–Z</span><svg class="sortCaret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div id="sortMenu" class="colPick sortMenu" role="menu" aria-label="Arrange items by"></div></div>
         <div class="colWrap moreWrap"><button id="moreBtn" type="button" class="btn small moreBtn" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button><div id="moreMenu" class="colPick moreMenu" role="menu" aria-label="More actions">
           <button id="printBtn" type="button" class="sortOpt moreOpt" role="menuitem" title="Print the reagent table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print</button>
           <button id="renameMenu" type="button" class="sortOpt moreOpt write" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg>Manage categories</button>
@@ -2442,7 +2520,11 @@ html[data-family=zzz] .searchWrap .inlineClearWrap{display:flex;align-items:cent
       <div id="items"></div>
       <button id="backToTop" type="button" class="backToTopBtn" title="Back to top" aria-label="Back to top" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span>Top</span></button>
       </div>
-      <div class="dashChartsPane">
+      <button type="button" id="dashChartsToggle" aria-label="Dashboard charts" aria-expanded="true" aria-controls="dashCharts" title="Hide dashboard charts">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M9 15v-4m5 4V5m5 10V9"/></svg>Charts
+        <svg class="drawerArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+      </button>
+      <div id="dashCharts" class="dashChartsPane">
       <div class="grid dashPanels">
         <div class="card panel" data-panel="usage"><div class="panelTitle"><div><h3>6-month usage</h3><span>Units logged out per month, by item</span></div><div class="pTools"><select id="usageCategory" class="miniSel" title="Filter usage by category"></select><span id="usageTotal" class="muted" style="font-size:11.5px"></span><button class="expandBtn" data-stat="usage" title="Detailed view"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button></div></div><div class="chartBody" id="usage"></div></div>
 
@@ -2793,7 +2875,7 @@ html[data-family=zzz] .searchWrap .inlineClearWrap{display:flex;align-items:cent
     <div class="allTools">
       <div class="searchWrap allSearchWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="allSearch" placeholder="Search items." aria-label="Search all items"></div>
       <select id="allCategory" class="miniSel" aria-label="Filter all items by category"></select>
-      <div class="segToggle" id="allViewToggle" role="group" aria-label="All items layout"><button data-layout="card">Cards</button><button data-layout="table">Table</button></div>
+      <div class="segToggle" id="allViewToggle" role="group" aria-label="All items layout"><button data-layout="card">Cards</button><button data-layout="table">Table</button><button data-layout="trends">Trends</button></div>
       <span id="allCount" class="allCount muted"></span>
     </div>
     <div class="panel"><div id="allBody"></div></div>
@@ -3142,7 +3224,7 @@ function entryInScope(e){if(e.left>0)return true;if(prefs.dataScope==='all')retu
 let _loadingDepth=0,_loadingShowT=null;
 function beginLoading(){_loadingDepth++;if(_loadingDepth===1){document.body.classList.add('isBusy');clearTimeout(_loadingShowT);_loadingShowT=setTimeout(()=>{if(_loadingDepth>0)$('#loadingBar').classList.add('show')},150)}}
 function endLoading(){_loadingDepth=Math.max(0,_loadingDepth-1);if(_loadingDepth===0){document.body.classList.remove('isBusy');clearTimeout(_loadingShowT);$('#loadingBar').classList.remove('show')}}
-async function load(){beginLoading();try{let r=await desk.load();st=r.status||st;if(!r.ok)return toast(r.error);db=r.data;db.catalogLog??=[];lastDataRefresh=new Date();db.settings??={};migrateCountCheckpoints();normalizeSettings();hydratePrefs();applyAppearance();applyAppName();applyAppIcon();render();renderBackupDir()}finally{endLoading()}}
+async function load(){beginLoading();try{let r=await desk.load();st=r.status||st;if(!r.ok)return toast(r.error);db=r.data;db.catalogLog??=[];lastDataRefresh=new Date();db.settings??={};migrateCountCheckpoints();normalizeSettings();hydratePrefs();setDashboardCharts(localStorage.getItem(localKey("hideCharts"))!=="1");applyAppearance();applyAppName();applyAppIcon();render();renderBackupDir()}finally{endLoading()}}
 async function saveData(data,save=desk.save){
   saveIndicator('Saving…');
   beginLoading();
@@ -3207,7 +3289,7 @@ function render(){
   _alertCache=null;
   statusUI();computeItemColors();renderCatControls();
   const activeView=document.querySelector('.view.active')?.id;
-  if(activeView==='dashboard'){renderItems();scheduleIdle(()=>{renderMonthly();renderExpiry();renderCover();renderStock()});scheduleFitChartRows();markDashboardFresh()}
+  if(activeView==='dashboard'){renderItems();if(!$('#dashboard.chartsOff'))scheduleIdle(()=>{if($('#dashboard.active:not(.chartsOff)'))renderDashboardCharts()});scheduleFitChartRows();markDashboardFresh()}
   else staleDashboard();
   renderQuickLogout();
   renderAllModal();
@@ -3220,7 +3302,7 @@ function render(){
   if(statKind&&$('#statModal').classList.contains('open'))renderStat();
   updateBackToTop();
 }
-function itemsView(cat,qArg){
+function itemsView(cat,qArg,layout=prefs.catView){
   let rows=db.items.slice();
   const catFilter=cat===undefined?prefs.catFilter:cat;
   if(catFilter)rows=rows.filter(i=>catOf(i)===catFilter);
@@ -3231,6 +3313,7 @@ function itemsView(cat,qArg){
   const fns={name:i=>(i.name||'').toLowerCase(),category:i=>catOf(i).toLowerCase(),catalog:i=>(i.catalog||'').toLowerCase(),balance:i=>bal(i.id),status:i=>isLow(i)?0:1,
     earliestExp:i=>{const e=expInfo(i.id);return e?e.earliest.exp:'9999'},earliestLot:i=>{const e=expInfo(i.id);return e?(e.earliest.lot||'').toLowerCase():''},
     latestExp:i=>{const e=expInfo(i.id);return e?e.latest.exp:'0000'},latestLot:i=>{const e=expInfo(i.id);return e?(e.latest.lot||'').toLowerCase():''}};
+  if(layout==='trends')fns.status=i=>usable(i.id)<=Number(i.reorder||0)?0:1;
   const f=fns[sk]||fns.name;
   rows.sort((a,b)=>{let va=f(a),vb=f(b);if(va<vb)return -1*dir;if(va>vb)return 1*dir;return (a.name||'').localeCompare(b.name||'')});
   return rows;
@@ -3258,7 +3341,7 @@ function categoryNameError(name,previous){
 }
 function itemCardMarkup(i){
   let a=entries(i.id),target=Math.max(i.reorder||1,bal(i.id),1),low=isLow(i),er=expInfo(i.id),n=a.length,b=bal(i.id);
-  const ql=b>0?`<button type="button" class="btn logoutBtn itemQuickLogout" data-id="${i.id}" title="Quick logout 1 unit" aria-label="Quick logout 1 unit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>`:'';
+  const ql=b>0?quickLogoutButton(i):'';
   return `<div class="card item${low?' low':''}" data-id="${i.id}">
     <div class="itemTop"><div class="itemName"><h3>${esc(i.name)}</h3></div><div class="grow"></div><div class="qtyGroup">${i.pack?`<span class="packTag">${esc(i.pack)}</span>`:''}${usable(i.id)<b?`<small title="Excludes expired stock">${usable(i.id)} usable</small>`:""}<div class="qty">${b}</div></div></div>
     <div class="bar">${a.map((e,k)=>`<i class="seg" data-item="${i.id}" data-entry="${e.id}" style="width:${e.left/target*100}%;background:${entryShade(i.id,k,n)}"><span class="segQty">${e.left}</span></i>`).join('')}</div>
@@ -3320,7 +3403,113 @@ function closeSortMenu(){$('#sortMenu').classList.remove('open');$('#sortBtn').s
 $('#sortBtn').onclick=e=>{e.stopPropagation();const open=!$('#sortMenu').classList.contains('open');renderSortMenu();$('#sortMenu').classList.toggle('open',open);$('#sortBtn').setAttribute('aria-expanded',String(open));if(open)fitSortMenu();if(open)($('#sortMenu .sortOpt[aria-checked=true]')||$('#sortMenu .sortOpt')).focus()};
 $('#sortMenu').addEventListener('click',e=>{const b=e.target.closest('.sortOpt');if(!b)return;const o=CARD_SORTS[+b.dataset.k];prefs.catSort={key:o.key,dir:o.dir};savePrefs();closeSortMenu();renderItems();renderAllModal();$('#sortBtn').focus()});
 $('#sortMenu').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const opts=[...$$('#sortMenu .sortOpt')],i=opts.indexOf(document.activeElement);opts[(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length].focus()});
-function renderItems(){$('#viewToggle').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.view===prefs.catView));$('#colBtn').classList.toggle('hide',prefs.catView!=='table');$('#sortBtn').classList.toggle('hide',prefs.catView==='table');$('#batchDeleteBtn').classList.toggle('hide',prefs.catView!=='table');$('#sortLabel').textContent=cardSortLabel();if(prefs.catView==='table')renderTableInto($('#items'));else renderCardsInto($('#items'));updateBatchDeleteBtn()}
+function quickLogoutButton(i){
+  return `<button type="button" class="btn logoutBtn itemQuickLogout" data-id="${esc(i.id)}" title="Quick logout 1 unit" aria-label="Quick logout 1 unit of ${esc(i.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>`;
+}
+function trendWindow(months){
+  const scope=rangeFor(prefs.dataScope);
+  const end=scope.end&&scope.end<today()?scope.end:today();
+  const startDate=new Date(end+'T00:00:00Z');
+  const day=startDate.getUTCDate();
+  startDate.setUTCDate(1);
+  startDate.setUTCMonth(startDate.getUTCMonth()-months);
+  const last=new Date(Date.UTC(startDate.getUTCFullYear(),startDate.getUTCMonth()+1,0)).getUTCDate();
+  startDate.setUTCDate(Math.min(day,last));
+  const start=startDate.toISOString().slice(0,10);
+  return {start:scope.start&&scope.start>start?scope.start:start,end};
+}
+function trendData(i,start,end){
+  const total=bal(i.id),available=usable(i.id),par=Number(i.reorder)||0;
+  const [state,tone]=total===0?['Empty','bad']:available===0?['Expired','bad']:available<=par?['Low','warn']:['In stock','good'];
+  const series=stockSeries(i.id);
+  const points=[];
+  if(series){
+    const {d,p}=series;
+    let j=_lb(d,start);
+    if(j)points.push({date:start,value:p[j-1]});
+    for(;j<d.length&&d[j]<=end;j++){
+      if(points.at(-1)?.date===d[j])points.pop();
+      points.push({date:d[j],value:p[j]});
+    }
+  }
+  return {total,available,state,tone,par,points};
+}
+function trendChart(data,start,end,key){
+  const {points,par}=data,base=Date.parse(start),span=Date.parse(end)-base+86400000;
+  const peak=points.reduce((m,p)=>Math.max(m,p.value),Math.max(1,par));
+  const y=v=>(68-62*Math.max(0,v)/peak).toFixed(2);
+  const x=d=>(300*(Date.parse(d)-base)/span).toFixed(2);
+  const first=points[0],last=points.at(-1);
+  let path=first?'M'+x(first.date)+' '+y(first.value):'';
+  for(const p of points.slice(1))path+=' H'+x(p.date)+' V'+y(p.value);
+  if(last)path+=' H300';
+  const line=last?`<path d="${path} V69 H${x(first.date)} Z" fill="url(#${key})"/>
+    <path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="298" cy="${y(last.value)}" r="3" fill="currentColor"/>`:'';
+  return `<span class="trendPlot" data-start="${start}" data-end="${end}">
+    <svg viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="${key}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".27"/><stop offset="1" stop-color="currentColor" stop-opacity=".035"/></linearGradient></defs>
+      <path d="M0 6H300 M0 37H300 M0 68H300" fill="none" stroke="var(--line)"/>
+      ${line}
+      ${par>0?`<path d="M0 ${y(par)}H300" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 4"/>`:''}
+    </svg></span>
+    <span class="trendAxis"><span>${fmt(start).slice(0,6)}</span><span class="parKey${par&&last?' hasPar':''}">${!last?'No history':par?'Par '+fmtNum(par):'No par set'}</span><span>${fmt(end).slice(0,6)}</span></span>`;
+}
+function renderTrendsInto(el,rows){
+  el.className='trends';
+  const months=Number(el.dataset.months)||6;
+  const {start,end}=trendWindow(months);
+  const controls=[1,3,6,12].map(n=>`<button type="button" class="${months===n?'active':''}" aria-pressed="${months===n}" data-months="${n}">${n===12?'1Y':n+'M'}</button>`).join('');
+  el.innerHTML=`<div class="trendTools"><strong>Stock on hand</strong> ${start<=end?fmt(start)+' – '+fmt(end):'Outside the selected dates'}
+    <div class="segToggle" role="group" aria-label="Trend period">${controls}</div></div>`;
+  if(!rows.length||start>end){
+    el.insertAdjacentHTML('beforeend','<div class="emptyState">No items in this selection.</div>');
+    return;
+  }
+  const tiles=rows.map((i,index)=>{
+    const data=trendData(i,start,end),{state,tone,total,available}=data;
+    const colour=tone==='good'?'var(--accent)':'var(--'+tone+')';
+    return `<div class="card trendTile" style="--plot:${colour};--tone:var(--${tone})">
+      <button type="button" class="trendOpen" data-trend="${esc(i.id)}">
+        <span class="trendTitle"><strong title="${esc(i.name)}">${esc(i.name)}</strong><span class="trendState">${state}</span></span>
+        <span class="trendQty"><b>${fmtNum(total)}</b> on hand<small>${fmtNum(available)} usable</small></span>
+        ${trendChart(data,start,end,'trend-'+el.id+'-'+index)}
+      </button>${available>0?quickLogoutButton(i):''}
+    </div>`;
+  });
+  el.insertAdjacentHTML('beforeend','<div class="trendGrid">'+tiles.join('')+'</div>');
+}
+function inspectTrend(plot,event){
+  const {start,end}=plot.dataset,box=plot.getBoundingClientRect();
+  const fraction=Math.max(0,Math.min(.999999,(event.clientX-box.left)/box.width));
+  const day=new Date(Date.parse(start)+fraction*(Date.parse(end)-Date.parse(start)+86400000)).toISOString().slice(0,10);
+  const series=stockSeries(plot.closest('[data-trend]').dataset.trend);
+  const value=series?.p[_ub(series.d,day)-1];
+  plot.style.setProperty('--cursor',fraction*100+'%');
+  const label=plot.nextElementSibling.querySelector('.parKey');
+  label.dataset.original??=label.textContent;
+  label.classList.add('reading');
+  label.textContent=fmt(day)+' · '+(value===undefined?'No data':fmtNum(value)+(value===1?' unit':' units'));
+}
+function renderLayout(el,layout,rows){
+  if(layout==='trends')renderTrendsInto(el,rows);
+  else if(layout==='table')renderTableInto(el,rows);
+  else renderCardsInto(el,rows);
+}
+function renderItems(){
+  const table=prefs.catView==='table';
+  for(const b of $$('#viewToggle button')){
+    const on=b.dataset.view===prefs.catView;
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-pressed',String(on));
+  }
+  $('#colBtn').classList.toggle('hide',!table);
+  $('#sortBtn').classList.toggle('hide',table);
+  $('#batchDeleteBtn').classList.toggle('hide',!table);
+  $('#sortLabel').textContent=cardSortLabel();
+  renderLayout($('#items'),prefs.catView,itemsView());
+  updateBatchDeleteBtn();
+}
 let allQuery='',allCat='';
 function fillAllCategory(){const sel=$('#allCategory');if(!sel)return;const cats=distinctCategories();sel.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(allCat&&!cats.includes(allCat))allCat='';sel.value=allCat}
 let allLayout='card';
@@ -3332,9 +3521,9 @@ function renderAllModal(){
     b.classList.toggle('active',on);
     b.setAttribute('aria-pressed',String(on));
   }
-  const el=$('#allBody'),rows=itemsView(allCat,allQuery);
+  const el=$('#allBody'),rows=itemsView(allCat,allQuery,allLayout);
   $('#allCount').textContent=itemCountLabel(rows.length);
-  if(allLayout==='table')renderTableInto(el,rows);else renderCardsInto(el,rows);
+  renderLayout(el,allLayout,rows);
 }
 $('#allViewToggle').onclick=e=>{
   const b=e.target.closest('button[data-layout]');
@@ -3832,27 +4021,46 @@ $('#pwInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefaul
 function confirmAction(title,msg,cb,extra){$('#cfOk').disabled=false;$('#cfOk').textContent='Confirm';$('#cfCancel').hidden=false;_cfCb=cb;$('#cfTitle').textContent=title||'Please confirm';$('#cfMsg').textContent=msg||'';const ex=$('#cfExtra');if(extra){ex.innerHTML=extra;ex.style.display='block';$('#cfModalBox').classList.add('wide')}else{ex.innerHTML='';ex.style.display='none';$('#cfModalBox').classList.remove('wide')}$('#confirmModal').classList.add('open')}
 $('#cfOk').onclick=()=>{$('#confirmModal').classList.remove('open');const cb=_cfCb;_cfCb=null;if(cb)cb()};
 $('#cfCancel').onclick=()=>{$('#confirmModal').classList.remove('open');_cfCb=null};
+function pageReadout(el,page,pages,jump){
+  el.classList.add('pageReadout');
+  el.style.setProperty('--digits',(String(pages).length*10+16)+'px');
+  el.innerHTML='<input class="pageJump" inputmode="numeric" autocomplete="off" aria-label="Page number" title="Enter a page number"><span></span>';
+  const input=el.firstElementChild;
+  input.value=page;
+  el.lastElementChild.textContent='/ '+pages;
+  input.onfocus=()=>input.select();
+  input.onchange=e=>e.stopPropagation();
+  input.onkeydown=e=>{
+    if(e.key!=='Enter'&&e.key!=='Escape')return;
+    e.preventDefault();e.stopPropagation();
+    if(e.key==='Escape')input.value=page;
+    input.blur();
+  };
+  input.onblur=()=>{
+    const value=input.value.trim();
+    const next=/^\d+$/.test(value)?Math.max(1,Math.min(pages,Number(value))):page;
+    input.value=next;
+    if(input.isConnected&&next!==page)jump(next);
+  };
+}
 function renderPager(el,total,page,size,setPage){
   const pages=Math.ceil(total/size);
   if(pages<=1){el.replaceChildren();return 1}
   page=Math.min(Math.max(1,page),pages);
-  const count=Math.min(5,pages),start=Math.max(1,Math.min(page-2,pages-count+1));
-  const slot=document.activeElement?.parentElement===el?[...el.children].indexOf(document.activeElement):-1;
-  el.style.setProperty('--slot',Math.max(30,String(pages).length*9+10)+'px');
-  const nav=(n,label,glyph,disabled)=>`<button type="button" data-nav data-page="${n}" aria-label="${label}" title="${label}" ${disabled?'disabled':''}>${glyph}</button>`;
-  let html=nav(1,'First page','«',page===1)+nav(page-1,'Previous page','‹',page===1);
-  for(let n=start;n<start+count;n++){
-    html+=`<button type="button" data-page="${n}" aria-label="Page ${n} of ${pages}" ${n===page?'class="active" aria-current="page"':''}>${n}</button>`;
-  }
-  el.innerHTML=html+nav(page+1,'Next page','›',page===pages)+nav(pages,'Last page ('+pages+')','»',page===pages);
-  el.onclick=e=>{
-    const b=e.target.closest('button[data-page]');
-    if(!b||b.disabled)return;
+  const slot=[...el.children].indexOf(document.activeElement);
+  const nav=(n,label,flip,end,disabled)=>`<button type="button" data-nav data-page="${n}" aria-label="${label}" title="${label}" ${disabled?'disabled':''}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(${flip?180:0} 8 8)" d="M11 3 6 8l5 5${end?'M3 3v10':''}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  el.innerHTML=nav(1,'First page',false,true,page===1)+nav(page-1,'Previous page',false,false,page===1)+'<span aria-live="polite"></span>'+nav(page+1,'Next page',true,false,page===pages)+nav(pages,'Last page',true,true,page===pages);
+  const jump=n=>{
     const scroll=el.previousElementSibling;
     if(scroll)scroll.scrollTop=0;
-    setPage(Number(b.dataset.page));
+    setPage(n);
   };
-  if(slot>=0)(el.children[slot]?.matches('[data-nav]:enabled')?el.children[slot]:el.querySelector('.active')).focus({preventScroll:true});
+  pageReadout(el.children[2],page,pages,jump);
+  el.onclick=e=>{
+    const b=e.target.closest('button[data-page]');
+    if(b&&!b.disabled)jump(Number(b.dataset.page));
+  };
+  if(slot>=0)(el.children[slot]?.matches('[data-nav]:enabled')?el.children[slot]:el.querySelector('input')).focus({preventScroll:true});
   return page;
 }
 /* ============ ACTIVITY ============ */
@@ -5024,6 +5232,26 @@ function buildGenshinStars(){
   bindGlintLife(host);
 }
 function motionAnimationsOn(){return document.documentElement.dataset.motion==='on'||!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function scheduleCyberGlitch(){
+  setTimeout(()=>{
+    scheduleCyberGlitch();
+    const d=document.documentElement.dataset;
+    if(d.family!=='cyberpunk'||d.graphics==='low'||d.motionPaused==='1'||document.hidden||!motionAnimationsOn())return;
+    const modal=document.querySelector('.modalbg.open,dialog[open]');
+    const labels=[...(modal||document).querySelectorAll(modal?'h2,h3,.hd strong':'.top .brandtext,nav button.active .navLbl,.view.active .panelTitle h3,.view.active .setCard h3')];
+    const visible=labels.filter(el=>el.offsetWidth&&el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().bottom<=innerHeight);
+    const target=visible[Math.floor(Math.random()*visible.length)];
+    target?.classList.add('cpGlitch');
+    const tear=document.createElement('div');
+    tear.className='cpTear';
+    tear.setAttribute('aria-hidden','true');
+    tear.style.left=Math.random()*62+'vw';
+    tear.style.top=4+Math.random()*82+'vh';
+    document.body.append(tear);
+    setTimeout(()=>{target?.classList.remove('cpGlitch');tear.remove()},420);
+  },1600+Math.random()*1700);
+}
+scheduleCyberGlitch();
 function randomizeGlintDrift(w){
   w.style.setProperty('--x',(Math.random()*99.4+.3).toFixed(2)+'%');
   w.style.setProperty('--y',(Math.random()*99.4+.3).toFixed(2)+'%');
@@ -5529,7 +5757,7 @@ function scShowPage(index){
   scPage=Math.max(0,Math.min(index,scPages.length-1));
   $('#scProof tbody').replaceChildren(...scPages[scPage]);
   $('#scPaper').dataset.footer=`Page ${scPage+1} of ${scPages.length}`;
-  $('#scPageLabel').textContent=`${scPage+1} / ${scPages.length}`;
+  pageReadout($('#scPageLabel'),scPage+1,scPages.length,n=>scShowPage(n-1));
   $('#scPrev').disabled=scPage===0;
   $('#scNext').disabled=scPage===scPages.length-1;
   scScalePreview();
@@ -5673,7 +5901,7 @@ function go(view){
   if(view==='dashboard'){
     if(dashDay!==today())staleDashboard();
     if(!dashItemsFresh)renderItems();
-    if(!dashChartsFresh){renderMonthly();renderExpiry();renderCover();renderStock()}
+    if(!dashChartsFresh&&!$('#dashboard.chartsOff'))renderDashboardCharts();
     markDashboardFresh();scheduleFitChartRows();renderQuickLogout();
   }
   updateBackToTop();
@@ -5686,7 +5914,28 @@ function go(view){
    hidden on the Dashboard, so they are drawn only on the Charts tab. */
 var dashItemsFresh=false,dashChartsFresh=false,dashDay='';
 function staleDashboard(){dashItemsFresh=false;dashChartsFresh=false}
-function markDashboardFresh(){dashItemsFresh=true;dashChartsFresh=true;dashDay=today()}
+function markDashboardFresh(){dashItemsFresh=true;dashChartsFresh=!$('#dashboard.chartsOff');dashDay=today()}
+function renderDashboardCharts(){
+  renderMonthly();renderExpiry();renderCover();renderStock();
+  scheduleFitChartRows();
+}
+function setDashboardCharts(show,animate=false){
+  const dashboard=$('#dashboard');
+  dashboard.classList.toggle('drawerMotion',animate&&motionAnimationsOn()&&document.documentElement.dataset.graphics!=='low');
+  dashboard.classList.toggle('chartsOff',!show);
+  $('#dashCharts').inert=!show;
+  const button=$('#dashChartsToggle');
+  button.setAttribute('aria-expanded',String(show));
+  button.title=show?'Hide dashboard charts':'Show dashboard charts';
+}
+$('#dashChartsToggle').onclick=()=>{
+  const show=!!$('#dashboard.chartsOff');
+  setDashboardCharts(show,true);
+  localStorage.setItem(localKey('hideCharts'),show?'0':'1');
+  if(show)renderDashboardCharts();
+  dashChartsFresh=show;
+  updateBackToTop();
+};
 function fixViewportHeight(){
   const zoom=parseFloat(document.documentElement.style.zoom)||1;
   document.documentElement.style.setProperty('--vh-fix',(window.innerHeight/zoom)+'px');
@@ -5891,7 +6140,24 @@ function initWindowChrome(){
   syncWinState();
 }
 function bindGrid(el,inModal){
-  el.addEventListener('click',e=>{const lg=e.target.closest('.logoutBtn');if(lg){e.stopPropagation();quickLogout(lg.dataset.id);return}const card=e.target.closest('.item');if(card){if(inModal)$('#allModal').classList.remove('open');openItem(card.dataset.id,inModal)}});
+  el.addEventListener('mousemove',e=>{
+    const plot=e.target.closest('.trendPlot');
+    if(plot)inspectTrend(plot,e);
+  });
+  el.addEventListener('mouseout',e=>{
+    const plot=e.target.closest('.trendPlot');
+    if(!plot||plot.contains(e.relatedTarget))return;
+    const label=plot.nextElementSibling.querySelector('.reading');
+    if(label){label.textContent=label.dataset.original;label.classList.remove('reading')}
+  });
+  el.addEventListener('click',e=>{
+    const period=e.target.closest('button[data-months]');
+    if(period){el.dataset.months=period.dataset.months;if(inModal)renderAllModal();else renderItems();return}
+    const lg=e.target.closest('.logoutBtn');
+    if(lg){e.stopPropagation();quickLogout(lg.dataset.id);return}
+    const card=e.target.closest('.item,[data-trend]');
+    if(card){if(inModal)$('#allModal').classList.remove('open');openItem(card.dataset.trend||card.dataset.id,inModal)}
+  });
   el.addEventListener('mousemove',e=>{const s=e.target.closest('.seg');if(!s)return;const en=entries(s.dataset.item).find(z=>z.id===s.dataset.entry),i=item(s.dataset.item);if(!en||!i)return;showTip(`<b>${esc(i.name)}</b><br>${esc(en.lot)} · Exp: ${fmt(en.exp)}<br>${en.left} of ${en.qty} left · Entry: ${fmt(en.date)}`,e)});
   el.addEventListener('mouseout',e=>{if(e.target.closest('.seg'))hideTip()});
 }

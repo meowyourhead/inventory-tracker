@@ -17,6 +17,45 @@ function check(out, name, pass, detail) {
 }
 
 const groups = {
+  async trends(out){
+    const original=db,key=localKey('hideCharts'),previous=localStorage.getItem(key);
+    const button=$('#dashChartsToggle'),hidden=$('#dashboard').classList.contains('chartsOff');
+    try{
+      go('dashboard');setDashboardCharts(true);
+      const height=$('#items').clientHeight;
+      button.click();
+      const pane=$('#dashboard .dashCardsPane');
+      await Promise.all(pane.getAnimations().map(a=>a.finished));
+      check(out,'Collapsed drawer handle sits at dashboard bottom',Math.abs(button.getBoundingClientRect().bottom-$('#dashboard').getBoundingClientRect().bottom)<2);
+      check(out,'Hide charts expands item area',$('#dashCharts').inert&&$('#items').clientHeight>height&&localStorage.getItem(key)==='1');
+      go('charts');await tick();
+      check(out,'Charts tab remains usable',$('#chartsHost .dashPanels').offsetHeight>0);
+      go('dashboard');button.click();await tick();
+      check(out,'Show restores dashboard charts',$('#dashCharts .dashPanels').offsetHeight>0&&button.getAttribute('aria-expanded')==='true');
+      const sample={id:'sample',name:'Sample',reorder:5};
+      db={...db,items:[sample],transactions:['2001-01-01',today(),''].map((exp,i)=>({
+        itemId:'sample',id:String(i),type:'in',qty:i+1,exp,date:today()
+      }))};
+      reindex();
+      const d=trendData(sample,'2000-01-01',today()),list=document.createElement('div');
+      check(out,'Usable includes today but excludes expired',d.total===6&&d.available===5&&d.points.length===1&&d.points[0].value===6&&d.state==='Low');
+      renderTrendsInto(list,[sample]);
+      check(out,'Trend includes par line and period control',list.querySelector('.trendPlot path[stroke-dasharray]')&&list.querySelectorAll('button[data-months]').length===4);
+      const plot=list.querySelector('.trendPlot');
+      plot.getBoundingClientRect=()=>({left:0,width:100});
+      inspectTrend(plot,{clientX:100});
+      check(out,'Hover reports the closing quantity for today',list.querySelector('.reading').textContent===fmt(today())+' · 6 units');
+      inspectTrend(plot,{clientX:0});
+      check(out,'Hover before the first receipt shows no data',list.querySelector('.reading').textContent.endsWith('No data'));
+      db.transactions=db.transactions.slice(0,1);reindex();
+      renderTrendsInto(list,[sample]);
+      check(out,'Expired-only stock has no quick logout',!list.querySelector('.logoutBtn')&&list.querySelector('.trendState').textContent==='Expired');
+    }finally{
+      db=original;reindex();setDashboardCharts(!hidden);
+      if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous);
+      render();
+    }
+  },
   async accessControls(out){
     const state=accessState;
     const tab=$('#rightViewTabs [data-right-view=historyView]');
@@ -50,9 +89,14 @@ const groups = {
       draw(101);
       check(out,'Pager slots stay fixed at triple digits',first===positions());
       bar.lastElementChild.click();
-      check(out,'Last page keeps controls anchored',first===positions()&&bar.querySelector('.active').textContent==='125');
+      check(out,'Last page keeps controls anchored',first===positions()&&bar.querySelector('input').value==='125');
       bar.firstElementChild.click();
-      check(out,'First page returns to start',bar.querySelector('.active').textContent==='1');
+      check(out,'First page returns to start',bar.querySelector('input').value==='1');
+      const field=bar.querySelector('input');
+      field.focus();
+      field.value='77';
+      field.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+      check(out,'Jump to page by number',bar.querySelector('input').value==='77'&&first===positions());
     } finally { bar.remove() }
   },
   async titleControls(out) {
@@ -793,7 +837,7 @@ const groups = {
       const prevScale = getUiScaleFactor();
       for (const scale of [1, 1.4]) {
         await setUiScaleFactor(scale);
-        for (const v of ['card', 'table']) {
+        for (const v of ['card', 'table', 'trends']) {
           prefs.catView = v; renderItems(); await tick();
           more.click(); await tick();
           const m = menu.getBoundingClientRect();
@@ -813,6 +857,10 @@ const groups = {
       check(out,'All items opens table in place',$('#allBody table')&&prefs.catView===prev);
       $('#allViewToggle [data-layout=card]').click();
       check(out,'All items switches back to cards',$('#allBody.grid')&&prefs.catView===prev);
+      $('#allViewToggle [data-layout=trends]').click();
+      check(out,'All items offers independent Trends view',$('#allBody.trends')&&prefs.catView===prev);
+      $('#allBody [data-months="3"]').click();
+      check(out,'All items can change the chart period',$('#allBody [data-months="3"]').getAttribute('aria-pressed')==='true');
       check(out, 'More menu closed after Open all items', !(menu && menu.classList.contains('open')));
       $('#allClose').click(); await tick();
     }
