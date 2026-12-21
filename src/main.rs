@@ -6,6 +6,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app_name;
+mod access;
 #[cfg(windows)]
 mod exe_icon;
 mod state;
@@ -450,7 +451,13 @@ fn dispatch(state: &Arc<AppState>, method: &str, body: &[u8]) -> Vec<u8> {
 
 fn dispatch_value(state: &Arc<AppState>, method: &str, body: &[u8]) -> Value {
     match method {
-        "save" | "save-name" | "save-icon" => match serde_json::from_slice::<Value>(body) {
+        "admin" => state.access.request(state, body),
+        "restore" | "save-restore" if state.restricted("restore") => crate::access::denied(),
+        "read-xlsm" | "save-import" if state.restricted("import") => crate::access::denied(),
+        "save-clear" if state.restricted("delete") => crate::access::denied(),
+        "choose-backup-dir" if state.restricted("backup") => crate::access::denied(),
+        "save-name" if state.restricted("name") => crate::access::denied(),
+        "save" | "save-name" | "save-icon" | "save-restore" | "save-import" | "save-clear" => match serde_json::from_slice::<Value>(body) {
             Ok(data) if method == "save-name" => state.save_name(data),
             Ok(data) if method == "save-icon" => state.save_icon(data),
             Ok(data) => state.save(data),

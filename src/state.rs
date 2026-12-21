@@ -88,6 +88,7 @@ struct LoadResponse<'a> {
 }
 
 pub struct AppState {
+    pub access: crate::access::Access,
     pub data_dir: PathBuf,
     pub data_file: PathBuf,
     pub lock_file: PathBuf,
@@ -147,6 +148,7 @@ impl AppState {
         let session = format!("{host}-{pid}-{nanos:x}");
 
         Self {
+            access: crate::access::Access::default(),
             data_dir,
             data_file,
             lock_file,
@@ -413,8 +415,11 @@ impl AppState {
                 "status": self.status_value()
             });
         }
-        if self.try_load().is_none() {
+        let Some(current) = self.try_load() else {
             return json!({"ok":false,"error":"Inventory unavailable or invalid. Changes were not saved."});
+        };
+        if !self.access.permit_save(self, &current, &data) {
+            return crate::access::denied();
         }
         if let Err(e) = write_json_atomic(&self.data_file, &data) {
             return json!({ "ok": false, "error": e.to_string() });

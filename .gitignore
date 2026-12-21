@@ -9,6 +9,7 @@ Inventory-*.zip
 # Inventory data: never commit real records
 inventory.json
 inventory.lock.json
+inventory.access.json
 inventory.config.json
 *.tmp
 /AutoBackups/

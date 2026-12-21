@@ -54,6 +54,8 @@ def make_handler(data, readonly):
         return {"owned": not readonly, "user": "preview", "lock": None, "dataFile": "(preview)"}
 
     def api(method):
+        if method == "admin":
+            return {"ok": True, "admin": False, "user": "Preview", "locked": ["name","order","restore","delete","import","backup","scope","timeout"]}
         if method == "update-info":
             return {"version": VERSION}
         if method == "update-check":
@@ -112,7 +114,7 @@ def make_handler(data, readonly):
             length = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(length) if length else b"null"
             method = path[len("/api/"):]
-            if method in ("save", "save-name", "save-icon"):
+            if method in ("save", "save-name", "save-icon", "save-import", "save-restore", "save-clear"):
                 if readonly:
                     result = {"ok": False, "error": "read-only preview"}
                 else:

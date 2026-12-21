@@ -17,6 +17,44 @@ function check(out, name, pass, detail) {
 }
 
 const groups = {
+  async accessControls(out){
+    const state=accessState;
+    const tab=$('#rightViewTabs [data-right-view=historyView]');
+    const visible=!tab.hidden;
+    try{
+      showScanHistory(false);
+      check(out,'Optional scan history hides without affecting main history',tab.hidden&&tab.disabled&&!!$('nav [data-v=activity]'));
+      showScanHistory(true);
+      check(out,'Scan history can be enabled',!tab.hidden&&!tab.disabled);
+      check(out,'Count follows History',$('nav [data-v=activity]').nextElementSibling.id==='navCount');
+      const standard={user:'Sample',admin:false,locked:['name','delete','timeout','order']};
+      displayAccess(standard);
+      check(out,'Standard access respects selected restrictions',$('#deleteAll').disabled&&$('.nameSaveRow').inert&&$('#qlMode').inert&&!$('#restoreBtn').disabled);
+      check(out,'Appearance remains available',!$('#themeGrid').closest('[inert]'));
+      displayAccess({...standard,admin:true,accounts:[]});
+      check(out,'Admin can manage Windows users and permission locks',!$('#adminManage').hidden&&!$('#deleteAll').disabled&&$('#adminAdd').textContent.includes('Sample')&&$('#accessLocks input[value=name]').checked);
+    }finally{
+      showScanHistory(visible);
+      if(state)displayAccess(state);
+    }
+  },
+  async stablePages(out) {
+    const bar=document.createElement('div');
+    bar.className='pager';
+    document.body.append(bar);
+    try {
+      const draw=p=>renderPager(bar,1250,p,10,draw);
+      const positions=()=>[...bar.children].map(b=>b.getBoundingClientRect().left).join();
+      draw(1);
+      const first=positions();
+      draw(101);
+      check(out,'Pager slots stay fixed at triple digits',first===positions());
+      bar.lastElementChild.click();
+      check(out,'Last page keeps controls anchored',first===positions()&&bar.querySelector('.active').textContent==='125');
+      bar.firstElementChild.click();
+      check(out,'First page returns to start',bar.querySelector('.active').textContent==='1');
+    } finally { bar.remove() }
+  },
   async titleControls(out) {
     const root = document.documentElement, saved = {...root.dataset};
     const owned = st.owned, status = $('#saveState').textContent;
@@ -210,6 +248,17 @@ const groups = {
         $('#scPrintScope').textContent === 'B · Not counted · 1 item' &&
         $('#scProof tbody').rows.length === 1 && $('#scProof tbody td').textContent === 'Buffer');
       $('#scPrintForm [value=portrait]').click();
+      const headers=()=>[...document.querySelectorAll('#scProof thead tr:last-child th')].map(th=>th.textContent).join(',');
+      check(out,'Default sheet has four columns',headers()==='Item,Category,System,Counted');
+      const compactHeight=$('#scProof tbody tr').offsetHeight;
+      $('#sheetDensity [value=standard]').click();
+      check(out,'Standard rows add writing space',$('#scProof tbody tr').offsetHeight>compactHeight);
+      $('#sheetDensity [value=compact]').click();
+      $('#sheetColumns [value="2"]').click();
+      $('#sheetColumns [value="5"]').click();
+      check(out,'Optional print columns match preview',headers()==='Item,Category,Catalog no.,System,Counted,Difference'&&$('#scSheet .sheetHeading').colSpan===6);
+      $('#sheetColumns [value="2"]').click();
+      $('#sheetColumns [value="5"]').click();
       check(out, 'Portrait preview is taller than wide', $('#scPaper').offsetHeight > $('#scPaper').offsetWidth);
       $('#scLandscape').click();
       check(out, 'Landscape preview is wider than tall', $('#scPaper').offsetWidth > $('#scPaper').offsetHeight);
@@ -222,7 +271,7 @@ const groups = {
       const printFiltered = () => {
         $('#scPrint').click();
         const preview = [...$('#scProof tbody').rows].map(row => row.textContent);
-        if (preview.length === 2) check(out, 'Printed zero is distinct from blank', $('#scProof tbody').rows[1].cells[4].textContent === '0');
+        if (preview.length === 2) check(out, 'Printed zero is distinct from blank', $('#scProof tbody').rows[1].querySelector('.sheetCount').textContent === '0');
         let names;
         window.print = () => {
           window.dispatchEvent(new Event('beforeprint'));
@@ -306,18 +355,46 @@ const groups = {
       check(out, 'New items inherit the selected category and its color',
         $('#cCategory').value === 'Lab' && catalogColor === '#112233');
       $('#catClose').click();
-      $('#renameCategory').click();
-      check(out, 'Rename preselects category and includes hidden items', $('#renameFrom').value === 'Lab' &&
-        $('#renameNote').textContent.includes('2 items'));
+      $('#rightViewTabs [data-right-view=categoriesView]').click();
+      await tick();
+      $('#categorySearch').value='Alpha';
+      $('#categorySearch').dispatchEvent(new Event('input'));
+      check(out,'Item search shows matching items and full category size',document.querySelectorAll('#categoryList .categoryMember').length===1&&$('#categoryList summary').textContent.includes('1 of 2 items'));
+      $('#categoryList [data-action=add]').click();
+      check(out,'Category action preselects new item category',$('#cCategory').value==='Lab');
+      $('#catClose').click();
+      $('#newCategory').click();
+      check(out,'New category starts with first item',$('#cCategory').value==='__new__'&&!$('#cCategoryNew').hidden);
+      $('#catClose').click();
+      $('#categorySearch').value='';
+      const edit=()=>$('#categoryList [data-action=edit]').click();
+      const outside=el=>el.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));
+      edit();
+      check(out,'Edit replaces category rename and batch buttons',!$('#categoryList [data-action=rename]')&&$('#categoryList [data-action=edit]').textContent==='Edit');
+      outside($('#categoryBatchName'));
+      check(out,'Inside click keeps category editor open',$('#categoryBatchModal.open'));
+      outside($('#categoryBatchModal'));
+      check(out,'Backdrop dismisses category editor',!$('#categoryBatchModal.open')&&!$('#confirmModal.open'));
+      edit();
+      $('#categoryPalette button').click();
+      outside($('#categoryBatchModal'));
+      check(out,'Changed colour prompts before discarding',$('#confirmModal.open')&&$('#categoryBatchModal.open'));
+      outside($('#confirmModal'));
+      check(out,'Dismiss only the top confirmation',!$('#confirmModal.open')&&$('#categoryBatchModal.open'));
+      $('#categoryBatchCancel').click();
+      $('#cfOk').click();
+      edit();
+      check(out, 'Edit preselects category and includes hidden items', $('#categoryBatchName').value === 'Lab' &&
+        $('#categoryBatchScope').textContent.includes('2 items'));
       const rename = async name => {
-        $('#renameTo').value = name;
-        $('#renameTo').dispatchEvent(new Event('input'));
-        await $('#renameForm').onsubmit({preventDefault() {}});
+        $('#categoryBatchName').value = name;
+        $('#categoryBatchName').dispatchEvent(new Event('input'));
+        await $('#categoryBatchForm').onsubmit({preventDefault() {},currentTarget:$('#categoryBatchForm')});
       };
       await rename('   ');
-      check(out, 'Blank names blocked', !$('#renameTo').validity.valid);
+      check(out, 'Blank names blocked', !$('#categoryBatchName').validity.valid);
       await rename(' store ');
-      check(out, 'Duplicate category blocked', !$('#renameTo').validity.valid);
+      check(out, 'Duplicate category blocked', !$('#categoryBatchName').validity.valid);
       await rename('New lab');
       check(out, 'Failed rename retains original data', db.items[0].category === 'Lab' && !db.catalogLog.length);
       desk.save = async () => ({ok:true});
@@ -335,13 +412,22 @@ const groups = {
       db.items[1].category = 'New lab';
       await window.restoreBulkEdit(log.id);
       check(out, 'Undo restores original names and filter', db.items[1].category === 'Lab' && prefs.catFilter === 'Lab');
+      edit();
+      check(out,'Category batch editor stays in Categories',$('#categoryBatchModal.open')&&$('#categoriesView.active')&&!$('#bulkModal.open'));
+      $('#categoryBatchName').value='Research';
+      $('#categoryPalette button').click();
+      await $('#categoryBatchForm').onsubmit({preventDefault(){},currentTarget:$('#categoryBatchForm')});
+      check(out,'Category changes cover the whole group only',db.items.slice(0,2).every(i=>i.category==='Research'&&i.color===ITEM_COLORS[0])&&db.items[2].category==='Store');
+      await window.restoreBulkEdit(db.catalogLog.at(-1).id);
+      check(out,'Undo restores original category colours',db.items[0].color==='#112233'&&!db.items[1].color&&db.items[1].category==='Lab');
       st.owned = false;
       await renameCategory('Lab','Blocked');
       check(out, 'Read-only mode prevents rename', db.items[0].category === 'Lab');
     } finally {
       desk.save = saved.save;
       ({db,st,prefs,scCounts,scShowMode,actFilter} = saved);
-      $('#renameModal').classList.remove('open');
+      $('#categoryBatchModal').classList.remove('open');
+      $('#rightViewTabs [data-right-view=catalogView]').click();
       $('#catalogSearch').value = saved.query;
       render();
       $('#catalogCategory').value = saved.category;
@@ -486,9 +572,12 @@ const groups = {
             closeItemModal();
           };
           openCard('#cat');
+          const showHistory=$('#scanHistoryToggle').checked;
+          showScanHistory(true);
           $('#rightViewTabs [data-right-view=historyView]').click();find();
           check(out,'Ctrl+F follows Scan history',document.activeElement===$('#scanRecentSearch'));
           openCard('#scanRecent');
+          showScanHistory(showHistory);
           $('#rightViewTabs [data-right-view=catalogView]').click();
         }
       }
@@ -536,9 +625,9 @@ const groups = {
       choices[1].click();await tick();
       check(out,'Save failure keeps the previous icon',db.settings.appIcon==='tabby'&&choices[0].getAttribute('aria-pressed')==='true');
       go('scanops');
-      const a=$('#renameCategory'),b=$('#addItem');
-      check(out,'Rename sits beside the category filter',a.previousElementSibling===$('#catalogCategory')&&a.getAttribute('aria-label')==='Rename category');
-      check(out,'Catalog actions are compact',a.offsetWidth>0&&a.offsetWidth===a.offsetHeight&&a.offsetHeight===b.offsetHeight&&b.offsetWidth<115);
+      const b=$('#addItem');
+      check(out,'Categories follows Catalog',$('#rightViewTabs button').nextElementSibling.dataset.rightView==='categoriesView');
+      check(out,'Catalog actions are compact',b.offsetWidth>0&&b.offsetWidth<115);
     } finally {
       desk.saveIcon=saved.saveIcon;
       ({db,st}=saved);
@@ -720,6 +809,10 @@ const groups = {
       if (more && menu) { more.click(); await tick(); }
       $('#expandAll').click(); await tick();
       check(out, '#expandAll opens All items', $('#allModal').classList.contains('open'));
+      $('#allViewToggle [data-layout=table]').click();
+      check(out,'All items opens table in place',$('#allBody table')&&prefs.catView===prev);
+      $('#allViewToggle [data-layout=card]').click();
+      check(out,'All items switches back to cards',$('#allBody.grid')&&prefs.catView===prev);
       check(out, 'More menu closed after Open all items', !(menu && menu.classList.contains('open')));
       $('#allClose').click(); await tick();
     }

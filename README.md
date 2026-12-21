@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.17** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.18** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -155,14 +155,29 @@ Running clients pick the release up on their next check.
   before installing updates. The inventory data file keeps its name.
 - **Print sheet** in Count previews the current search, category and count
   status in table order. Switch between **Portrait** and **Landscape**,
-  browse pages or zoom in. The preview estimates A4 page breaks. Other
+  browse pages or zoom in. Compact rows and Item, Category, System and Counted
+  are selected by default. Choose Standard for extra writing space or select
+  Catalog no. and Difference. The preview estimates A4 page breaks. Other
   paper sizes and printer margins can change pagination. The black-and-white
   sheet includes entered counts (including zero) and leaves uncounted
   cells blank. **Clear filters** shows the full inventory without changing
   the draft or sort order. **Review & apply** covers the entire draft,
   including counts hidden by filters.
-- **Rename category** is available in **Scan/Catalog** and the Dashboard
-  **⋯** menu when editing is enabled. Renaming updates all items in the
+- **Settings → Admin access** provides a 15-minute password session. Enable
+  editing to change the initial password, register the current Windows
+  account, remove accounts or select restricted settings. Registered users
+  are recognized by Windows SID on launch. Sign out to use standard access
+  for the rest of the session. Themes and display preferences stay available.
+  Keep `inventory.access.json` alongside the inventory when moving it.
+  It contains the password verifier, account list and restrictions, independent
+  of data restores. The controls apply inside the app. Anyone with direct
+  write access to the files can change the data or reset these restrictions.
+- **Settings → Scan/Catalog → Show History tab** enables the optional scan
+  history on this device. The main History tab is always available.
+- **Scan/Catalog → Categories** groups items by category. Find a category
+  by name, item or catalog number. Expand it to open stock cards, edit items,
+  or choose **Edit** to change the category name or colour. **New category** starts with its first
+  item. The Dashboard **⋯** menu links here. Renaming updates all items in the
   category. The dialog shows the affected count. Use **Undo** or the
   corresponding **History** entry to reverse a rename while the category
   still contains the same items. Past count records retain their original
@@ -249,8 +264,8 @@ Running clients pick the release up on their next check.
   the chart's right edge. Low-stock cards are tinted red instead of carrying a
   separate Low stock label. Dashboard cards keep a small top gap so the hover
   lift never clips the first row.
-- **Open all items** (Dashboard ⋯ menu) opens a wide, fixed-height All items
-  window. Its title, close button and a search / category filter bar stay
+- **Open all items** (Dashboard ⋯ menu) fills the window. Switch between
+  Cards and Table without changing the dashboard layout. Search and filters stay
   pinned while the card grid or table scrolls with a visible themed scrollbar;
   a live count shows how many items match. Opening a reagent here and closing
   it returns to the same window, filters and scroll position.

@@ -1,7 +1,7 @@
 [package]
 name = "inventory"
 # Match the Windows file version, updater and GitHub release tag.
-version = "1.0.17"
+version = "1.0.18"
 edition = "2021"
 rust-version = "1.88"
 description = "Portable laboratory inventory desktop application"
@@ -36,6 +36,8 @@ tempfile = "3"
 windows = { version = "0.62", features = ["Win32_System_Com", "Win32_UI_Shell"] }
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
+    "Win32_Security_Cryptography",
+    "Win32_System_WindowsProgramming",
     "Win32_Graphics_Gdi",
     "Win32_Storage_FileSystem",
     "Win32_System_Com",
