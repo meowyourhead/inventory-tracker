@@ -99,7 +99,35 @@ const groups = {
       check(out,'Jump to page by number',bar.querySelector('input').value==='77'&&first===positions());
     } finally { bar.remove() }
   },
+  async pageDisplay(out) {
+    const host=document.createElement('div');
+    host.style.cssText='position:fixed;top:0;left:0;width:960px';
+    host.innerHTML='<div style="height:160px;overflow:auto"><table><tbody id="testListing"></tbody></table></div><div class="pager"></div>';
+    document.body.append(host);
+    const key=localKey('testListingDisplay'),body=host.querySelector('tbody'),wrap=host.firstChild;
+    const rows=Array.from({length:500},(_,i)=>i);
+    let page=1;
+    const draw=()=>mountListing(body,rows,page,6,p=>page=p,draw,i=>`<tr><td>${i}</td></tr>`,'');
+    const choose=selector=>{
+      host.querySelector('.displayButton').click();
+      document.querySelector('.displayMenu:popover-open '+selector).click();
+    };
+    try{
+      draw();
+      check(out,'Detailed rows default to paging',body.rows.length===6);
+      choose('[value=compact]');
+      check(out,'Compact display places items side by side',body.rows[0].offsetTop===body.rows[1].offsetTop);
+      choose('[type=checkbox]');
+      wrap.scrollTop=wrap.scrollHeight;
+      wrap.onscroll();
+      check(out,'Continuous display reaches the last item',page>1&&body.lastElementChild.textContent==='499');
+      choose('[value=detail]');
+      check(out,'Continuous scrolling is independent of layout',wrap.classList.contains('continuousListing')&&!wrap.classList.contains('compactListing'));
+    }finally{host.remove();localStorage.removeItem(key)}
+  },
   async titleControls(out) {
+    check(out,'Native context menu suppressed on text fields and background',
+      [document.body,$('#dashSearch')].every(el=>!el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2}))));
     const root = document.documentElement, saved = {...root.dataset};
     const owned = st.owned, status = $('#saveState').textContent;
     try {
@@ -148,7 +176,28 @@ const groups = {
       check(out,'Batch recovers with expiry protection',batchQueue[0]?.qty===2&&batchIssues().some(x=>x.includes('expired')));
       batchQueue=[];db.transactions[0].batchToken=batchToken;recoverBatch();
       check(out,'Posted batch cannot resume',!batchQueue.length);
-      go('stockcount');countLots('kit');
+      go('stockcount');
+      check(out,'Separate by lot defaults on',$('#scSplit').checked);
+      const lotInputs=()=>Array.from(document.querySelectorAll('#scBody tr[data-group] .scCountInput'));
+      const enterLot=(i,n)=>{
+        const el=lotInputs()[i];el.focus();el.value=n;
+        el.dispatchEvent(new Event('input',{bubbles:true}));el.blur();
+      };
+      check(out,'Separate lot balances',lotInputs().length===2);
+      const firstLot=lotInputs()[0].closest('tr');
+      check(out,'Lot and expiry have separate columns',firstLot.cells.length===8&&
+        firstLot.cells[3].textContent===firstLot.dataset.lot&&firstLot.cells[4].textContent===fmt(firstLot.dataset.exp));
+      enterLot(0,3);
+      lotDraft={};scRestoreDraft();renderStockCount();
+      check(out,'Partial lot draft resumes with blank untouched',lotInputs()[0].value==='3'&&lotInputs()[1].value===''&&scCounts.kit===undefined);
+      enterLot(1,7);
+      check(out,'Inline offsetting lot counts',scCounts.kit===10&&lotDiff('kit'));
+      scFillSheet(scVisibleItems());
+      check(out,'Separate lot sheet', $('#scSheet').tBodies[0].rows.length===2);
+      check(out,'Lot and expiry print with split rows',$('#scSheet').tBodies[0].rows[0].cells[2].textContent===firstLot.dataset.lot);
+      $('#scUndo').click();
+      check(out,'Undo restores partial lot count',lotInputs()[1].value===''&&lotInputs()[0].value==='3');
+      scClear();countLots('kit');
       Array.from(document.querySelectorAll('#cfExtra input')).forEach((el,i)=>{
         el.value=[3,7,0][i];el.dispatchEvent(new Event('input',{bubbles:true}));
       });
@@ -229,6 +278,8 @@ const groups = {
   },
 
   async count(out) {
+    const split=$('#scSplit').checked;
+    scSetSplit(false);
     const saved = { db, scCounts, scSort, scShowMode, category: $('#scCategoryFilter').value,
       query: $('#scSearch').value, landscape: $('#scLandscape').checked, print: window.print };
     const sort = key => $(`[data-sc-sort=${key}]`).click();
@@ -289,6 +340,12 @@ const groups = {
       $('#scShow [data-show=todo]').click();
       sort('name');
       check(out, 'Count filters survive sorting', order() === 'c');
+      $('#scPrint').click();
+      check(out,'Preview has a margin and visible close control',
+        $('#scPrintForm').offsetWidth<$('#scPrintModal').clientWidth*.96&&$('#scPrintClose').offsetWidth>0);
+      $('#scPrintClose').click();
+      check(out,'Closing the preview restores count focus and filters',
+        !$('#scPrintModal.open')&&document.activeElement===$('#scPrint')&&order()==='c');
       $('#scPrint').click();
       check(out, 'Only the filtered rows appear in the preview', !$('#scPrintForm [name=scope]') &&
         $('#scPrintScope').textContent === 'B · Not counted · 1 item' &&
@@ -352,6 +409,14 @@ const groups = {
       reindex();
       $('#scPrint').click();
       const first = $('#scProof tbody td').textContent;
+      const scaledRows=scPages[0].length;
+      check(out,'Print scale starts at 85%',Number($('#scProof').style.zoom)===0.85);
+      $('#scaleLess').click();
+      check(out,'Scale steps down by five',$('#sheetScale').textContent==='80%');
+      for(let i=0;i<4;i++)$('#scaleMore').click();
+      check(out,'Scaling changes pagination and print output',scPages[0].length<scaledRows&&Number($('#scSheet').style.zoom)===1);
+      $('#sheetScale').click();
+      check(out,'Scale resets to default',$('#sheetScale').textContent==='85%'&&scPages[0].length===scaledRows);
       $('#scNext').click();
       check(out, 'Multi-page preview advances', !$('#scPrev').disabled && $('#scProof tbody td').textContent !== first);
       $('#scPrev').click();
@@ -360,6 +425,7 @@ const groups = {
     } finally {
       $('#scTour').close();
       window.print = saved.print;
+      scSetSplit(split);
       window.dispatchEvent(new Event('afterprint'));
       $('#scPrintModal').classList.remove('open');
       $('#scPrintForm [value=portrait]').checked = !saved.landscape;
@@ -409,6 +475,9 @@ const groups = {
       $('#categorySearch').dispatchEvent(new Event('input'));
       check(out,'Item search shows matching items and full category size',document.querySelectorAll('#categoryList .categoryMember').length===1&&$('#categoryList summary').textContent.includes('1 of 2 items'));
       check(out,'Item label and remove icon target the matching item',$('#categoryList [data-edit="a"]').textContent==='Alpha'&&!!$('#categoryList [data-remove="a"]'));
+      $('#categoryList .categoryMember .muted').click();
+      check(out,'Clicking the category item balance edits that item',$('#cId').value==='a'&&$('#catModal').classList.contains('open'));
+      $('#catClose').click();
       $('#categoryList [data-action=add]').click();
       check(out,'Category action preselects new item category',$('#cCategory').value==='Lab');
       $('#catClose').click();
@@ -501,6 +570,17 @@ const groups = {
       const form=$('#scReviewForm'), apply=form.querySelector('[type=submit]');
       check(out,'Unassigned shortage blocks save',apply.disabled && !writes);
       const fields=form.querySelectorAll('input[type=number]');
+      const scan=(id,value)=>{
+        const el=scReviewChanges.find(c=>c.id===id).section.querySelector('.scanField');
+        el.value=value;
+        return !el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      };
+      check(out,'Unknown lot leaves removal blank',scan('a','(10)OTHER')&&!fields[0].value&&!fields[1].value);
+      check(out,'Scan allocates up to lot balance',scan('a','(17)310401(10)L0')&&fields[0].value==='3'&&apply.disabled);
+      check(out,'Scan fills surplus without submitting',scan('b','(17)320520(10)NEW-12')&&
+        form.elements.lot.value==='NEW-12'&&form.elements.expiry.value==='2032-05-20'&&!writes);
+      scan('b','(10)OTHER');
+      check(out,'Scan preserves existing details',form.elements.lot.value==='NEW-12');
       const set=(field,value)=>{field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}))};
       set(fields[0],4);set(fields[1],1);
       check(out,'Cannot exceed the selected lot balance',apply.disabled);
@@ -640,7 +720,10 @@ const groups = {
         closeItemModal();
         check(out,'Stock card returns to History',$('#activity.active'));
       }
-      for(const tab of ['settings','charts']){go(tab);check(out,'Ctrl+F left alone in '+tab,find())}
+      for(const [tab,id] of [['settings','settingsSearch'],['charts','chartSearch']]){
+        go(tab);find();
+        check(out,'Ctrl+F focuses '+tab,document.activeElement.id===id);
+      }
     } finally {
       if($('#itemModal.open'))closeItemModal();
       stockLayout=layout;
@@ -649,6 +732,58 @@ const groups = {
     }
   },
 
+  async searchTools(out){
+    const original={filter:actFilter,sort:actSort,page:mainHistPage,tab:$('#settingsTabs [aria-selected=true]'),query:$('#search').value};
+    try{
+      go('settings');
+      const tabs=[...document.querySelectorAll('#settingsTabs [role=tab]')];
+      for(const tab of tabs){
+        tab.click();
+        check(out,'Settings shows only '+tab.textContent,document.querySelectorAll('.settingsPage:not([hidden])').length===1
+          &&!document.getElementById(tab.getAttribute('aria-controls')).hidden);
+      }
+      const field=$('#settingsSearch');
+      field.value='backup';
+      showLookup(field);
+      check(out,'Settings results stay local',findMenu.querySelectorAll('h4').length===1&&findMenu.querySelector('h4').textContent.startsWith('Settings'));
+      findMenu.querySelector('button').click();
+      check(out,'Searching settings reveals the correct tab',!$('#settings-data').hidden);
+      go('charts');
+      check(out,'Chart name lookup finds expiry',lookupGroups('expiry',false,'charts').some(g=>g.label==='Charts'&&g.entries.length));
+      $('#searchAllToggle').click();
+      check(out,'Search all opens inside the title bar',document.activeElement===$('#titleSearch #everywhereSearch'));
+      const groups=lookupGroups('backup',true,'charts');
+      check(out,'Cross-tab search includes settings from Charts',groups.some(g=>g.label==='Settings'&&g.entries.length));
+      actFilter={action:'',date:'all',category:'',by:'',item:''};
+      actSort={key:'date',dir:-1};
+      $('#search').value='';
+      go('activity');await tick();
+      check(out,'Switching views restores local search',titleFieldId()==='search'&&$('#searchAllToggle').getAttribute('aria-pressed')==='false');
+      for(const id of ['fCategory','fItem','fBy']){
+        const select=document.getElementById(id),option=select.options[1];
+        document.getElementById(id+'Button').click();
+        const input=findMenu.querySelector('input');
+        check(out,id+' filter focuses a text field',document.activeElement===input);
+        if(option){
+          input.value=option.textContent;
+          input.dispatchEvent(new Event('input'));
+          const choice=[...findMenu.querySelectorAll('button')].find(b=>b.textContent===option.textContent);
+          choice.click();
+          check(out,id+' applies typed selection',select.value===option.value&&!findMenu);
+          select.value='';select.dispatchEvent(new Event('change'));
+        }else closeFindMenu();
+      }
+      $('#historyOrder').value='old';
+      $('#historyOrder').dispatchEvent(new Event('change'));
+      check(out,'History order selects oldest first',actSort.key==='date'&&actSort.dir===1&&$('#historyOrder').value==='old');
+    }finally{
+      closeFindMenu();
+      actFilter=original.filter;actSort=original.sort;mainHistPage=original.page;
+      $('#search').value=original.query;
+      selectSettingsTab(original.tab);
+      saveAct();go('dashboard');
+    }
+  },
   async portraits(out) {
     const saved={db,st,saveIcon:desk.saveIcon};
     try {
@@ -817,7 +952,8 @@ const groups = {
     if (typeof go === 'function') go('dashboard');
     const bar = $('.viewBar');
     check(out, '.dashSearchRow removed', !$('.dashSearchRow'));
-    for (const id of ['#dashSearch', '#batchDeleteBtn', '#sortBtn', '#colBtn', '#moreBtn'])
+    check(out,'Dashboard search in title bar',!!$('#main .top #dashSearch'));
+    for (const id of ['#batchDeleteBtn', '#sortBtn', '#colBtn', '#moreBtn'])
       check(out, `${id} inside .viewBar`, bar && $(id) && bar.contains($(id)));
     for (const id of ['#printBtn', '#expandAll'])
       check(out, `${id} inside #moreMenu`, $('#moreMenu') && $('#moreMenu').contains($(id)));

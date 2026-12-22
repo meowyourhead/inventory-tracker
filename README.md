@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.21** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.22** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -86,11 +86,15 @@ Running clients pick the release up on their next check.
 
 ## Features
 
-- **Count → Lots** groups receipts by lot and expiry. Enter each quantity
+- **Count → Separate by lot** groups receipts by lot and expiry by default.
+  Click a lot number to open the editor or add a new lot. Enter each quantity
   (including zeros), then review shortages and surpluses independently.
   Shortages consume the oldest receipts in that group first. The optional
   new-lot field opens receipt details during review. Typing a replacement
   item total clears its lot breakdown. Drafts stay on the current computer.
+  Scan labels during review to fill surplus details or assign shortages.
+  Print scale starts at 85%. Use minus and plus to adjust it or click the
+  percentage to reset it.
 - **Scan → Batch** recovers an unfinished queue locally for the same user
   and inventory. Review it before confirming or use Clear to discard it.
   In a catalog item, expand **Additional barcodes** for comma-separated
@@ -125,9 +129,18 @@ Running clients pick the release up on their next check.
   each receipt or use **Use lot** to fill the remaining amount up to the
   available balance. A single receipt is prefilled for review. **Back to
   count** keeps your draft without changing stock.
-- **Ctrl+F** selects the current search field on Dashboard, Count, History
-  and both Scan/Catalog views. In History and both Scan/Catalog views,
-  the small card beside an item opens its Dashboard stock card.
+- **Ctrl+F** focuses the title-bar search on every tab. It searches the
+  current view by default. **Search all** groups matches across the app.
+  Select an item to open its stock card, or use **Catalog** or **Count**
+  to find it in that view. Switching tabs returns to local search.
+- History has searchable date, action, category, item and user filters.
+  **Custom date range** includes both selected dates. Choose **Newest
+  first** or **Oldest first** to change the order. In History and Catalog,
+  the page icon next to the page number opens **Detailed rows**, **Compact
+  view** and **Continuous scrolling**. Each view remembers its own choices.
+- Settings groups controls under **General**, **Appearance**, **Data &
+  backup**, **Admin access** and **Updates**. Search for a setting to open
+  the corresponding card. Search Charts by chart or item name.
 - The progress bar on an **Undo** notification counts down for 12 seconds.
   Hover over the notification to pause it and move away to resume.
 - Undo stock transactions newest first for each item, across all lots.
@@ -142,14 +155,14 @@ Running clients pick the release up on their next check.
   a solid bar and **Overview** uses segments coloured by expiry. Both show
   the log-in date and user. Expand a receipt for signed log-ins and log-outs.
   The **Classic** and **Overview** choice stays on this computer.
-- With editing enabled, choose **Settings → App icon** to save one of ten
+- With editing enabled, choose **Settings → Appearance → App icon** to save one of ten
   animal portraits with the inventory. This changes the running
   window, taskbar and the launched executable in File Explorer. The folder
   must be writable. Selecting the same portrait again refreshes the file.
   The app reapplies the saved choice when a new build first starts. The
   personalized executable has a different SHA-256 from the release download.
   Verify the downloaded file before launching it.
-- Saving **Inventory name** under **Settings → Workspace** also renames
+- Saving **Inventory name** under **Settings → General** also renames
   the running Windows executable in its current folder. Existing files
   are never overwritten. Update shortcuts and reopen the renamed app
   before installing updates. The inventory data file keeps its name.
@@ -172,11 +185,11 @@ Running clients pick the release up on their next check.
   It contains the password verifier, account list and restrictions, independent
   of data restores. The controls apply inside the app. Anyone with direct
   write access to the files can change the data or reset these restrictions.
-- **Settings → Scan/Catalog → Show History tab** enables the optional scan
+- **Settings → General → Scan/Catalog → Show History tab** enables the optional scan
   history on this device. The main History tab is always available.
 - **Scan/Catalog → Categories** groups items by category. Find a category
   by name, item or catalog number. Expand it to open stock cards, edit items,
-  or choose **Edit** to change the category name or colour. **New category** starts with its first
+  or click the category name to change its name or colour. **New category** starts with its first
   item. The Dashboard **⋯** menu links here. Renaming updates all items in the
   category. The dialog shows the affected count. Use **Undo** or the
   corresponding **History** entry to reverse a rename while the category
@@ -201,7 +214,7 @@ Running clients pick the release up on their next check.
   A dashed line marks par. Current usable stock excludes expired units.
   Click a graph to open the stock card.
 - Dashboard table view supports checkbox selection, a **Batch delete** button
-  beside the search field (shown only in Table view), and a compact
+  in the toolbar (shown only in Table view), and a compact
   single-line layout with **Balance** after **Status**. Dashboard cards use
   dense spacing and compact quantity bars. Printing (⋯ → Print) always outputs
   the compact reagent table, even from card view, with the rest of the
@@ -209,7 +222,7 @@ Running clients pick the release up on their next check.
 - Catalog **Batch edit** applies category/colour, shipment task, pack, par
   level, lead time and no-expiry status to every item matching the current
   search/filter, including pages not shown, with undo.
-- FEFO/FIFO quick log-out (set in **Settings → Workspace → Quick logout
+- FEFO/FIFO quick log-out (set in **Settings → General → Quick logout
   order**), par levels and expiry warnings.
 - Catalog items can be marked **No expiry**; their log-in form defaults to
   31 Dec 9999.
@@ -256,7 +269,7 @@ Running clients pick the release up on their next check.
   The lock heartbeat goes stale after 30 seconds of inactivity so another user
   can take over. A silent idle timer shows a "Still editing?" reminder after
   15 minutes without activity and releases editing 15 minutes later unless the
-  user chooses Keep editing; both periods are set in Settings ▸ Editing timeout.
+  user chooses Keep editing. Set both periods in Settings ▸ General ▸ Editing timeout.
 - Dashboard charts: 6-month usage by item, a 1-month usage estimate per item
   (3/6/12-month average), expiry, top consumed, stock cover and stock level,
   with instant hover details and expandable detailed views.
