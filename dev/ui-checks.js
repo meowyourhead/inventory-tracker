@@ -948,6 +948,36 @@ const groups = {
     }
   },
 
+  async dashboardPrint(out){
+    const saved={db,view:prefs.catView,filter:prefs.catFilter,query:$('#dashSearch').value,print:window.print};
+    try{
+      const items=['Alpha','Beta','Gamma'].map((name,i)=>({name,id:name,category:i===2?'Kits':'Tests',color:'#12b899'}));
+      const transactions=[['Alpha',2],['Alpha',3],['Beta',10],['Gamma',2]].map(([itemId,qty],i)=>({
+        type:'in',id:'test'+i,itemId,qty,lot:'L'+i,date:today(),exp:'2099-01-01'}));
+      db={...db,items,transactions};reindex();
+      prefs.catFilter='';prefs.catView='bars';$('#dashSearch').value='';go('dashboard');renderItems();
+      const parts=$$('#items [data-stock-row="Alpha"] .seg');
+      check(out,'One bar panel per category',$$('#items .barPanel').length===2);
+      check(out,'Receipts have separate shades and proportional widths',parts.length===2&&parts[0].style.background!==parts[1].style.background&&parts.reduce((sum,el)=>sum+parseFloat(el.style.width),0)===50);
+      check(out,'Independent category maximum',$('#items [data-stock-row="Gamma"] .seg').style.width==='100%');
+      $('#dashSearch').value='Alpha';renderItems();$('#printBtn').click();
+      check(out,'Dashboard preview uses search and balance',$('#scProof tbody').rows.length===1&&$('#scProof tbody td').textContent==='Alpha'&&$('#scProof thead').textContent.includes('Balance'));
+      const col=$('#dashColumns [value="4"]');col.click();
+      check(out,'Dashboard preview columns respond',$('#scProof thead').textContent.includes('Usable'));
+      col.click();
+      let printed=false;
+      window.print=()=>{
+        window.dispatchEvent(new Event('beforeprint'));
+        printed=$('#scSheet tbody').rows.length===1&&$('#scSheet tbody td').textContent==='Alpha'&&document.body.classList.contains('print-sc');
+        window.dispatchEvent(new Event('afterprint'));
+      };
+      $('#scPrintForm button[type=submit]').click();
+      check(out,'Dashboard print keeps bars view and filter',printed&&prefs.catView==='bars'&&$('#dashSearch').value==='Alpha');
+    }finally{
+      if($('#scPrintModal.open'))closeScPrint();
+      window.print=saved.print;db=saved.db;reindex();prefs.catView=saved.view;prefs.catFilter=saved.filter;$('#dashSearch').value=saved.query;render();
+    }
+  },
   async toolbar(out) {
     if (typeof go === 'function') go('dashboard');
     const bar = $('.viewBar');
@@ -955,8 +985,8 @@ const groups = {
     check(out,'Dashboard search in title bar',!!$('#main .top #dashSearch'));
     for (const id of ['#batchDeleteBtn', '#sortBtn', '#colBtn', '#moreBtn'])
       check(out, `${id} inside .viewBar`, bar && $(id) && bar.contains($(id)));
-    for (const id of ['#printBtn', '#expandAll'])
-      check(out, `${id} inside #moreMenu`, $('#moreMenu') && $('#moreMenu').contains($(id)));
+    for (const id of ['#printBtn','#dashReset','#expandAll'])
+      check(out, `${id} visible icon in toolbar`, $(id).closest('.dashTools')&&$(id).offsetWidth&&!$(id).textContent.trim()&&$(id).getAttribute('aria-label'));
     check(out, '#qlMode not in toolbar', !(bar && bar.querySelector('#qlMode')));
     const more = $('#moreBtn'), menu = $('#moreMenu');
     if (more && menu) {
@@ -980,7 +1010,7 @@ const groups = {
       const prevScale = getUiScaleFactor();
       for (const scale of [1, 1.4]) {
         await setUiScaleFactor(scale);
-        for (const v of ['card', 'table', 'trends']) {
+        for (const v of ['card', 'table', 'trends','bars']) {
           prefs.catView = v; renderItems(); await tick();
           more.click(); await tick();
           const m = menu.getBoundingClientRect();

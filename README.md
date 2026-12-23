@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.22** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.23** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -208,6 +208,11 @@ Running clients pick the release up on their next check.
 - The **Charts** handle at the bottom center of the Dashboard slides the chart drawer open and closed.
   The choice stays on this device for the current user and inventory.
   The separate Charts tab remains available.
+- **Bars** compares balances within each category. Each segment represents
+  a receipt. Hover for lot details or click a row to open its stock card.
+- The icons beside Sort open the print preview, clear filters and open
+  All Items. The preview uses the filtered inventory in its current sort
+  order and lets you choose columns, scale, row spacing and orientation.
 - **Trends** in Dashboard and All Items shows daily closing stock by item
   over one, three, six or twelve months within the global data scope.
   Each graph uses its own scale. Hover to inspect a date and quantity.
@@ -283,7 +288,7 @@ Running clients pick the release up on their next check.
   separate Low stock label. Dashboard cards keep a small top gap so the hover
   lift never clips the first row.
 - **Open all items** (Dashboard ⋯ menu) fills the window. Switch between
-  Cards, Table and Trends without changing the dashboard layout. Search and filters stay
+  Cards, Table, Trends and Bars without changing the dashboard layout. Search and filters stay
   pinned while the card grid or table scrolls with a visible themed scrollbar;
   a live count shows how many items match. Opening a reagent here and closing
   it returns to the same window, filters and scroll position.
