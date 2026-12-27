@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.23** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.24** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -62,13 +62,13 @@ version and when it last checked, with a **Check for updates** button.
    `Inventory (Rust)\Inventory.exe`. In other layouts the destination defaults to the
    checkout itself. Use `-Destination` to choose an existing folder.
    Close the deployed app first. The script leaves data and backups alone.
-3. Create a GitHub release whose tag matches the version (`v1.1.0`) and attach
-   the verified `Inventory.exe` under exactly that name. GitHub records the
-   asset's SHA-256 automatically; also attaching an `Inventory.exe.sha256`
-   file is optional.
+3. Publish both standard build files under a tag matching the version.
+   The checksum file lets older clients verify the download when the GitHub
+   response lacks an asset digest. Keep personal builds private.
 
 ```bat
-gh release create v1.1.0 ..\Inventory.exe --title "Inventory 1.1.0" --notes "What changed"
+gh release create v1.1.0 target\release\Inventory.exe target\release\Inventory.exe.sha256 --title "Inventory 1.1.0" --notes "What changed"
+cargo test --locked verify_live_channel -- --ignored --nocapture
 ```
 
 Running clients pick the release up on their next check.
@@ -256,6 +256,8 @@ Running clients pick the release up on their next check.
   fonts. The built-in updater verifies the download, transfers embedded
   fonts locally and checks them before replacing the EXE. Manual replacement
   with a standard download loses the embedded fonts. Keep personal builds private.
+  The **stardew** theme includes original day and night pixel landscapes,
+  wooden controls and the embedded Jersey 10 font ([license](fonts/Jersey10-OFL.txt)).
   ZZZ is a port of the Zenless UI component kit
   (ChrisChan13/zenless-ui): glossy black panels, hard black outlines, blue
   primary controls, checkerboard button fills, pill inputs, hazard striping,

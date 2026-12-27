@@ -28,6 +28,9 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
     $source = Join-Path $target 'release\Inventory.exe'
     $hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+    if (!$PersonalTiempos) {
+        Set-Content -LiteralPath "$source.sha256" -Encoding Ascii -Value "$($hash.ToLowerInvariant())  Inventory.exe"
+    }
     Copy-Item -LiteralPath $source -Destination $stage
     if ((Get-FileHash -LiteralPath $stage).Hash -ne $hash) { throw 'Copy verification failed.' }
     if (Test-Path -LiteralPath $exe) {

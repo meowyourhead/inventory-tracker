@@ -1104,12 +1104,12 @@ tr.clickRow{cursor:pointer}
 #scPrintModal>#scPrintForm{width:94%;height:94%}
 #allModal .allTools{flex-wrap:wrap}
 #allModal #allBody.card{overflow:auto}
-#allBody .itemTop,html:is([data-family=zzz],[data-family=cyberpunk]) #items .itemTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
-:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .itemTop .grow{display:none}
-:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .qtyGroup{display:contents}
-:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .qty{grid-column:2;grid-row:1;justify-self:end}
-:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .packTag{grid-column:1;grid-row:2;max-width:100%}
-:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk]) #items) .qtyGroup small{grid-column:2;grid-row:2;font-size:10px;color:var(--muted)}
+#allBody .itemTop,html:is([data-family=zzz],[data-family=cyberpunk],[data-family=stardew]) #items .itemTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk],[data-family=stardew]) #items) .itemTop .grow{display:none}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk],[data-family=stardew]) #items) .qtyGroup{display:contents}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk],[data-family=stardew]) #items) .qty{grid-column:2;grid-row:1;justify-self:end}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk],[data-family=stardew]) #items) .packTag{grid-column:1;grid-row:2;max-width:100%}
+:is(#allBody,html:is([data-family=zzz],[data-family=cyberpunk],[data-family=stardew]) #items) .qtyGroup small{grid-column:2;grid-row:2;font-size:10px;color:var(--muted)}
 html[data-family=zzz][data-mode=dark] #allModal>.modal>.panel{background:var(--bg)}
 #allBody .itemName h3{white-space:normal;overflow-wrap:anywhere}
 #allViewToggle{flex:none}
@@ -2659,9 +2659,60 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
 @media(max-width:1080px){#settings .settingsPage{grid-template-columns:minmax(0,1fr)}}
 @media print{#titleSearch,.findMenu{display:none!important}}
 .adminAccount{justify-content:space-between;font-size:12px;overflow-wrap:anywhere}
+@font-face{font-family:Jersey;src:url('/fonts/Jersey10-Regular.ttf') format('truetype');font-display:swap}
+#valley{display:none}
+.swatch[data-fam=stardew] .swatchPreview{border:3px ridge #b45b26;border-radius:3px}
+@media screen{
+  html[data-family=stardew]{
+    --radius:5px;--radius-sm:3px;--accent:#994114;--a2:#f7a327;--bg:#8bd8ff;--ink:#4a2319;--muted:#76412b;--line:#cd8953;--card:#ffdda2;--soft:#ffbe63;--good:#336716;--bad:#a9271d;--warn:#924008;
+    --rim:#612815;--edge:#bc5422;--lip:#ffbd56;--paper:#fff0c5;--grain:repeating-linear-gradient(0deg,#ffad43 0 3px,#ffa437 3px 6px,#f79130 6px 8px,#ffb94e 8px 14px);
+    --frame:inset 0 0 0 2px var(--lip),inset 0 -4px var(--edge),0 2px #59220e80;
+    accent-color:var(--accent)
+  }
+  html[data-family=stardew][data-mode=dark]{
+    --ic-0f766e:#54d7b0;--ic-0369a1:#71caff;--ic-15803d:#9cdc62;--ic-7c3aed:#bcb1ff;--ic-e11d48:#ff8c97;--ic-ea580c:#ff985e;--ic-ca8a04:#ffd45b;--ic-9333ea:#e398fb;--ic-556274:#aebfd8;--ic-0a84ff:#9ebbfe;--ic-be123c:#ff9384;--ic-047857:#5bec9f;--ac-l:.84;--ac-c:.14;
+    --bg:#182351;--ink:#fff1c7;--muted:#edc6a7;--card:#3d2c42;--paper:#30233a;--line:#83545a;--soft:#684150;--accent:#ffcf6d;--good:#a9e981;--bad:#ff9583;--warn:#ffd367;
+    --rim:#24152b;--edge:#603343;--lip:#a4654e;--grain:repeating-linear-gradient(0deg,#743c31 0 4px,#7f4332 4px 8px,#904e39 8px 10px,#793a31 10px 14px)
+  }
+  html[data-family=stardew] body{background:var(--bg)}
+  html[data-family=stardew] #valley{display:block;position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+  html[data-family=stardew] aside{background:none;border:0;padding:10px}
+  html[data-family=stardew] nav{gap:5px}
+  html[data-family=stardew] nav button,html[data-family=stardew] #main .top{
+    background:var(--grain);border:2px solid var(--rim);box-shadow:var(--frame);color:var(--ink)
+  }
+  html[data-family=stardew] nav button{font:20px/1 Jersey,sans-serif;border-radius:4px;padding:8px 10px;text-shadow:0 1px #ffdc8344}
+  html[data-family=stardew] nav button::before{content:'';width:24px;height:24px;flex:none;background:var(--sprite) center/contain no-repeat;image-rendering:pixelated}
+  html[data-family=stardew] nav button:is(.active,:hover){background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 3px #f59736,0 2px var(--rim)}
+  html[data-family=stardew] nav button.active{transform:translateX(5px)}
+  html[data-family=stardew] #main .top{border-top:0;padding-left:12px;border-radius:0 0 0 5px}
+  html[data-family=stardew] #main .brandtext{font:24px/1 Jersey,sans-serif;color:var(--ink)}
+  html[data-family=stardew] :is(.card,.modal,.findMenu,.colPick,.toast,.card.item){background:var(--card);border:2px solid var(--rim);border-radius:5px;box-shadow:var(--frame)}
+  html[data-family=stardew] .modal{outline:3px solid var(--edge);outline-offset:-4px}
+  html[data-family=stardew] :is(.hd h2,.hd h3,.itemName h3,.barPanel header strong,.helpTitle){font:20px/1.04 Jersey,sans-serif;color:var(--ink);letter-spacing:.1px}
+  html[data-family=stardew] .item .qty{font:26px/1 Jersey,sans-serif}
+  html[data-family=stardew] #items .itemName h3{white-space:normal;overflow-wrap:anywhere;font-size:18px}
+  html[data-family=stardew] .item .logoutBtn{color:var(--card)!important}
+  html[data-family=stardew][data-mode=dark] .segQty{color:#221932;text-shadow:0 1px #ffffff60}
+  html[data-family=stardew] :is(.btn,.iconBtn,.miniSel,.segToggle,.catToken,#titleSearch,.pager button,.swatch,.pill,.categoryPill,.chartDrawer){
+    background:var(--paper);border:1px solid var(--rim);border-radius:4px;color:var(--ink);box-shadow:inset 0 -2px #90432033,0 1px var(--rim)
+  }
+  html[data-family=stardew] :is(.btn.primary,.segToggle button.active,.catToken.active,.btn:hover,.iconBtn:hover){background:#ffb640;color:#50220e;box-shadow:inset 0 2px #ffdb78,inset 0 -2px #ca6521}
+  html[data-family=stardew] :is(.btn.danger,.btn.danger:hover){background:#bf422b;color:white}
+  html[data-family=stardew] :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):not(#titleSearch input){border-radius:3px;border-color:var(--line);background-color:var(--paper);color:var(--ink)}
+  html[data-family=stardew] :is(.bar,.stockTrack){background:var(--paper);border-radius:3px;box-shadow:inset 0 0 0 1px var(--line)}
+  html[data-family=stardew] .seg{border-radius:1px}
+  html[data-family=stardew] .item:hover{border-color:var(--rim);box-shadow:inset 0 0 0 3px #f99b27,0 3px var(--rim)}
+  html[data-family=stardew] :is(.viewBar,.scFilterBar,.scTopBar,.dashCardsPane .viewBar){background:var(--card);border:2px solid var(--rim);padding:6px 9px;box-shadow:var(--frame);border-radius:5px}
+  html[data-family=stardew] :is(.pill.bad,.pill.warn,.pill.good){color:var(--ink)}
+  html[data-family=stardew] .pill.bad{color:var(--bad);background:var(--badbg)}
+  html[data-family=stardew] .pill.good{color:var(--good);background:var(--goodbg)}
+  @media(max-width:1000px){html[data-family=stardew] nav button{width:auto;font-size:17px;padding:5px}}
+}
 </style>
 </head>
 <body>
+<canvas id="valley" aria-hidden="true"></canvas>
 <div class="app">
   <aside>
     <nav>
@@ -3348,6 +3399,7 @@ const FAMILIES=[
   {id:'zzz',label:'ZZZ',defaultMode:'dark',a:'#008bff',a2:'#98eff0',swatch:'linear-gradient(135deg,#050506,#1c1c1c 48%,#008bff 76%,#98eff0)',logo:'/theme/zzz-logo.png',logoBg:'repeating-linear-gradient(40deg,#080808 0 9px,#171717 9px 18px)',logoColor:'#f5f5f6'},
   {id:'azure',label:'Azure',a:'#0d47a1',a2:'#2196f3',swatch:'linear-gradient(90deg,#0d47a1 0 38%,#ffffff 38% 86%,#0b0d10 86%)'},
   {id:'dusk',label:'Dusk',a:'#403d88',a2:'#8b639b',swatch:'linear-gradient(135deg,#f8b2b2,#af719d 35%,#8b639b 70%,#403d88)'},
+  {id:'stardew',label:'stardew',a:'#97441d',a2:'#ffac39',swatch:'linear-gradient(#4389de,#9ee5ff 50%,#5c9bb1 50% 66%,#5f913a 66% 80%,#a3cb44 80%)'},
   {id:'sangria',label:'Sangria',a:'#cf4173',a2:'#f39399',swatch:'linear-gradient(135deg,#f6d8bd,#f39399 35%,#cf4173 68%,#5d3140)'},{id:'claude',label:'Claude',a:'#c96442',a2:'#d97757',swatch:'linear-gradient(135deg,#faf9f5 0%,#f0eee6 38%,#d97757 70%,#c96442 86%,#30302e)'},
   {id:'liquid',label:'Liquid',defaultMode:'dark',a:'#0071e3',a2:'#64d2ff',swatch:'linear-gradient(135deg,#f6fbff,#a9c9ff 30%,#0071e3 66%,#64d2ff)'},
   {id:'pink',label:'Pink',a:'#db2777',a2:'#f9a8d4'}
@@ -5772,6 +5824,92 @@ function applyAppearance(){const s=db.settings,root=document.documentElement;sta
    Claude Sans, every other theme SF Pro; Cyberpunk, Genshin and ZZZ then
    apply their own display faces in CSS. settings.font is still written so
    older app versions on other computers show the same face. */
+// Original twelve-pixel inventory icons. Rasterize once when the theme is selected.
+function valleyIcons(){
+  const palette=['','#49222a','#b44a27','#ffa035','#fff3af','#559732','#9eda40','#3573a2','#87ecff','#fff','#bb8672'];
+  const sprites={
+    dashboard:'000001100000/000012210000/000122321000/001233332100/012322223210/122222222221/011444444110/001415514100/001415514100/001415514100/001111111100',
+    scanops:'000011110000/000133331000/001122221100/012333333210/012344443210/012222222210/013311113310/013318813310/013311113310/012222222210/001111111100',
+    activity:'001111111100/012333333210/012144441210/012144441210/012144441210/012111111210/012333333210/012333333210/012111111110/012144444410/001111111110',
+    stockcount:'000011110000/001188881100/012111111210/013444444310/013414441310/013441114310/013444444310/013411114310/013444444310/012333333210/001111111100',
+    charts:'000000011110/000000156610/011110156510/015661155100/001556151000/000111510000/000001510000/000011511000/000123332100/001222222210/001111111110',
+    settings:'000011110000/001118811100/017788887710/017811118710/118100001811/178100001871/178100001871/117100001711/017711117710/017777777710/001117711100/000011110000'
+  };
+  const tile=document.createElement('canvas');tile.width=tile.height=12;
+  const ctx=tile.getContext('2d');
+  for(const [id,map] of Object.entries(sprites)){
+    ctx.clearRect(0,0,12,12);
+    map.split('/').forEach((row,y)=>[...row].forEach((n,x)=>{
+      if(n!=='0'){ctx.fillStyle=palette[n];ctx.fillRect(x,y,1,1)}
+    }));
+    document.querySelector('nav [data-v="'+id+'"]').style.setProperty('--sprite','url('+tile.toDataURL()+')');
+  }
+}
+let valleyKey='';
+function drawValley(){
+  const root=document.documentElement;
+  if(root.dataset.family!=='stardew')return;
+  const night=root.dataset.mode==='dark',w=Math.ceil(innerWidth/3),h=Math.ceil(innerHeight/3);
+  const key=[night,w,h].join('/');
+  if(key===valleyKey)return;
+  if(!valleyKey)valleyIcons();
+  valleyKey=key;
+  const canvas=document.getElementById('valley');canvas.width=w;canvas.height=h;
+  const c=canvas.getContext('2d');
+  let seed=124;
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  function box(x,y,a,b,color){c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),a,b)}
+  const sky=night?['#10143f','#3a3d86','#b6759a']:['#217bdd','#75d4ff','#fff2bb'];
+  const grad=c.createLinearGradient(0,0,0,h*.79);
+  sky.forEach((v,i)=>grad.addColorStop(i/2,v));box(0,0,w,h,grad);
+  if(night){
+    for(let i=0;i<w;i++){
+      const x=rand()*w,y=rand()*h*.65;
+      box(x,y,1,1,'#fffbc0');if(i%17===0){box(x-1,y,3,1,'#ffffff90');box(x,y-1,1,3,'#ffffff90')}
+    }
+  }else{
+    for(let i=0;i<w/36;i++){
+      const x=rand()*w,y=rand()*h*.55;
+      for(let j=0;j<7;j++){const r=2+Math.floor(rand()*9);box(x+6*j,y-r,14,r+2,'#c6edff');box(x+6*j,y-r,13,r,'#fffceb')}
+    }
+  }
+  const hills=night?['#5e569b','#413c78','#282856','#1e2143']:['#82bee7','#528fcb','#387d92','#387653'];
+  hills.forEach((col,i)=>{
+    let noise=0;
+    for(let x=0;x<w;x++){
+      noise=noise*.92+rand()*2-1;
+      const y=h*(.55+i*.09)+Math.sin(x/27+i*4)*12+Math.sin(x/11+i)*5+noise;
+      box(x,y,1,h,col);
+      if(i>1&&x%3===0)box(x,y-rand()*5,2,6,col);
+    }
+  });
+  const grass=night?'#243546':'#8fbe3b';
+  box(0,h-26,w,26,grass);
+  for(let i=0;i<w*2;i++)box(rand()*w,h-26+rand()*26,2,1,night?'#435469':rand()<.1?'#ffec8a':'#68912b');
+  function pine(x,y,s){
+    box(x-s,y-10*s,2*s,10*s,night?'#211c35':'#723f30');
+    for(let tier=0;tier<4;tier++)for(let j=0;j<10;j++){
+      const r=Math.floor(j*(.85-tier*.11)),top=y+(j-16-tier*6)*s;
+      box(x-r*s,top,(r*2+1)*s,s,night?'#141d39':'#154e48');
+      if(r)box(x-(r-1)*s,top,r*s,s,night?'#29425f':'#469643');
+      if(r>2)box(x-(r-1)*s,top,s,s,night?'#406083':'#91c63d');
+    }
+  }
+  for(let x=0;x<w;x+=12+Math.floor(rand()*10))pine(x,h-22,rand()>.65?2:1);
+  pine(9,h-8,2);pine(41,h-15,2);pine(w-5,h-8,3);
+  // Split rail fence across the meadow.
+  for(const y of [h-13,h-7]){
+    box(0,y,w,4,'#532943');box(0,y,w,2,night?'#855474':'#d27b38');
+    box(0,y,w,1,night?'#ac7893':'#ffbe60');
+  }
+  for(let x=3;x<w;x+=22){
+    box(x,h-17,6,16,'#492339');box(x+1,h-16,4,14,night?'#724758':'#b4602d');
+    box(x+1,h-16,4,2,night?'#ab7782':'#ffbf5e');
+    box(x+2,h-12,1,1,'#492339');box(x+2,h-6,1,1,'#492339');
+  }
+}
+window.addEventListener('resize',drawValley);
+new MutationObserver(drawValley).observe(document.documentElement,{attributes:true,attributeFilter:['data-family','data-mode']});
 const themeFont=theme=>theme==='claude'?'styrene':'sfpro';
 function renderAppearance(){
   const fam=db.settings.theme||'glass';

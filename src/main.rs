@@ -357,6 +357,11 @@ fn static_asset(path: &str) -> Option<(&'static [u8], &'static str)> {
         "/fonts/rajdhani-600.woff2" => (RAJDHANI_600, "font/woff2"),
         "/fonts/rajdhani-700.woff2" => (RAJDHANI_700, "font/woff2"),
         "/fonts/share-tech-mono-400.woff2" => (SHARE_TECH_MONO, "font/woff2"),
+        "/fonts/Jersey10-Regular.ttf" => (
+            include_bytes!("../fonts/Jersey10-Regular.ttf").as_slice(),
+            "font/ttf",
+        ),
+        "/fonts/Jersey10-OFL.txt" => (include_bytes!("../fonts/Jersey10-OFL.txt"), "text/plain"),
         "/fonts/alegreya-sans-400.woff2" => (ALEGREYA_400, "font/woff2"),
         "/fonts/alegreya-sans-500.woff2" => (ALEGREYA_500, "font/woff2"),
         "/fonts/alegreya-sans-700.woff2" => (ALEGREYA_700, "font/woff2"),

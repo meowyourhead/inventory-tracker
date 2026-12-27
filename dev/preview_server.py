@@ -33,6 +33,7 @@ ASSETS = {
     "/fonts/rajdhani-600.woff2": "fonts/rajdhani-latin-600-normal.woff2",
     "/fonts/rajdhani-700.woff2": "fonts/rajdhani-latin-700-normal.woff2",
     "/fonts/share-tech-mono-400.woff2": "fonts/share-tech-mono-latin-400-normal.woff2",
+    "/fonts/Jersey10-Regular.ttf": "fonts/Jersey10-Regular.ttf",
     "/fonts/alegreya-sans-400.woff2": "fonts/alegreya-sans-latin-400-normal.woff2",
     "/fonts/alegreya-sans-500.woff2": "fonts/alegreya-sans-latin-500-normal.woff2",
     "/fonts/alegreya-sans-700.woff2": "fonts/alegreya-sans-latin-700-normal.woff2",

@@ -332,6 +332,17 @@ mod tests {
     use super::*;
 
     #[test]
+    #[ignore = "requires live GitHub access"]
+    fn verify_live_channel() {
+        let mut release = latest_release().expect("latest public release");
+        println!("Checking {}", release.version);
+        let digest = release.sha256.take().expect("GitHub asset digest");
+        assert_eq!(expected_sha256(&release).unwrap(), digest);
+        let folder = tempfile::tempdir().unwrap();
+        download(&release, &folder.path().join("asset.bin"), &|_, _| {}).unwrap();
+    }
+
+    #[test]
     fn parses_versions() {
         assert_eq!(Version::parse("v1.0.0"), Some(Version(1, 0, 0)));
         assert_eq!(Version::parse("1.2"), Some(Version(1, 2, 0)));
