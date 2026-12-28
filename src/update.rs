@@ -99,7 +99,12 @@ struct GhAsset {
 }
 
 fn agent(timeout: Duration) -> ureq::Agent {
+    // Use the Windows trust policy for both the API and redirected asset hosts.
+    let tls = ureq::tls::TlsConfig::builder()
+        .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+        .build();
     ureq::Agent::config_builder()
+        .tls_config(tls)
         .https_only(true)
         .user_agent(USER_AGENT)
         .timeout_connect(Some(Duration::from_secs(15)))
@@ -115,6 +120,9 @@ fn http_error(error: ureq::Error) -> String {
             "GitHub is rate-limiting update checks; try again later".into()
         }
         ureq::Error::StatusCode(code) => format!("GitHub returned HTTP {code}"),
+        other if other.to_string().to_lowercase().contains("certificate") => {
+            format!("Windows could not verify the update server certificate. Check the PC clock and ask IT to verify the network certificate chain. ({other})")
+        }
         other => format!("Cannot reach GitHub: {other}"),
     }
 }

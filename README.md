@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.24** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.25** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -72,6 +72,11 @@ cargo test --locked verify_live_channel -- --ignored --nocapture
 ```
 
 Running clients pick the release up on their next check.
+
+Version 1.0.25 uses Windows certificate validation for update checks and
+downloads. If an older version reports `UnknownIssuer`, close Inventory and
+replace only the EXE with the latest release, keeping its filename. A manual
+replacement with the public build does not carry over personal embedded fonts.
 
 ## Requirements
 
