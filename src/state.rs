@@ -839,7 +839,7 @@ impl AppState {
             let latest = release.version.to_string();
             self.push(
                 "update-progress",
-                json!({ "stage": "download", "done": 0, "total": release.asset_size, "version": latest }),
+                json!({ "stage": "download", "done": 0, "total": 0, "version": latest }),
             );
             crate::update::install(&release, &|done, total| {
                 self.push(

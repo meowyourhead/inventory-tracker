@@ -12,7 +12,7 @@
 
 use std::{
     fs,
-    io::{Read, Write},
+    io::Read,
     path::{Path, PathBuf},
     time::Duration,
 };
@@ -31,7 +31,6 @@ const ASSET_NAME: &str = "Inventory.exe";
 const CHECKSUM_NAME: &str = "Inventory.exe.sha256";
 /// Refuse absurd downloads (the exe is ~10 MB).
 const MAX_EXE_BYTES: u64 = 200 * 1024 * 1024;
-const USER_AGENT: &str = "Inventory-Updater";
 
 #[derive(Debug, Clone)]
 pub struct Release {
@@ -98,33 +97,68 @@ struct GhAsset {
     digest: Option<String>,
 }
 
-fn agent(timeout: Duration) -> ureq::Agent {
-    // Use the Windows trust policy for both the API and redirected asset hosts.
-    let tls = ureq::tls::TlsConfig::builder()
-        .root_certs(ureq::tls::RootCerts::PlatformVerifier)
-        .build();
-    ureq::Agent::config_builder()
-        .tls_config(tls)
-        .https_only(true)
-        .user_agent(USER_AGENT)
-        .timeout_connect(Some(Duration::from_secs(15)))
-        .timeout_global(Some(timeout))
-        .build()
-        .into()
+#[cfg(windows)]
+fn fetch(url: &str, dest: &Path) -> Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::System::Com::{
+        CoInitializeEx, CoUninitialize, Urlmon::URLDownloadToFileW, COINIT_MULTITHREADED,
+    };
+
+    if !url.starts_with("https://") || url.contains('\0') {
+        return Err("Invalid update URL".into());
+    }
+    let url: Vec<u16> = url.encode_utf16().chain([0]).collect();
+    let path: Vec<u16> = dest.as_os_str().encode_wide().chain([0]).collect();
+    // SAFETY: null reserved argument. Balance S_OK and S_FALSE on this thread.
+    let init = unsafe { CoInitializeEx(std::ptr::null(), COINIT_MULTITHREADED as u32) };
+    if init < 0 && init != windows_sys::Win32::Foundation::RPC_E_CHANGED_MODE {
+        return Err(format!(
+            "Cannot initialize Windows networking (0x{init:08X})"
+        ));
+    }
+    // SAFETY: both terminated buffers live for the synchronous call. No callback.
+    let hr = unsafe {
+        URLDownloadToFileW(
+            std::ptr::null_mut(),
+            url.as_ptr(),
+            path.as_ptr(),
+            0,
+            std::ptr::null_mut(),
+        )
+    };
+    if init >= 0 {
+        // SAFETY: this thread successfully initialized COM above.
+        unsafe { CoUninitialize() };
+    }
+    if hr != 0 {
+        return Err(format!(
+            "Windows could not download the update (0x{hr:08X})"
+        ));
+    }
+    // URLMon may report success even when it didn't create the file.
+    if !dest.is_file() {
+        return Err("Windows did not save the download. Check folder permissions.".into());
+    }
+    Ok(())
 }
 
-fn http_error(error: ureq::Error) -> String {
-    match error {
-        ureq::Error::StatusCode(404) => "No release has been published yet".into(),
-        ureq::Error::StatusCode(403 | 429) => {
-            "GitHub is rate-limiting update checks; try again later".into()
-        }
-        ureq::Error::StatusCode(code) => format!("GitHub returned HTTP {code}"),
-        other if other.to_string().to_lowercase().contains("certificate") => {
-            format!("Windows could not verify the update server certificate. Check the PC clock and ask IT to verify the network certificate chain. ({other})")
-        }
-        other => format!("Cannot reach GitHub: {other}"),
+#[cfg(not(windows))]
+fn fetch(_: &str, _: &Path) -> Result<(), String> {
+    Err("Native updates require Windows".into())
+}
+
+fn fetch_text(url: &str, limit: u64) -> Result<String, String> {
+    let dir = tempfile::tempdir().map_err(|e| format!("Cannot stage update metadata: {e}"))?;
+    let path = dir.path().join("response.txt");
+    fetch(url, &path)?;
+    let mut text = String::new();
+    fs::File::open(path)
+        .and_then(|f| f.take(limit + 1).read_to_string(&mut text))
+        .map_err(|e| format!("Cannot read update metadata: {e}"))?;
+    if text.len() as u64 > limit {
+        return Err("Update metadata exceeds the size limit".into());
     }
+    Ok(text)
 }
 
 /// Download links must point at this repository's release files.
@@ -141,19 +175,10 @@ fn normalize_sha256(text: &str) -> Option<String> {
 
 /// Fetches the latest published (non-draft, non-prerelease) release.
 pub fn latest_release() -> Result<Release, String> {
-    let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
-    let mut response = agent(Duration::from_secs(20))
-        .get(&url)
-        .header("Accept", "application/vnd.github+json")
-        .header("X-GitHub-Api-Version", "2022-11-28")
-        .call()
-        .map_err(http_error)?;
-    let raw = response
-        .body_mut()
-        .with_config()
-        .limit(4 * 1024 * 1024)
-        .read_to_string()
-        .map_err(|e| format!("Cannot read the GitHub response: {e}"))?;
+    // Avoid reusing a cached latest-release response in URLMon.
+    let stamp = chrono::Utc::now().timestamp_millis();
+    let url = format!("https://api.github.com/repos/{REPO}/releases/latest?t={stamp}");
+    let raw = fetch_text(&url, 4 * 1024 * 1024)?;
     let release: GhRelease =
         serde_json::from_str(&raw).map_err(|e| format!("Unexpected GitHub response: {e}"))?;
 
@@ -198,39 +223,28 @@ fn expected_sha256(release: &Release) -> Result<String, String> {
         .checksum_url
         .as_deref()
         .ok_or("The release has no checksum, so it cannot be verified")?;
-    let text = agent(Duration::from_secs(30))
-        .get(url)
-        .call()
-        .map_err(http_error)?
-        .body_mut()
-        .with_config()
-        .limit(64 * 1024)
-        .read_to_string()
-        .map_err(|e| format!("Cannot read the checksum: {e}"))?;
+    let text = fetch_text(url, 64 * 1024)?;
     normalize_sha256(&text).ok_or_else(|| "The release checksum file is malformed".into())
 }
 
 /// Downloads `release` into `dest`, verifying size and SHA-256.
-/// `progress(done, total)` is called as bytes arrive.
+/// `progress(done, total)` tracks verification after the native transfer.
 fn download(release: &Release, dest: &Path, progress: &dyn Fn(u64, u64)) -> Result<(), String> {
     if release.asset_size == 0 || release.asset_size > MAX_EXE_BYTES {
         return Err("The release file has an unexpected size".into());
     }
     let expected = expected_sha256(release)?;
-    let total = release.asset_size;
+    fetch(&release.asset_url, dest)?;
+    verify_file(dest, release.asset_size, &expected, progress)
+}
 
-    let mut response = agent(Duration::from_secs(30 * 60))
-        .get(&release.asset_url)
-        .call()
-        .map_err(http_error)?;
-    let mut reader = response
-        .body_mut()
-        .with_config()
-        .limit(MAX_EXE_BYTES)
-        .reader();
-    let mut file = fs::File::create(dest)
-        .map_err(|e| format!("Cannot write the update next to the app ({}): {e}", dest.display()))?;
-
+fn verify_file(
+    dest: &Path,
+    total: u64,
+    expected: &str,
+    progress: &dyn Fn(u64, u64),
+) -> Result<(), String> {
+    let mut reader = fs::File::open(dest).map_err(|e| format!("Cannot open update: {e}"))?;
     let mut hasher = Sha256::new();
     let mut buf = vec![0u8; 64 * 1024];
     let mut done = 0u64;
@@ -251,8 +265,6 @@ fn download(release: &Release, dest: &Path, progress: &dyn Fn(u64, u64)) -> Resu
             }
         }
         hasher.update(chunk);
-        file.write_all(chunk)
-            .map_err(|e| format!("Cannot write the update: {e}"))?;
         done += n as u64;
         if done > total {
             return Err("The download is larger than announced".into());
@@ -263,10 +275,6 @@ fn download(release: &Release, dest: &Path, progress: &dyn Fn(u64, u64)) -> Resu
             progress(done, total);
         }
     }
-    file.sync_all()
-        .map_err(|e| format!("Cannot write the update: {e}"))?;
-    drop(file);
-
     if done != total {
         return Err(format!("Download incomplete ({done} of {total} bytes)"));
     }
@@ -295,7 +303,8 @@ pub fn install(release: &Release, progress: &dyn Fn(u64, u64)) -> Result<PathBuf
         .parent()
         .ok_or("Cannot locate the app folder")?
         .to_path_buf();
-    let staged = dir.join("Inventory.exe.update");
+    let work = tempfile::tempdir_in(&dir).map_err(|e| format!("Cannot stage update: {e}"))?;
+    let staged = work.path().join("Inventory.exe");
 
     let result = download(release, &staged, progress).and_then(|()| {
         #[cfg(windows)]
@@ -304,7 +313,6 @@ pub fn install(release: &Release, progress: &dyn Fn(u64, u64)) -> Result<PathBuf
         self_replace::self_replace(&staged)
             .map_err(|e| format!("Cannot replace the app executable: {e}"))
     });
-    let _ = fs::remove_file(&staged);
     result.map(|()| exe)
 }
 
@@ -351,6 +359,24 @@ mod tests {
     }
 
     #[test]
+    fn rejects_unverified_downloads() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("update.exe");
+        let hash: String = Sha256::digest(b"MZok")
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let verify = || verify_file(&path, 4, &hash, &|_, _| {});
+        assert!(verify().is_err());
+        fs::write(&path, b"MZok").unwrap();
+        verify().unwrap();
+        for data in [b"MZ".as_slice(), b"MZok!", b"MZno"] {
+            fs::write(&path, data).unwrap();
+            assert!(verify().is_err());
+        }
+    }
+
+    #[test]
     fn parses_versions() {
         assert_eq!(Version::parse("v1.0.0"), Some(Version(1, 0, 0)));
         assert_eq!(Version::parse("1.2"), Some(Version(1, 2, 0)));
@@ -364,7 +390,10 @@ mod tests {
     #[test]
     fn normalizes_checksums() {
         let hex = "AB".repeat(32);
-        assert_eq!(normalize_sha256(&format!("sha256:{hex}")), Some("ab".repeat(32)));
+        assert_eq!(
+            normalize_sha256(&format!("sha256:{hex}")),
+            Some("ab".repeat(32))
+        );
         assert_eq!(
             normalize_sha256(&format!("{hex}  Inventory.exe\n")),
             Some("ab".repeat(32))

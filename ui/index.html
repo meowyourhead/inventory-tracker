@@ -7371,7 +7371,7 @@ async function checkForUpdates(auto){
 function updProgress(p){
   const bar=$('#updBar'),fill=$('#updBarFill');
   if(p.stage==='download'){
-    if(p.version)$('#updModalMsg').textContent=`Downloading Inventory ${p.version}…`;
+    if(p.version)$('#updModalMsg').textContent=`${p.total>0?'Verifying':'Downloading'} Inventory ${p.version}…`;
     if(p.total>0){const pct=Math.min(100,Math.floor(p.done*100/p.total));bar.classList.remove('indeterminate');fill.style.width=pct+'%';bar.setAttribute('aria-valuenow',pct);$('#updModalPct').textContent=pct+'%';$('#updModalBytes').textContent=`${updMB(p.done)} of ${updMB(p.total)}`}
   }else if(p.stage==='restart'){
     bar.classList.remove('indeterminate');fill.style.width='100%';$('#updModalPct').textContent='100%';
