@@ -1154,7 +1154,9 @@ html[data-mode=dark] #itemModal{--no-expiry:#81bcff}
 #shipmentToggle[hidden]{display:none}
 #shipmentToggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 #shipmentToggle[aria-expanded=true] svg{transform:rotate(180deg)}
-#itemModal.overview #mExpMeta{display:none}
+.stockHeading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+html[data-family=zzz] #mSub{font-size:.93em}
+html[data-family=zzz] #mSub .stockCatalogCode{display:inline-flex;align-items:center;gap:2px;max-width:100%;overflow-wrap:anywhere}
 #itemModal .modalbody{grid-template-columns:minmax(0,1.36fr) minmax(310px,1fr);align-items:start}
 #itemModal .paneWrap{position:sticky;top:14px;min-height:0}
 .stockSummary{display:grid;grid-template-columns:118px minmax(0,1fr);gap:18px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--accent) 6%,var(--card))}
@@ -1193,12 +1195,12 @@ html[data-family=genshin] button[data-copy],html[data-family=genshin] button[dat
 .arrivalTag.first{--arrival:var(--muted);border-radius:6px 6px 0 0;border-bottom:0}
 .arrivalTag.last{--arrival:var(--accent);border-radius:0 0 6px 6px;border-top:0;margin-bottom:8px}
 #entryList .entry:has(+ .arrivalTag.last){margin-bottom:0}
-.arrivalTag::before{content:'';width:5px;height:5px;border-radius:50%;border:1px solid var(--arrival)}
-.arrivalTag.last::before{background:var(--arrival)}
+.arrivalTag svg{width:12px;height:12px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.arrivalTag.last svg{transform:rotate(180deg)}
 .lotTrack{grid-column:2/-1;height:8px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--ink) 15%,transparent);margin-top:3px}
 .lotTrack.units{mask:repeating-linear-gradient(to right,#000 0 calc(var(--step) - min(2px,var(--step)*.25)),transparent 0 var(--step))}
 .lotMovement .receiptDate{display:inline-flex;align-items:center;gap:2px;flex:none}
-#itemModal :is(.lotExpiry,.receiptDate,#mExpMeta) [data-copy]{width:18px;height:18px}
+#itemModal :is(.lotExpiry,.receiptDate) [data-copy]{width:18px;height:18px}
 .lotTrack i{display:block;height:100%;background:var(--lot-fill);border-radius:inherit}
 .overview .lotTrack{height:10px;border-radius:2px}
 .overview .lotTrack i{background:var(--dot);border-radius:0}
@@ -1230,7 +1232,6 @@ html[data-mode=dark] .lotMovement.out{--direction:#ff979d}
 @container stockCard (max-width:470px){
   .stockSummary{grid-template-columns:95px minmax(0,1fr);gap:12px;padding:10px}
 }
-.mSubMeta{font-size:11.5px;color:var(--muted);margin-top:3px}
 .entry{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
 .entryhead{display:flex;align-items:center;gap:10px;padding:11px;cursor:pointer}
 .details{display:none;padding:10px 11px;border-top:1px solid var(--line);font-size:12.5px}
@@ -1529,11 +1530,12 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 #rightViewTabs button{flex:1 0 auto}
 #categoryList{padding:0 12px 12px;overflow-anchor:none}
 .categoryGroup{border-top:1px solid var(--line)}
-.categoryGroup summary{display:flex;align-items:center;gap:10px;padding:7px 8px;cursor:pointer;list-style:none;font-size:13px}
-.categoryGroup summary::before{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
-.categoryGroup[open] summary::before{transform:rotate(45deg)}
+.categoryGroup summary{display:flex;align-items:center;gap:10px;padding:0 8px 0 0;min-height:44px;cursor:pointer;list-style:none;font-size:13px}
+.categoryCaret{order:-2;display:grid;place-items:center;flex:0 0 44px;min-height:44px;align-self:stretch;margin-right:-6px;border-radius:8px}
+.categoryCaret:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.categoryCaret::before{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .16s ease}
+.categoryGroup[open] .categoryCaret::before{transform:rotate(45deg)}
 .categoryGroup summary::after{content:'';order:-1;width:9px;height:9px;border-radius:50%;background:var(--category-dot);flex:none}
-.categoryGroup summary::before{order:-2}
 .categoryGroup summary strong{flex:1;overflow-wrap:anywhere}
 .categoryGroup summary span,.categoryMember span.muted{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .categoryGroup summary:hover,.categoryMember:hover{background:var(--soft)}
@@ -1544,6 +1546,29 @@ body.scanActive .scanWorkspace{height:100%;min-height:0}
 .categoryGroup summary .muted{margin-left:auto;order:2}
 .categoryTools .btn{font-size:11px;padding:4px 8px;min-height:26px}
 .categoryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:4px 8px}
+.categoryGrid.detailed{grid-template-columns:1fr}
+.categoryGrid.detailed .categoryMember{padding:6px 8px;border-width:0 0 1px;border-radius:0;gap:12px}
+.categoryGrid.detailed .histItem{font-size:13px;min-width:0}
+.categoryFacts{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;width:48%;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.categoryGrid.detailed .muted{min-width:68px;text-align:right}
+#categoryList .offPage{display:none!important}
+#catalogView #cat tr.foundRow{outline:2px solid var(--accent);outline-offset:-2px;animation:catalogGlow 3s ease-in-out forwards}
+#catalogView #cat tr.foundRow,#catalogView #cat tr.foundRow td{background-color:color-mix(in srgb,var(--accent) 25%,var(--card))}
+#catalogView #cat tr.foundRow td{animation:catalogTint 3s ease-in-out forwards}
+@keyframes catalogGlow{
+  0%,100%{outline-color:transparent;box-shadow:none;background-color:transparent}
+  13%,50%{outline-color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent)}
+  32%,74%{outline-color:color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+}
+@keyframes catalogTint{
+  0%,100%{background-color:transparent}
+  13%,50%{background-color:color-mix(in srgb,var(--accent) 32%,var(--card))}
+  32%,74%{background-color:color-mix(in srgb,var(--accent) 15%,var(--card))}
+}
+@media(prefers-reduced-motion:reduce){
+  html:not([data-motion=on]) #catalogView #cat tr.foundRow,
+  html:not([data-motion=on]) #catalogView #cat tr.foundRow td{animation:none!important}
+}
 .categoryMember{min-width:0;padding:3px 5px;border:1px solid var(--line);border-radius:var(--radius-sm,6px)}
 .categoryMember .histItem{flex:1;font-size:12px}
 #main:not(.readOnly) .categoryMember{cursor:pointer}
@@ -2901,6 +2926,7 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
             </div>
             <div id="categoriesView" class="rightViewPane">
               <div class="rightPaneScroll" id="categoryList"></div>
+              <div class="pager" id="categoryPager"></div>
             </div>
             <div id="historyView" class="rightViewPane">
               <div class="hd" style="flex-wrap:wrap"><select id="scanRecentDate" class="miniSel"><option value="all">Any date</option><option value="today">Today</option><option value="7d">Past 7 days</option><option value="1m" selected>Past month</option><option value="6m">Past 6 months</option><option value="1y">Past year</option></select><select id="scanRecentAction" class="miniSel"><option value="">All actions</option><option value="in">Log in</option><option value="out">Log out</option><option value="cat_add">Catalog added</option><option value="cat_remove">Catalog removed</option><option value="cat_bulk_edit">Batch edit</option></select><select id="scanRecentCategory" class="miniSel"><option value="">All categories</option></select><select id="scanRecentItem" class="miniSel"></select><button id="recentReset" class="btn small">Clear</button></div>
@@ -3074,7 +3100,7 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
 <div id="genshinScene" aria-hidden="true"></div>
 <div id="genshinStars" aria-hidden="true"></div><div id="itemModal" class="modalbg">
   <div class="modal">
-    <div class="hd"><div><h2 id="mTitle"></h2><span id="mSub" class="muted"></span><div id="mExpMeta" class="mSubMeta"></div></div><div class="grow"></div>
+    <div class="hd"><div><div class="stockHeading"><h2 id="mTitle"></h2><button type="button" id="stockCatalog" class="btn small" title="Show this item in Catalog">Catalog ↗</button></div><span id="mSub" class="muted"></span></div><div class="grow"></div>
       <div id="stockLayout" class="segToggle" role="group" aria-label="Stock card layout">
         <button type="button" data-layout="classic">Classic</button>
         <button type="button" data-layout="overview" title="See stock by expiry and lot">Overview</button>
@@ -4234,6 +4260,30 @@ function openItem(id,fromAll){
   setTimeout(()=>$('#itemModal.open .pane.active .scanField')?.focus({preventScroll:true}),0);
 }
 $('#itemClose').onclick=closeItemModal;
+let catalogTarget=null,catalogHighlight=null,catalogHighlightTimer;
+$('#stockCatalog').onclick=()=>{
+  if(!sel)return;
+  const id=sel;
+  itemFromAll=false;
+  closeItemModal();
+  clearTimeout(_catalogSearchT);
+  $('#catalogSearch').value='';
+  $('#catalogCategory').value='';
+  clearTimeout(catalogHighlightTimer);
+  catalogTarget=catalogHighlight=id;
+  catalogHighlightTimer=setTimeout(()=>{
+    catalogHighlight=null;
+    $('#cat .foundRow')?.classList.remove('foundRow');
+  },3000);
+  go('scanops');
+  $('#rightViewTabs [data-right-view=catalogView]').click();
+  requestAnimationFrame(()=>{
+    catalogTarget=null;
+    const row=$$('#cat [data-edit-cat]').find(r=>r.dataset.editCat===id);
+    if(!row)return;
+    row.scrollIntoView({block:'center'});
+  });
+};
 function switchTab(name){$$('#itemModal .tabs button').forEach(y=>y.classList.toggle('active',y.dataset.p===name));$$('#itemModal .pane').forEach(y=>y.classList.toggle('active',y.id===name));setTimeout(()=>$(name==='login'?'#scanIn':'#scanOut').focus(),0)}
 async function logOutOne(id,entryId=null){
   if(!st.owned)return toast('Enable editing to log out stock');
@@ -4363,12 +4413,7 @@ function renderItem(){
     a.sort((l,r)=>(l.exp||'9999-12-31').localeCompare(r.exp||'9999-12-31'));
   }
   $('#mTitle').textContent=i.name;
-  $('#mSub').innerHTML=`${overview?'':bal(i.id)+' remaining · '}${usable(i.id)<bal(i.id)?usable(i.id)+' usable · ':''}${esc(catOf(i))} · ${esc(i.catalog||'no catalog no.')} ${copyControl(i.catalog)} &nbsp; ${saPill(i.shipmentAction)}`;
-  const dated=entries(sel).filter(e=>stockBand(e)<3).sort((l,r)=>l.exp.localeCompare(r.exp));
-  const expiryLabel=e=>`<b>${fmt(e.exp)}</b>${copyControl(fmt(e.exp))} (${esc(e.lot||'—')})`;
-  $('#mExpMeta').innerHTML=dated.length>1?
-    `Earliest exp: ${expiryLabel(dated[0])} · Latest exp: ${expiryLabel(dated.at(-1))}`:
-    dated.length?`Exp: ${expiryLabel(dated[0])}`:'';
+  $('#mSub').innerHTML=`${overview?'':bal(i.id)+' remaining · '}${usable(i.id)<bal(i.id)?usable(i.id)+' usable · ':''}${esc(catOf(i))} · <span class="stockCatalogCode">${esc(i.catalog||'no catalog no.')} ${copyControl(i.catalog)}</span>`;
   const list=$('#entryList'),color=itemColor(i.id);
   const arrivals=shipmentOrder(a);
   const expanded=new Set([...list.querySelectorAll('.entry.open')].map(el=>el.dataset.entryId));
@@ -4376,7 +4421,8 @@ function renderItem(){
     const open=expanded.has(e.id);
     const quick=e.left>0?`<button class="btn quickEntry write" data-entry="${esc(e.id)}" type="button" aria-label="Log out one from ${esc(e.lot)}" title="Log out one">−1</button>`:'';
     const arrival=arrivals.get(e);
-    const tag=arrival?`<span class="arrivalTag ${arrival}" title="Among shipments shown, by receipt date and then log-in time">Arrived ${arrival}</span>`:'';
+    const arrow='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg>';
+    const tag=arrival?`<span class="arrivalTag ${arrival}" title="Among shipments shown, by receipt date and then log-in time">${arrow}Arrived ${arrival}${arrow}</span>`:'';
     return `${arrival==='first'?tag:''}<div class="entry${open?' open':''}" data-entry-id="${esc(e.id)}">
       <div class="entryhead">${lotHeaderHTML(e,color,open)}${quick}</div>
       <div class="details">${outs(e.id).map(o=>lotMovementHTML(o,false)).join('')||'<small class="muted">No withdrawals</small>'}</div>
@@ -4458,6 +4504,17 @@ function displayMenu(button,key,mode,refresh){
   menu.style.top=Math.max(4,r.top/z-menu.offsetHeight-5)+'px';
   menu.querySelector(':checked').focus({preventScroll:true});
 }
+function displayButton(key,mode,refresh){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='displayButton';
+  btn.title='Page display';
+  btn.setAttribute('aria-label',btn.title);
+  btn.setAttribute('aria-haspopup','dialog');
+  btn.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6M7 13h6"/></svg>';
+  btn.onclick=()=>displayMenu(btn,key,mode,refresh);
+  return btn;
+}
 function mountListing(body,rows,page,size,setPage,draw,rowHTML,empty){
   const table=body.closest('table'),wrap=table.parentElement,bar=wrap.nextElementSibling;
   const key=localKey(body.id+'Display'),mode=JSON.parse(localStorage.getItem(key)||'{}');
@@ -4471,8 +4528,9 @@ function mountListing(body,rows,page,size,setPage,draw,rowHTML,empty){
     size=cols*Math.max(1,Math.floor(wrap.clientHeight/(body.id==='cat'?38:62)));
   }
   const pages=Math.max(1,Math.ceil(rows.length/size));
-  if(body.id==='hist'&&historyTarget){
-    const index=rows.findIndex(t=>t.id===historyTarget);
+  const target=body.id==='hist'?historyTarget:body.id==='cat'?catalogTarget:null;
+  if(target){
+    const index=rows.findIndex(t=>t.id===target);
     if(index>=0)page=1+Math.floor(index/size);
   }
   page=Math.max(1,Math.min(page,pages));
@@ -4495,14 +4553,7 @@ function mountListing(body,rows,page,size,setPage,draw,rowHTML,empty){
         controls(next);
       }else{setPage(next);draw()}
     },continuous);
-    const btn=document.createElement('button');
-    btn.type='button';
-    btn.className='displayButton';
-    btn.title='Page display';
-    btn.setAttribute('aria-label',btn.title);
-    btn.setAttribute('aria-haspopup','dialog');
-    btn.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6M7 13h6"/></svg>';
-    btn.onclick=()=>displayMenu(btn,key,mode,()=>{
+    const btn=displayButton(key,mode,()=>{
       setPage(1);
       wrap.scrollTop=0;
       draw();
@@ -4726,9 +4777,69 @@ function renderCatalogColors(){const box=$('#presetColors');if(!box)return;box.i
 function setCatalogColor(c){catalogColor=c||'';if($('#cColor'))$('#cColor').value=c||'#0f766e';const swEl=document.querySelector('.customSwatch');if(swEl)swEl.style.background=c?shownColor(c):'';if($('#colorPreview'))$('#colorPreview').style.background=c?shownColor(c):'linear-gradient(135deg,var(--accent),var(--a2))';renderCatalogColors()}
 $('#colorMenuBtn').onclick=e=>{e.stopPropagation();$('#colorMenu').classList.toggle('open')};$('#cColor').oninput=e=>setCatalogColor(e.target.value);$('#clearItemColor').onclick=()=>setCatalogColor('');document.addEventListener('mousedown',e=>{if(!e.target.closest('.categoryColorRow'))$('#colorMenu').classList.remove('open')});renderCatalogColors();
 /* ============ CATALOG ============ */
+let categoryPage=1;
+const expandedCategories=new Set();
+function paginateCategories(list,key,mode,anchor){
+  const bar=$('#categoryPager');
+  list.onscroll=null;
+  list.querySelectorAll('.offPage').forEach(el=>el.classList.remove('offPage'));
+  const pages=[[]],height=Math.max(140,list.clientHeight-12);
+  let used=0;
+  // Keep a whole grid row together and repeat its category heading on later pages.
+  for(const group of list.children){
+    if(!group.matches('details'))continue;
+    const heading=group.firstChild.offsetHeight+9,rows=[];
+    if(group.open)for(const cell of group.querySelectorAll('.categoryMember')){
+      if(rows.at(-1)?.top!==cell.offsetTop)rows.push({top:cell.offsetTop,h:0,cells:[]});
+      const row=rows.at(-1);
+      row.h=Math.max(row.h,cell.offsetHeight+4);
+      row.cells.push(cell);
+    }
+    if(used&&used+heading+(rows[0]?.h||0)>height){pages.push([]);used=0}
+    if(group===anchor)categoryPage=pages.length;
+    pages.at(-1).push(group);
+    used+=heading;
+    for(const row of rows){
+      if(used>heading&&used+row.h>height){pages.push([group]);used=heading}
+      pages.at(-1).push(...row.cells);
+      used+=row.h;
+    }
+  }
+  function show(n,jump=false){
+    categoryPage=Math.min(n,pages.length);
+    const current=pages[categoryPage-1];
+    if(!mode.continuous){
+      const visible=new Set(current);
+      for(const page of pages)for(const el of page)el.classList.toggle('offPage',!visible.has(el));
+    }else if(jump){
+      const start=pages[n-2]?.includes(current[0])?current[1]:current[0];
+      if(start)list.scrollTop+=(start.getBoundingClientRect().top-list.getBoundingClientRect().top)/(parseFloat(document.documentElement.style.zoom)||1);
+      if(n===1)list.scrollTop=0;
+    }
+    renderPager(bar,pages.length,categoryPage,1,p=>show(p,true),mode.continuous);
+    bar.append(displayButton(key,mode,()=>{
+      categoryPage=1;
+      list.scrollTop=0;
+      renderCategories();
+      bar.lastElementChild.focus({preventScroll:true});
+    }));
+  }
+  show(categoryPage);
+  if(mode.continuous)list.onscroll=()=>{
+    const top=list.getBoundingClientRect().top+2;
+    let n=1;
+    for(let j=1;j<pages.length;j++){
+      const page=pages[j],start=pages[j-1].includes(page[0])?page[1]:page[0];
+      if(start.getBoundingClientRect().top>top)break;
+      n++;
+    }
+    if(list.scrollTop>0&&list.scrollTop+list.clientHeight>=list.scrollHeight-2)n=pages.length;
+    if(n!==categoryPage)show(n);
+  };
+}
 function renderCategories(){
   const list=$('#categoryList'),query=$('#categorySearch').value.trim().toLowerCase();
-  const opened=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.category));
+  const key=localKey('categoryDisplay'),mode=JSON.parse(localStorage.getItem(key)||'{"compact":true}');
   const groups=new Map();
   for(const i of db.items){
     const name=catOf(i);
@@ -4745,29 +4856,42 @@ function renderCategories(){
     group.dataset.category=name;
     group.style.setProperty('--category-dot',categoryColor(name));
     const count=members.length===items.length?itemCountLabel(items.length):members.length+' of '+itemCountLabel(items.length);
-    group.innerHTML=`<summary><strong><button type="button" data-action="edit" title="Edit category name and colour">${esc(name)}</button></strong><span class="muted">${count}</span>
+    group.innerHTML=`<summary><span class="categoryCaret" aria-hidden="true"></span><strong><button type="button" data-action="edit" title="Edit category name and colour">${esc(name)}</button></strong><span class="muted">${count}</span>
       <span class="categoryTools">
         <button class="btn small write" data-action="add">+ New item</button>
       </span></summary>`;
     function showMembers(){
       if(group.querySelector('.categoryMember'))return;
       members.sort((a,b)=>a.name.localeCompare(b.name));
-      group.insertAdjacentHTML('beforeend',`<div class="categoryGrid">${members.map(i=>`<div class="categoryMember">
+      group.insertAdjacentHTML('beforeend',`<div class="categoryGrid ${mode.compact?'':'detailed'}">${members.map(i=>`<div class="categoryMember">
         ${stockItemCell(i,i.name,true)}
-        <span class="muted" title="On hand" aria-label="${bal(i.id)} on hand">${bal(i.id)}</span>
+        ${mode.compact?'':`<div class="categoryFacts"><span>Catalog · ${esc(i.catalog||'—')}</span><span>Pack · ${esc(i.pack||'—')}</span><span>Par · ${i.reorder||0}</span></div>`}
+        <span class="muted" title="On hand" aria-label="${bal(i.id)} on hand">${bal(i.id)}${mode.compact?'':' on hand'}</span>
         <span class="catActions"><button type="button" class="btn small resetBtn write" data-remove="${esc(i.id)}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></span>
       </div>`).join('')}</div>`);
     }
-    group.open=opened.has(name)||!!query||(groups.size===1&&![...list.querySelectorAll('details')].some(d=>d.dataset.category===name));
+    const initiallyOpen=!!query||expandedCategories.has(name);
+    group.open=initiallyOpen;
     if(group.open)showMembers();
-    group.ontoggle=()=>{if(group.open)showMembers()};
+    let wasOpen=initiallyOpen;
+    group.ontoggle=()=>{
+      if(!group.isConnected||group.open===wasOpen)return;
+      wasOpen=group.open;
+      if(!query){
+        if(group.open)expandedCategories.add(name);
+        else expandedCategories.delete(name);
+      }
+      if(group.open)showMembers();
+      paginateCategories(list,key,mode,group);
+    };
     content.append(group);
   }
   if(!content.childNodes.length){
     list.innerHTML='<div class="emptyState">'+(query?'No matching categories or items.':'Create a category by adding its first item.')+'</div>';
   }else list.replaceChildren(content);
+  paginateCategories(list,key,mode);
 }
-$('#categorySearch').oninput=()=>{renderCategories();$('#categoryList').scrollTop=0};
+$('#categorySearch').oninput=()=>{categoryPage=1;renderCategories();$('#categoryList').scrollTop=0};
 $('#newCategory').onclick=()=>startCatalogItem('__new__');
 $('#categoryList').addEventListener('click',e=>{
   const b=e.target.closest('button')||e.target.closest('.categoryMember')?.querySelector('[data-edit]');
@@ -4873,9 +4997,7 @@ async function renameCategory(from,to,undoLog,batch){
   if(allCat===from)allCat=to;
   if($('#categoriesView.active')){
     if(from.toLowerCase().includes($('#categorySearch').value.trim().toLowerCase()))$('#categorySearch').value='';
-    for(const group of $$('#categoryList details[open]')){
-      if(group.dataset.category===from)group.dataset.category=to;
-    }
+    if(expandedCategories.delete(from))expandedCategories.add(to);
   }
   for(const select of $$('#catalogCategory,#scCategoryFilter,#scanRecentCategory')){
     if(select.value===from)select.selectedOptions[0].replaceWith(new Option(to,to,false,true));
@@ -4888,7 +5010,7 @@ async function renameCategory(from,to,undoLog,batch){
 }
 function scanCatFiltered(){const q=($('#catalogSearch')?.value||'').trim().toLowerCase(),category=$('#catalogCategory')?.value||'';return db.items.filter(i=>(!category||catOf(i)===category)&&(!q||[i.name,catOf(i),...codes(i),i.pack,SA[i.shipmentAction||'none']?.label].join(' ').toLowerCase().includes(q)))}
 function renderCat(){const panel=$('#catalogPanel');panel.classList.add('compactTable');const k=scanCatSort.key,d=scanCatSort.dir,vals={name:i=>(i.name||'').toLowerCase(),category:i=>catOf(i).toLowerCase(),shipment:i=>SA[i.shipmentAction||'none']?.label||'',catalog:i=>(i.catalog||'').toLowerCase(),pack:i=>(i.pack||'').toLowerCase(),reorder:i=>+i.reorder||0,lt:i=>+i.lt||0};let rows=scanCatFiltered().sort((a,b)=>{const x=vals[k](a),y=vals[k](b);return x<y?-d:x>y?d:0});const totalRows=rows.length,pageSize=scanCatPageSize;{const be=$('#bulkEditBtn');if(be)be.textContent=`Batch edit (${totalRows})`}$$('#scanCatHead th[data-scan-cat-sort]').forEach(th=>{const key=th.dataset.scanCatSort,label=th.textContent.replace(/[ ▲▼]$/,'');th.innerHTML=label+(key===k?` <span class="arw">${d>0?'▲':'▼'}</span>`:'')});
-  mountListing($('#cat'),rows,scanCatPage,pageSize,p=>scanCatPage=p,renderCat,i=>`<tr class="clickRow" data-edit-cat="${i.id}"><td>${stockItemCell(i,i.name)}</td><td>${categoryPill(i)}</td><td>${saPill(i.shipmentAction)}</td><td class="mono">${esc(i.catalog)}</td><td>${esc(i.pack||'')}</td><td>${i.reorder||0}</td><td>${i.lt??''}</td><td class="catActions"><button class="btn small resetBtn write" title="Remove" onclick="event.stopPropagation();removeCat('${i.id}')">✕</button></td></tr>`,`<tr><td colspan="8"><div class="emptyState">No catalog items match the current search or filter.</div></td></tr>`);
+  mountListing($('#cat'),rows,scanCatPage,pageSize,p=>scanCatPage=p,renderCat,i=>`<tr class="clickRow${catalogHighlight===i.id?' foundRow':''}" data-edit-cat="${i.id}"><td>${stockItemCell(i,i.name)}</td><td>${categoryPill(i)}</td><td>${saPill(i.shipmentAction)}</td><td class="mono">${esc(i.catalog)}</td><td>${esc(i.pack||'')}</td><td>${i.reorder||0}</td><td>${i.lt??''}</td><td class="catActions"><button class="btn small resetBtn write" title="Remove" onclick="event.stopPropagation();removeCat('${i.id}')">✕</button></td></tr>`,`<tr><td colspan="8"><div class="emptyState">No catalog items match the current search or filter.</div></td></tr>`);
 }
 let bulkColorState=null;
 function renderBulkColors(){const box=$('#bulkPresetColors');if(!box)return;box.innerHTML=ITEM_COLORS.map(c=>`<button type="button" class="presetColor ${bulkColorState===c?'active':''}" data-color="${c}" style="background:${shownColor(c)};color:${shownColor(c)}" title="${c}"></button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>setBulkColor(b.dataset.color))}
@@ -7527,7 +7649,7 @@ function guardDismiss(e){
   if($('#confirmModal.open'))return;
   const modal=$$('.modalbg.open').find(x=>dirtyDialogs.has(x));
   if(!modal)return;
-  const b=modal.querySelector('#itemClose,#catClose,#heClose,#bulkClose,#categoryBatchCancel,#scReviewCancel');
+  const b=(e.type==='click'&&e.target.closest('#stockCatalog'))||modal.querySelector('#itemClose,#catClose,#heClose,#bulkClose,#categoryBatchCancel,#scReviewCancel');
   if(!b||!(e.key==='Escape'||e.target===modal||e.target.closest('button')===b||e.target.closest('#winClose')))return;
   e.preventDefault();e.stopImmediatePropagation();
   const close=e.target.closest('#winClose')||b;

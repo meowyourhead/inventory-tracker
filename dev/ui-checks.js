@@ -470,7 +470,8 @@ const groups = {
       $('#rightViewTabs [data-right-view=catalogView]').click();
       check(out,'Catalog focuses its search field',document.activeElement===$('#catalogSearch'));
       $('#rightViewTabs [data-right-view=categoriesView]').click();
-      await tick();
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      check(out,'Categories start collapsed with display options',!$('#categoryList details[open]')&&!!$('#categoryPager .displayButton'));
       $('#categorySearch').value='Alpha';
       $('#categorySearch').dispatchEvent(new Event('input'));
       check(out,'Item search shows matching items and full category size',document.querySelectorAll('#categoryList .categoryMember').length===1&&$('#categoryList summary').textContent.includes('1 of 2 items'));
@@ -829,7 +830,8 @@ const groups = {
       reindex();stockLayout='classic';openItem('sample');
       const meta=$('#entryList .lotMeta');
       check(out,'Collapsed entry includes date and user',meta.textContent.includes(fmt(today()))&&meta.textContent.includes('Robin'));
-      check(out,'No expiry is not shown as year 9999',!$('#mExpMeta').textContent.includes('9999')&&$('.lotIdentity + .lotExpiry').textContent.includes('No expiry'));
+      check(out,'Stock heading omits expiry and shipment task',!$('#mExpMeta')&&!$('#mSub').textContent.includes('No verification'));
+      check(out,'No expiry is not shown as year 9999',$('.lotIdentity + .lotExpiry').textContent.includes('No expiry'));
       check(out,'Classic shows divided remaining fraction',$('.lotTrack i').style.width==='60%'&&getComputedStyle($('.lotTrack')).maskImage!=='none');
       check(out,'Receipt date copies the displayed value',meta.querySelector('[data-copy]').dataset.copy===fmt(today())&&!$('.lotExpiry [data-copy]'));
       check(out,'Lot copy icon is visible on collapsed header',$('.lotIdentity [data-copy]').dataset.copy==='Lot 1'&&!$('.entry .details [data-copy]'));
@@ -842,8 +844,7 @@ const groups = {
         $('.entry.open .lotTrack i').style.width==='60%'&&getComputedStyle($('.lotTrack')).maskImage!=='none'&&$('.stockRing strong').textContent==='6');
       receipt.qty=25;receipt.exp='2099-04-01';reindex();stockLayout='classic';renderItem();
       check(out,'Large receipts divide by actual units',getComputedStyle($('.lotTrack')).getPropertyValue('--step').trim()==='4%');
-      check(out,'Expiry copies displayed date',$('#mExpMeta').textContent.startsWith('Exp:')&&
-        $('.lotExpiry [data-copy]').dataset.copy===fmt(receipt.exp)&&$('#mExpMeta [data-copy]').dataset.copy===fmt(receipt.exp));
+      check(out,'Expiry copies displayed date',$('.lotExpiry [data-copy]').dataset.copy===fmt(receipt.exp));
       check(out,'No arrival tags for one shipment',!$('#entryList .arrivalTag'));
       db.transactions.push({...receipt,id:'second',lot:'Lot 2',date:'2001-01-01',exp:'2099-10-01'});reindex();renderItem();
       check(out,'Receipt date determines first and last arrivals',
@@ -860,6 +861,9 @@ const groups = {
       check(out,'Overview expiry sorting preserves arrival labels',!!$('#entryList > [data-entry-id=receipt]:first-child + .arrivalTag.last'));
       toggle.click();
       check(out,'Collapse all closes both shipments',!$('#entryList .entry.open')&&toggle.getAttribute('aria-expanded')==='false');
+      $('#stockCatalog').click();
+      await tick();
+      check(out,'Stock shortcut reveals the exact catalog row',$('#catalogView.active')&&$('#cat .foundRow')?.dataset.editCat==='sample'&&!$('#itemModal.open'));
     } finally {
       closeItemModal();({db,stockLayout}=saved);render();
     }

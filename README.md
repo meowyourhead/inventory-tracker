@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.27** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.28** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -140,7 +140,7 @@ replacement with the public build does not carry over personal embedded fonts.
   to find it in that view. Switching tabs returns to local search.
 - History has searchable date, action, category, item and user filters.
   **Custom date range** includes both selected dates. Choose **Newest
-  first** or **Oldest first** to change the order. In History and Catalog,
+  first** or **Oldest first** to change the order. In History, Catalog and Categories,
   the page icon next to the page number opens **Detailed rows**, **Compact
   view** and **Continuous scrolling**. Each view remembers its own choices.
 - Settings groups controls under **General**, **Appearance**, **Data &
@@ -154,6 +154,8 @@ replacement with the public build does not carry over personal embedded fonts.
   item, including exact matches. Use a new adjustment to correct stock.
   For older counts, only items with identifiable count adjustment entries
   can be protected retroactively.
+- Select **Catalog** beside a stock card's title to clear Catalog filters
+  and briefly highlight that item on the correct page.
 - Choose **Overview** on a stock card to see total stock on hand, including
   expired units, broken down by expiry and compared with the par level.
   Each bar shows how much of the original receipt remains. **Classic** uses
@@ -194,8 +196,8 @@ replacement with the public build does not carry over personal embedded fonts.
   write access to the files can change the data or reset these restrictions.
 - **Settings → General → Scan/Catalog → Show History tab** enables the optional scan
   history on this device. The main History tab is always available.
-- **Scan/Catalog → Categories** groups items by category. Find a category
-  by name, item or catalog number. Expand it to open stock cards, edit items,
+- **Scan/Catalog → Categories** starts with groups collapsed. Search by
+  category, item or catalog number to expand matches. Expand a group to open stock cards, edit items,
   or click the category name to change its name or colour. **New category** starts with its first
   item. The Dashboard **⋯** menu links here. Renaming updates all items in the
   category. The dialog shows the affected count. Use **Undo** or the
