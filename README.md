@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.26** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.27** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -183,7 +183,9 @@ replacement with the public build does not carry over personal embedded fonts.
   including counts hidden by filters.
 - **Settings → Admin access** provides a 15-minute password session. Enable
   editing to change the initial password, register the current Windows
-  account, remove accounts or select restricted settings. Registered users
+  account, remove accounts or select restricted settings. Under **Admin accounts**,
+  enter a domain (or the local PC name) and a Windows username to add another
+  user. Windows must be able to resolve the account. Registered users
   are recognized by Windows SID on launch. Sign out to use standard access
   for the rest of the session. Themes and display preferences stay available.
   Keep `inventory.access.json` alongside the inventory when moving it.
@@ -351,8 +353,8 @@ replacement with the public build does not carry over personal embedded fonts.
 - Dashboard chart toggles and their saved per-chart flags were removed; all four
   dashboard charts and all six Charts-tab charts are always shown and kept up
   to date. Global data scope applies to Dashboard
-  history, Scan history, usage and stock-level charts; in-stock items remain
-  visible.
+  history, Scan history, usage and stock-level charts. Dashboard categories
+  include all catalog items, even those with zero stock.
 - Open or change the backup folder under **Automatic backups** in Settings.
 - JSON backup and restore with native Windows file dialogs.
 - XLSM/XLSX restoration with preview, merge/replace modes, validation and an

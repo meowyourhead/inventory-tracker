@@ -14,7 +14,8 @@ use windows_sys::Win32::{
             BCryptDeriveKeyPBKDF2, BCryptGenRandom, BCRYPT_HMAC_SHA256_ALG_HANDLE,
             BCRYPT_USE_SYSTEM_PREFERRED_RNG,
         },
-        GetLengthSid, GetTokenInformation, TokenUser, TOKEN_USER,
+        GetLengthSid, GetTokenInformation, LookupAccountNameW, SidTypeUser, TokenUser,
+        SECURITY_MAX_SID_SIZE, TOKEN_USER,
     },
     System::WindowsProgramming::GetUserNameW,
 };
@@ -49,6 +50,57 @@ impl Default for Policy {
 struct Account {
     name: String,
     sid: Vec<u8>,
+}
+
+fn resolve_user(domain: &str, username: &str) -> Result<Account, String> {
+    let (domain, username) = (domain.trim(), username.trim());
+    if [domain, username].iter().any(|part| {
+        part.is_empty()
+            || part.encode_utf16().count() > 256
+            || part.contains(['\\', '/', '@'])
+            || part.chars().any(char::is_control)
+    }) {
+        return Err("Enter the domain and Windows username in separate fields.".into());
+    }
+    let name = format!("{domain}\\{username}");
+    let wide: Vec<u16> = name.encode_utf16().chain([0]).collect();
+    let mut sid = [0u32; (SECURITY_MAX_SID_SIZE as usize).div_ceil(4)];
+    let mut sid_len = size_of_val(&sid) as u32;
+    let mut authority = [0u16; 257];
+    let mut len = authority.len() as u32;
+    let mut kind = 0;
+    // SAFETY: the name is terminated and the aligned SID and domain buffers
+    // are sized in bytes and UTF-16 characters respectively.
+    let ok = unsafe {
+        LookupAccountNameW(
+            std::ptr::null(),
+            wide.as_ptr(),
+            sid.as_mut_ptr().cast(),
+            &mut sid_len,
+            authority.as_mut_ptr(),
+            &mut len,
+            &mut kind,
+        )
+    };
+    if ok == 0 {
+        return Err(
+            "Windows could not verify this user. Check the domain, username and domain connection."
+                .into(),
+        );
+    }
+    if kind != SidTypeUser || username.ends_with('$') {
+        return Err("Choose an individual Windows user, not a group or computer.".into());
+    }
+    // SAFETY: successful lookup initialized a valid SID in the aligned buffer.
+    let actual_len = unsafe { GetLengthSid(sid.as_mut_ptr().cast()) };
+    Ok(Account {
+        name,
+        sid: sid
+            .iter()
+            .flat_map(|word| word.to_ne_bytes())
+            .take(actual_len as usize)
+            .collect(),
+    })
 }
 fn identity() -> Option<Account> {
     static USER: OnceLock<Option<Account>> = OnceLock::new();
@@ -239,7 +291,20 @@ impl Access {
                     return Err("Enable editing to manage access".into());
                 }
                 match action {
-                    "add" if !p.registered(&user) => p.accounts.push(user.clone()),
+                    "add" | "addWindows" => {
+                        let account = if action == "add" {
+                            user.clone()
+                        } else {
+                            resolve_user(
+                                input["domain"].as_str().unwrap_or_default(),
+                                input["username"].as_str().unwrap_or_default(),
+                            )?
+                        };
+                        if p.registered(&account) {
+                            return Err("This Windows account is already an admin.".into());
+                        }
+                        p.accounts.push(account);
+                    }
                     "remove" => {
                         let sid: Vec<u8> = serde_json::from_value(input["sid"].clone())
                             .map_err(|_| "Invalid account")?;
@@ -298,6 +363,31 @@ impl Access {
         }))
     }
 }
+#[test]
+fn named_windows_admin() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("inventory.access.json");
+    let access = Access::default();
+    let domain = std::env::var("USERDOMAIN").unwrap();
+    let account = identity().unwrap();
+    let add = json!({"action":"addWindows","domain":domain,"username":account.name});
+    assert!(access.handle(&path, || true, add.clone()).is_err());
+    access.0.lock().unwrap().login = Some((INITIAL, Instant::now()));
+    assert!(access.handle(&path, || false, add.clone()).is_err());
+    assert!(resolve_user("", "abc").is_err());
+    assert!(resolve_user(&domain, "abc\\other").is_err());
+    let state = access.handle(&path, || true, add.clone()).unwrap();
+    assert_eq!(state["accounts"][0]["sid"], json!(account.sid));
+    assert_eq!(
+        state["accounts"][0]["name"],
+        format!("{domain}\\{}", account.name)
+    );
+    assert!(access.handle(&path, || true, add).is_err());
+    assert!(access
+        .handle(&path, || true, json!({"action":"add"}))
+        .is_err());
+}
+
 #[test]
 fn admin_session_and_windows_registration() {
     let dir = tempfile::tempdir().unwrap();

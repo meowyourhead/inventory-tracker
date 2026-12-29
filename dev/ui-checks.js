@@ -830,7 +830,8 @@ const groups = {
       const meta=$('#entryList .lotMeta');
       check(out,'Collapsed entry includes date and user',meta.textContent.includes(fmt(today()))&&meta.textContent.includes('Robin'));
       check(out,'No expiry is not shown as year 9999',!$('#mExpMeta').textContent.includes('9999')&&$('.lotIdentity + .lotExpiry').textContent.includes('No expiry'));
-      check(out,'Classic shows remaining fraction',$('.lotTrack i').style.width==='60%'&&getComputedStyle($('.lotTrack')).maskImage==='none');
+      check(out,'Classic shows divided remaining fraction',$('.lotTrack i').style.width==='60%'&&getComputedStyle($('.lotTrack')).maskImage!=='none');
+      check(out,'Receipt date copies the displayed value',meta.querySelector('[data-copy]').dataset.copy===fmt(today())&&!$('.lotExpiry [data-copy]'));
       check(out,'Lot copy icon is visible on collapsed header',$('.lotIdentity [data-copy]').dataset.copy==='Lot 1'&&!$('.entry .details [data-copy]'));
       $('.stockLotToggle').click();
       check(out,'Login stays in the lot header only',!!$('.entry.open .lotMeta .lotMovement.in')&&!$('.entry.open .details .lotMovement.in'));
@@ -839,6 +840,26 @@ const groups = {
       stockLayout='overview';renderItem();
       check(out,'Overview retains the open receipt, segmented bar and summary',
         $('.entry.open .lotTrack i').style.width==='60%'&&getComputedStyle($('.lotTrack')).maskImage!=='none'&&$('.stockRing strong').textContent==='6');
+      receipt.qty=25;receipt.exp='2099-04-01';reindex();stockLayout='classic';renderItem();
+      check(out,'Large receipts divide by actual units',getComputedStyle($('.lotTrack')).getPropertyValue('--step').trim()==='4%');
+      check(out,'Expiry copies displayed date',$('#mExpMeta').textContent.startsWith('Exp:')&&
+        $('.lotExpiry [data-copy]').dataset.copy===fmt(receipt.exp)&&$('#mExpMeta [data-copy]').dataset.copy===fmt(receipt.exp));
+      check(out,'No arrival tags for one shipment',!$('#entryList .arrivalTag'));
+      db.transactions.push({...receipt,id:'second',lot:'Lot 2',date:'2001-01-01',exp:'2099-10-01'});reindex();renderItem();
+      check(out,'Receipt date determines first and last arrivals',
+        !!$('#entryList > .arrivalTag.first + [data-entry-id=second]')&&!!$('#entryList > [data-entry-id=receipt] + .arrivalTag.last'));
+      const sameDay=[{date:today(),ts:10},{date:today(),ts:5}];
+      check(out,'Same day uses recorded time',shipmentOrder(sameDay).get(sameDay[0])==='last');
+      check(out,'No guessed order for tied receipts',shipmentOrder([{date:today()},{date:today()}]).size===0);
+      const toggle=$('#shipmentToggle');
+      check(out,'Mixed shipments offer expand all',toggle.textContent.trim()==='Expand all');
+      toggle.click();
+      check(out,'Expand all opens both shipments',$$('#entryList .entry.open .stockLotToggle[aria-expanded=true]').length===2);
+      stockLayout='overview';renderItem();
+      check(out,'Overview retains collapse all',toggle.textContent.trim()==='Collapse all');
+      check(out,'Overview expiry sorting preserves arrival labels',!!$('#entryList > [data-entry-id=receipt]:first-child + .arrivalTag.last'));
+      toggle.click();
+      check(out,'Collapse all closes both shipments',!$('#entryList .entry.open')&&toggle.getAttribute('aria-expanded')==='false');
     } finally {
       closeItemModal();({db,stockLayout}=saved);render();
     }
@@ -973,6 +994,16 @@ const groups = {
       };
       $('#scPrintForm button[type=submit]').click();
       check(out,'Dashboard print keeps bars view and filter',printed&&prefs.catView==='bars'&&$('#dashSearch').value==='Alpha');
+      const scope=prefs.dataScope;
+      try{
+        prefs.dataScope='6m';
+        db.items.push({id:'new',name:'New',category:'Tests'},{id:'old',name:'Old',category:'Tests'});
+        db.transactions.push({id:'r',type:'in',qty:1,itemId:'old',date:'2001-01-01'},
+          {id:'w',type:'out',qty:1,itemId:'old',entryId:'r',date:'2001-01-02'});
+        reindex();
+        check(out,'Category includes new and depleted items outside date range',
+          ['card','table','bars','trends'].every(layout=>itemsView('Tests','',layout).filter(i=>!bal(i.id)).length===2));
+      }finally{prefs.dataScope=scope}
     }finally{
       if($('#scPrintModal.open'))closeScPrint();
       window.print=saved.print;db=saved.db;reindex();prefs.catView=saved.view;prefs.catFilter=saved.filter;$('#dashSearch').value=saved.query;render();

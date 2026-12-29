@@ -1150,6 +1150,10 @@ html[data-mode=dark] #itemModal{--no-expiry:#81bcff}
 #itemModal .hd .grow{display:none}
 #itemModal .stockEntries,#itemModal .paneWrap{min-width:0}
 #stockLayout button{font-size:12px}
+#shipmentToggle{white-space:nowrap;justify-content:center;min-width:112px}
+#shipmentToggle[hidden]{display:none}
+#shipmentToggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+#shipmentToggle[aria-expanded=true] svg{transform:rotate(180deg)}
 #itemModal.overview #mExpMeta{display:none}
 #itemModal .modalbody{grid-template-columns:minmax(0,1.36fr) minmax(310px,1fr);align-items:start}
 #itemModal .paneWrap{position:sticky;top:14px;min-height:0}
@@ -1184,9 +1188,19 @@ html[data-family=genshin] button[data-copy],html[data-family=genshin] button[dat
 .lotMeta span{overflow-wrap:anywhere}
 .lotExpiry{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:1.35;color:var(--ink)}
 .lotExpiry .stockDot{width:7px;height:7px}
-.lotTrack{grid-column:2/-1;height:6px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,transparent);margin-top:3px}
+.arrivalTag{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;line-height:1.35;font-weight:650;padding:2px 7px;border-radius:5px;color:var(--ink);background:color-mix(in srgb,var(--arrival) 11%,var(--card));border:1px solid color-mix(in srgb,var(--arrival) 36%,var(--card))}
+#entryList .arrivalTag{display:flex;width:fit-content;margin-inline:auto;padding:3px 9px}
+.arrivalTag.first{--arrival:var(--muted);border-radius:6px 6px 0 0;border-bottom:0}
+.arrivalTag.last{--arrival:var(--accent);border-radius:0 0 6px 6px;border-top:0;margin-bottom:8px}
+#entryList .entry:has(+ .arrivalTag.last){margin-bottom:0}
+.arrivalTag::before{content:'';width:5px;height:5px;border-radius:50%;border:1px solid var(--arrival)}
+.arrivalTag.last::before{background:var(--arrival)}
+.lotTrack{grid-column:2/-1;height:8px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--ink) 15%,transparent);margin-top:3px}
+.lotTrack.units{mask:repeating-linear-gradient(to right,#000 0 calc(var(--step) - min(2px,var(--step)*.25)),transparent 0 var(--step))}
+.lotMovement .receiptDate{display:inline-flex;align-items:center;gap:2px;flex:none}
+#itemModal :is(.lotExpiry,.receiptDate,#mExpMeta) [data-copy]{width:18px;height:18px}
 .lotTrack i{display:block;height:100%;background:var(--lot-fill);border-radius:inherit}
-.overview .lotTrack{height:10px;border-radius:2px;mask:linear-gradient(90deg,#000 calc(100% - 2px),transparent 0) 0 0 / var(--step) 100% repeat-x}
+.overview .lotTrack{height:10px;border-radius:2px}
 .overview .lotTrack i{background:var(--dot);border-radius:0}
 #entryList .details{padding:3px 12px 6px}
 .lotMovement{display:flex;min-width:0;white-space:nowrap;align-items:center;gap:6px;padding:4px 0;font-size:11.5px;font-variant-numeric:tabular-nums;--direction:#057349}
@@ -2561,6 +2575,10 @@ html[data-family=zzz] .searchWrap .inlineClearWrap{display:flex;align-items:cent
 #adminManage>.settingsLine{margin-top:10px}
 #adminCard #adminChange{flex-wrap:wrap}
 #adminCard #adminChange input{flex:1 1 175px}
+#adminCard #adminWindows{flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+#adminWindows label{display:grid;gap:5px;flex:1 1 145px;min-width:0;margin:0;font-size:12px}
+#adminCard #adminWindows input{width:100%;margin:0;flex:none}
+#adminWindows button{height:32px}
 #adminCard form input{flex:1;min-width:0;height:32px;padding:0 10px}
 #adminCard .btn{flex:none}
 #adminCard .settingsLine h3{margin:0}
@@ -2685,6 +2703,24 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
   html[data-family=stardew] nav button::before{content:'';width:24px;height:24px;flex:none;background:var(--sprite) center/contain no-repeat;image-rendering:pixelated}
   html[data-family=stardew] nav button:is(.active,:hover){background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 3px #f59736,0 2px var(--rim)}
   html[data-family=stardew] nav button.active{transform:translateX(5px)}
+  html[data-family=stardew] #settingsTabs{gap:6px;border:0;margin-bottom:14px;padding:2px}
+  html[data-family=stardew] #settingsTabs button{
+    color:var(--ink);background:var(--paper);border:2px solid var(--rim);border-radius:4px;
+    padding:8px 14px;font-weight:700;box-shadow:inset 0 -3px #edaf63,0 2px #59220e60
+  }
+  html[data-family=stardew][data-mode=light] #settingsTabs button:hover{background:#ffcb71}
+  html[data-family=stardew][data-mode=light] #settingsTabs button[aria-selected=true]{
+    background:#74300f;color:#fff5cc;box-shadow:inset 0 0 0 2px #ffb64c,0 2px var(--rim)
+  }
+  html[data-family=stardew][data-mode=light] #settingsTabs button:focus-visible{outline:3px solid #143858;outline-offset:1px}
+  html[data-family=stardew][data-mode=dark] #settingsTabs button{
+    border-color:#d99460;box-shadow:inset 0 -3px #643d46,0 2px var(--rim)
+  }
+  html[data-family=stardew][data-mode=dark] #settingsTabs button:hover{background:#694052;border-color:#ffcd82}
+  html[data-family=stardew][data-mode=dark] #settingsTabs button[aria-selected=true]{
+    background:#ffbf59;color:#421c12;border-color:#ffde94;box-shadow:inset 0 0 0 2px #b95a22,0 2px var(--rim)
+  }
+  html[data-family=stardew][data-mode=dark] #settingsTabs button:focus-visible{outline:3px solid #fff5cc;outline-offset:1px}
   html[data-family=stardew] #main .top{border-top:0;padding-left:12px;border-radius:0 0 0 5px}
   html[data-family=stardew] #main .brandtext{font:24px/1 Jersey,sans-serif;color:var(--ink)}
   html[data-family=stardew] :is(.card,.modal,.findMenu,.colPick,.toast,.card.item){background:var(--card);border:2px solid var(--rim);border-radius:5px;box-shadow:var(--frame)}
@@ -2978,7 +3014,7 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
 
           </div>
           <div class="card settingsCard scopeCard">
-            <h3 class="helpTitle">Global data scope <button type="button" class="helpDot" data-help="Filters app history and usage. In-stock items always remain visible." aria-expanded="false">?</button></h3>
+            <h3 class="helpTitle">Global data scope <button type="button" class="helpDot" data-help="Filters history and usage. All catalog items remain visible on the Dashboard, including those with zero stock." aria-expanded="false">?</button></h3>
             <div class="scopeBody"><div id="scopeChooser" class="scopeChooser"><button data-scope="all">All time</button><button data-scope="6m">Past 6 months</button><button data-scope="1y">Past year</button><button data-scope="custom">Custom range</button></div><div id="scopeDates" class="scopeDates"><div><label>From</label><input id="scopeFrom" type="date"></div><div><label>To</label><input id="scopeTo" type="date"></div></div></div>
           </div>
         </div>
@@ -2992,7 +3028,14 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
             </form>
             <div id="adminManage" hidden>
               <div class="settingsLine"><button class="btn small write" id="adminAdd">Add this Windows account</button></div>
-              <details class="settingsMore"><summary>Admin accounts</summary><div id="adminAccounts"></div></details>
+              <details class="settingsMore" id="windowsAccounts"><summary>Admin accounts</summary>
+                <form id="adminWindows" autocomplete="off">
+                  <label>Domain or PC name<input id="adminDomain" placeholder="e.g. LAB" required maxlength="256" spellcheck="false"></label>
+                  <label>Windows username<input id="adminUsername" placeholder="e.g. jsmith" required maxlength="256" spellcheck="false"></label>
+                  <button type="submit" class="btn small primary write">Add admin</button>
+                </form>
+                <div id="adminAccounts"></div>
+              </details>
               <details class="settingsMore"><summary>Restricted settings</summary>
                 <div class="settingsNote">Only admins can change checked settings. Appearance stays available to everyone.</div>
                 <div id="accessLocks"></div>
@@ -3036,6 +3079,9 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
         <button type="button" data-layout="classic">Classic</button>
         <button type="button" data-layout="overview" title="See stock by expiry and lot">Overview</button>
       </div>
+      <button type="button" id="shipmentToggle" class="btn small" aria-controls="entryList" aria-expanded="false" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 6 5 6-5M4 10l6 5 6-5"/></svg><span>Expand all</span>
+      </button>
       <label class="switch"><input id="showRemoved" type="checkbox"><span class="track"></span><span class="swLbl">History</span></label>
       <button class="btn quiet small" id="itemClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="modalbody">
@@ -3439,14 +3485,14 @@ function txYears(){const ys=new Set();db.transactions.forEach(t=>{if(t.date)ys.a
 let _idx=null;
 function reindex(){
   const byId=new Map();for(const i of db.items)byId.set(i.id,i);
-  const entMap=new Map(),outByEntry=new Map(),balM=new Map(),expM=new Map(),lastOutItem=new Map(),lastOutEntry=new Map(),txArr=new Map(),balArr=new Map();
+  const entMap=new Map(),outByEntry=new Map(),balM=new Map(),expM=new Map(),lastOutEntry=new Map(),txArr=new Map(),balArr=new Map();
   for(const t of db.transactions){
     if(!t||t.undone)continue;
     if(t.type==='in'){let a=entMap.get(t.itemId);if(!a){a=[];entMap.set(t.itemId,a)}a.push({...t,left:t.qty})}
     else if(t.type==='out'){
       const a=entMap.get(t.itemId);if(a)for(const e of a)if(e.id===t.entryId){e.left-=t.qty;break}
       let o=outByEntry.get(t.entryId);if(!o){o=[];outByEntry.set(t.entryId,o)}o.push({date:t.date,qty:t.qty,by:t.by,remarks:t.remarks});
-      if(t.date){let d=lastOutItem.get(t.itemId);if(d===undefined||t.date>d)lastOutItem.set(t.itemId,t.date);let de=lastOutEntry.get(t.entryId);if(de===undefined||t.date>de)lastOutEntry.set(t.entryId,t.date)}
+      if(t.date){let de=lastOutEntry.get(t.entryId);if(de===undefined||t.date>de)lastOutEntry.set(t.entryId,t.date)}
       if(t.date){let x=txArr.get(t.itemId);if(!x){x=[];txArr.set(t.itemId,x)}x.push({d:t.date,q:Number(t.qty)||0})} // undated outs never counted (new Date(undefined)>=c is false)
     }
     if(t.date){let x=balArr.get(t.itemId);if(!x){x=[];balArr.set(t.itemId,x)}x.push({d:t.date,q:(t.type==='in'?1:-1)*(Number(t.qty)||0)})}
@@ -3461,7 +3507,7 @@ function reindex(){
   }
   for(const[id,x]of txArr){x.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let s=0;const p=[];for(const e of x){s+=e.q;p.push(s)}txArr.set(id,{d:x.map(e=>e.d),p})}
   for(const[id,x]of balArr){x.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let s=0;const p=[];for(const e of x){s+=e.q;p.push(s)}balArr.set(id,{d:x.map(e=>e.d),p})}
-  _idx={undo:stockUndoIndex(),byId,entSorted,balM,expM,lastOutItem,lastOutEntry,outByEntry,txArr,balArr};
+  _idx={undo:stockUndoIndex(),byId,entSorted,balM,expM,lastOutEntry,outByEntry,txArr,balArr};
 }
 function ensureIdx(){if(!_idx)reindex()}
 function item(id){ensureIdx();return _idx.byId.get(id)}
@@ -3498,10 +3544,7 @@ function usedInMonths(id,m){ensureIdx();const o=_idx.txArr.get(id);if(!o)return 
  let i=_lb(o.d,lo),j=hi?_ub(o.d,hi):o.d.length;if(j<=i)return 0;return o.p[j-1]-(i?o.p[i-1]:0)}
 function itemCountLabel(n){return `${n} item${n===1?'':'s'}`}
 function distinctCategories(){const s=new Set();db.items.forEach(i=>s.add(catOf(i)));return [...s].sort((a,b)=>a.localeCompare(b))}
-/* ===== v7.9 scope on live stock: in-stock always shown; finished hide when last log-out is out of scope ===== */
-function lastOutDateItem(id){ensureIdx();const d=_idx.lastOutItem.get(id);return d===undefined?null:d}
 function lastOutDateEntry(eid){ensureIdx();const d=_idx.lastOutEntry.get(eid);return d===undefined?null:d}
-function itemInScope(i){if(prefs.dataScope==='all')return true;if(bal(i.id)>0)return true;const d=lastOutDateItem(i.id);return d?inScope(d):false}
 function entryInScope(e){if(e.left>0)return true;if(prefs.dataScope==='all')return true;const d=lastOutDateEntry(e.id);return d?inScope(d):false}
 let _loadingDepth=0,_loadingShowT=null;
 function beginLoading(){_loadingDepth++;if(_loadingDepth===1){document.body.classList.add('isBusy');clearTimeout(_loadingShowT);_loadingShowT=setTimeout(()=>{if(_loadingDepth>0)$('#loadingBar').classList.add('show')},150)}}
@@ -3588,7 +3631,6 @@ function itemsView(cat,qArg,layout=prefs.catView){
   let rows=db.items.slice();
   const catFilter=cat===undefined?prefs.catFilter:cat;
   if(catFilter)rows=rows.filter(i=>catOf(i)===catFilter);
-  rows=rows.filter(itemInScope);
   const q=qArg===undefined?($('#dashSearch')?$('#dashSearch').value.trim().toLowerCase():''):String(qArg||'').trim().toLowerCase();
   if(q)rows=rows.filter(i=>[i.name,catOf(i),...codes(i)].join(' ').toLowerCase().includes(q));
   const sk=prefs.catSort.key,dir=prefs.catSort.dir;
@@ -3784,7 +3826,7 @@ function renderStockBars(el,rows){
   // Keep the category scale stable while narrowing the search.
   for(const i of db.items){
     const group=groups.get(catOf(i));
-    if(group&&itemInScope(i))group.max=Math.max(group.max,bal(i.id));
+    if(group)group.max=Math.max(group.max,bal(i.id));
   }
   el.innerHTML=Array.from(groups,([category,{items,max}])=>{
     const names=new Map();
@@ -4246,12 +4288,27 @@ function stockSummaryHTML(it){
     <div class="stockBreakdown">${keys.join('')}<div class="stockPar"><span>Par level ${par?fmtNum(par):'—'}</span><span class="pill ${isLow(it)?'bad':'good'}">${status}</span></div></div>
   </div><div class="stockLotTitle"><b>Stock by lot</b><span class="stockCaption">Earliest expiry first</span></div>`;
 }
+function shipmentOrder(rows){
+  const dated=rows.filter(e=>e.date);
+  const marks=new Map();
+  if(dated.length<2)return marks;
+  // Use the receipt date even for backdated entries. Never infer order from expiry.
+  const missingTime=new Set(dated.filter(e=>!Number.isFinite(e.ts)).map(e=>e.date));
+  const compare=(l,r)=>l.date.localeCompare(r.date)||(missingTime.has(l.date)?0:l.ts-r.ts);
+  dated.sort(compare);
+  const first=dated[0],last=dated.at(-1);
+  if(compare(first,last)===0)return marks;
+  for(const e of dated){
+    if(!compare(e,first))marks.set(e,'first');
+    if(!compare(e,last))marks.set(e,'last');
+  }
+  return marks;
+}
 function lotHeaderHTML(en,color,open){
   const band=stockBand(en);
-  const expiry=band>=3?stockBands[band][0]:(band===0?'Expired ':'Expires ')+fmt(en.exp);
+  const expiry=band>=3?stockBands[band][0]:(band===0?'Expired ':'Exp: ')+fmt(en.exp)+copyControl(fmt(en.exp));
   const pct=en.qty>0?Math.min(100,Math.max(0,100*en.left/en.qty)):0;
-  // A segment represents one unit for small receipts. Larger ones use ten equal divisions.
-  const segments=Number.isInteger(en.qty)&&en.qty>0&&en.qty<=20?en.qty:10;
+  const segments=Number.isSafeInteger(en.qty)&&en.qty>1?en.qty:1;
   const remaining=fmtNum(en.left),received=fmtNum(en.qty);
   return `<div class="stockLotHeader"
       style="--dot:${stockBands[band][1]};--lot-fill:${color};--step:${100/segments}%">
@@ -4263,17 +4320,34 @@ function lotHeaderHTML(en,color,open){
     <span class="lotMeta">
       ${lotMovementHTML(en,true)}
     </span>
-    <span class="lotTrack" title="${remaining} left of ${received} received · ${fmtNum(en.qty-en.left)} used"><i style="width:${pct}%"></i></span>
+    <span class="lotTrack${segments>1?' units':''}" title="${remaining} left of ${received} received · ${fmtNum(en.qty-en.left)} used"><i style="width:${pct}%"></i></span>
   </div>`;
 }
 function lotMovementHTML(row,incoming){
   return `<span class="lotMovement ${incoming?'in':'out'}">
     <b>${incoming?'↘ Log in':'↗ Log out'}</b>
-    <span title="${fmt(row.date)} · ${esc(row.by||'Unknown')}">${fmt(row.date)} · ${esc(row.by||'Unknown')}</span>
+    ${incoming?`<span class="receiptDate">${fmt(row.date)}${row.date?copyControl(fmt(row.date)):''}</span>`:''}
+    <span title="${fmt(row.date)} · ${esc(row.by||'Unknown')}">${incoming?'':fmt(row.date)+' '}· ${esc(row.by||'Unknown')}</span>
     <strong>${incoming?'+':'−'}${fmtNum(row.qty)}</strong>
     ${row.remarks?`<small title="${esc(row.remarks)}" aria-label="${esc(row.remarks)}">${incoming?'ⓘ':esc(row.remarks)}</small>`:''}
   </span>`;
 }
+function syncShipmentToggle(){
+  const button=$('#shipmentToggle'),list=$('#entryList');
+  const expanded=!!list.querySelector('.entry')&&!list.querySelector('.entry:not(.open)');
+  button.hidden=!list.querySelector('.entry');
+  button.setAttribute('aria-expanded',String(expanded));
+  button.querySelector('span').textContent=expanded?'Collapse all':'Expand all';
+  button.title=expanded?'Collapse all shipments':'Expand all shipments';
+}
+$('#shipmentToggle').onclick=()=>{
+  const expand=$('#shipmentToggle').getAttribute('aria-expanded')!=='true';
+  for(const entry of $$('#entryList .entry')){
+    entry.classList.toggle('open',expand);
+    entry.querySelector('.stockLotToggle').setAttribute('aria-expanded',String(expand));
+  }
+  syncShipmentToggle();
+};
 function renderItem(){
   let all=$('#showRemoved').checked,a=entries(sel,all).filter(entryInScope),i=item(sel);if(!i)return;
   const overview=stockLayout==='overview';
@@ -4291,20 +4365,24 @@ function renderItem(){
   $('#mTitle').textContent=i.name;
   $('#mSub').innerHTML=`${overview?'':bal(i.id)+' remaining · '}${usable(i.id)<bal(i.id)?usable(i.id)+' usable · ':''}${esc(catOf(i))} · ${esc(i.catalog||'no catalog no.')} ${copyControl(i.catalog)} &nbsp; ${saPill(i.shipmentAction)}`;
   const dated=entries(sel).filter(e=>stockBand(e)<3).sort((l,r)=>l.exp.localeCompare(r.exp));
-  const expiryLabel=e=>`<b>${fmt(e.exp)}</b> (${esc(e.lot||'—')})`;
+  const expiryLabel=e=>`<b>${fmt(e.exp)}</b>${copyControl(fmt(e.exp))} (${esc(e.lot||'—')})`;
   $('#mExpMeta').innerHTML=dated.length>1?
     `Earliest exp: ${expiryLabel(dated[0])} · Latest exp: ${expiryLabel(dated.at(-1))}`:
-    dated.length?`Expires ${expiryLabel(dated[0])}`:'';
+    dated.length?`Exp: ${expiryLabel(dated[0])}`:'';
   const list=$('#entryList'),color=itemColor(i.id);
+  const arrivals=shipmentOrder(a);
   const expanded=new Set([...list.querySelectorAll('.entry.open')].map(el=>el.dataset.entryId));
   list.innerHTML=a.map(e=>{
     const open=expanded.has(e.id);
     const quick=e.left>0?`<button class="btn quickEntry write" data-entry="${esc(e.id)}" type="button" aria-label="Log out one from ${esc(e.lot)}" title="Log out one">−1</button>`:'';
-    return `<div class="entry${open?' open':''}" data-entry-id="${esc(e.id)}">
+    const arrival=arrivals.get(e);
+    const tag=arrival?`<span class="arrivalTag ${arrival}" title="Among shipments shown, by receipt date and then log-in time">Arrived ${arrival}</span>`:'';
+    return `${arrival==='first'?tag:''}<div class="entry${open?' open':''}" data-entry-id="${esc(e.id)}">
       <div class="entryhead">${lotHeaderHTML(e,color,open)}${quick}</div>
       <div class="details">${outs(e.id).map(o=>lotMovementHTML(o,false)).join('')||'<small class="muted">No withdrawals</small>'}</div>
-    </div>`;
+    </div>${arrival==='last'?tag:''}`;
   }).join('')||'<div class="emptyState">No entries in the current data scope.</div>';
+  syncShipmentToggle();
   list.onclick=e=>{
     const head=e.target.closest('.entryhead');
     if(!head)return;
@@ -4312,6 +4390,7 @@ function renderItem(){
     if(quick)return quickEntryLogout(sel,quick.dataset.entry);
     const open=head.parentElement.classList.toggle('open');
     head.querySelector('.stockLotToggle').setAttribute('aria-expanded',String(open));
+    syncShipmentToggle();
   };
   const prev=$('#outEntry').value;
   $('#outEntry').replaceChildren(...entries(sel).slice().sort((a,b)=>Number(!!expired(a))-Number(!!expired(b))).map(e=>new Option(`${expired(e)?'Expired · ':''}${e.lot} · ${e.left} left · ${e.exp==='9999-12-31'?'No expiry':fmt(e.exp)}`,e.id)));
@@ -7648,6 +7727,7 @@ function displayAccess(state){
   const admin=state.admin,locked=state.locked;
   $('#adminLogin').hidden=admin;
   $('#adminManage').hidden=$('#adminLogout').hidden=!admin;
+  if(!admin)$('#adminWindows').reset();
   $('#adminAdd').hidden=state.registered;
   $('#adminAdd').textContent='Add '+state.user+' as admin';
   renderAccessStatus(state);
@@ -7690,7 +7770,9 @@ async function adminRequest(action,fields={}){
     accessState=state;
     if(action==='login')$('#passwordDetails').open=state.initial;
     if(action==='password'){$('#passwordDetails').open=false;$('#adminChange').reset()}
-    if(['add','remove','locks','password'].includes(action))toast('Admin settings saved');
+    if(action==='addWindows')$('#adminWindows').reset();
+    if(action==='add'||action==='addWindows')$('#windowsAccounts').open=true;
+    if(['add','addWindows','remove','locks','password'].includes(action))toast('Admin settings saved');
   }catch(error){
     $('#adminError').textContent=error.message;
     if(action==='status'){
@@ -7708,6 +7790,15 @@ $('#adminChange').onsubmit=e=>{
   adminRequest('password',{password});
 };
 $('#adminAdd').onclick=()=>adminRequest('add');
+$('#adminWindows').onsubmit=async e=>{
+  e.preventDefault();
+  if(!st.owned)return toast('Enable editing to manage access');
+  const button=e.currentTarget.querySelector('button');
+  button.disabled=true;
+  try{
+    await adminRequest('addWindows',{domain:$('#adminDomain').value.trim(),username:$('#adminUsername').value.trim()});
+  }finally{button.disabled=false}
+};
 $('#adminLogout').onclick=()=>adminRequest('logout');
 $('#saveLocks').onclick=()=>adminRequest('locks',{locked:$$('#accessLocks input:checked').map(b=>b.value)});
 setInterval(()=>{if($('#settings.active'))adminRequest('status')},15000);
