@@ -19,6 +19,7 @@ VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["pack
 
 # Mirrors the asset map in src/main.rs (serve).
 ASSETS = {
+    "/barcodes.js": "ui/barcodes.js",
     **{f"/fonts/tiempos-{face}.otf": str(ROOT.parent / "fonts" / f"tiempos-{face}.otf")
        for face in ("headline", "text", "medium")},
     "/build/icon.png": "assets/icon.png",

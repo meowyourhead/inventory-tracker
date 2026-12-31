@@ -166,7 +166,7 @@ const groups = {
         settings:{},catalogLog:[],transactions:['A','B'].map((lot,i)=>({
           id:'in'+i,itemId:'kit',type:'in',lot,exp:i?'2099-01-01':'2000-01-01',qty:5,date:'2024-01-01',ts:i+1}))};
       reindex();scCounts={};lotDraft={};scUndoStack=[];
-      check(out,'Packaging codes resolve to one item',matchItemByRef('box111')===item('kit')&&findBulkItem('PACK-222')===item('kit'));
+      check(out,'Packaging codes resolve to one item',Barcode.resolve('box111').hit===item('kit')&&findBulkItem('PACK-222')===item('kit'));
       check(out,'Physical and usable stock differ',bal('kit')===10&&usable('kit')===5);
       await logOutOne('kit','in0');
       check(out,'Expired quick log-out blocked',!writes&&db.transactions.length===2);
@@ -578,7 +578,9 @@ const groups = {
       };
       check(out,'Unknown lot leaves removal blank',scan('a','(10)OTHER')&&!fields[0].value&&!fields[1].value);
       check(out,'Scan allocates up to lot balance',scan('a','(17)310401(10)L0')&&fields[0].value==='3'&&apply.disabled);
-      check(out,'Scan fills surplus without submitting',scan('b','(17)320520(10)NEW-12')&&
+      db.settings.scanning={profiles:{b:{source:'241',keys:[{field:'241',value:'SUP123'}],rules:[]}}};
+      check(out,'Adjustment rejects a code taught to a different reagent',scan('a','(241)SUP123(10)L1')&&!fields[1].value);
+      check(out,'Taught code fills surplus without submitting',scan('b','(241)SUP123(17)320520(10)NEW-12')&&
         form.elements.lot.value==='NEW-12'&&form.elements.expiry.value==='2032-05-20'&&!writes);
       scan('b','(10)OTHER');
       check(out,'Scan preserves existing details',form.elements.lot.value==='NEW-12');
@@ -890,6 +892,109 @@ const groups = {
     }
   },
 
+  async barcodeRules(out) {
+  const saved={db,st,save:desk.save,batchQueue,accessState,bulkSelectedItemId,bulkLastParsed};
+    const scan=(field,raw)=>{
+      const el=$(field);
+      el.value=raw;
+      el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+    };
+    const change=(selector,value)=>{
+      const el=$(selector);
+      el.value=value;
+      for(const type of ['input','change'])el.dispatchEvent(new Event(type,{bubbles:true}));
+    };
+    try{
+      st={...st,owned:true};
+      accessState={admin:false,locked:[]};
+      const gtin='12345678901234',sample=`(01)${gtin}(240)R100(10)AA12(17)311231`;
+      const a={id:'a',name:'Alpha',catalog:'R100',category:'Test'},b={id:'b',name:'Beta',catalog:'Q450',category:'Test'};
+      db={items:[a,b],transactions:[],settings:{},catalogLog:[]};
+      batchQueue=[];reindex();
+      const resolve=(raw,cfg={})=>Barcode.resolve(raw,{mode:'auto',enabled:true,preferred:'240',fallback:'01',warn:true,profiles:{},...cfg});
+      const withRules=(raw,rules)=>resolve(raw,{profiles:{a:{source:'01',keys:[],rules}}});
+      check(out,'All original GTIN mappings remain available',Object.entries(PRODUCT_CATALOG_ALIASES).every(([id,code])=>
+        resolve(`(01)${id}(10)TEST`).ref===code));
+      check(out,'Preserve DDK lot correction',resolve('(01)08800037002808(10)DDK82').p.lot==='11DDK82');
+      check(out,'Keep original linear label dates and references',resolve('DP 3410-1601-3 E E260309CB08032027').p.exp==='2027-03-08'&&
+        resolve('DP 3410-1601-3 E E260309CB08032027').ref==='DP 3410-1601-3 E');
+      const raw=`]C101${gtin}241Q450\x1d10AV15\x1d17311231`;
+      check(out,'Raw GS1 customer reference survives other identifiers',resolve(raw).hit?.id==='b'&&resolve(raw).p.lot==='AV15');
+      check(out,'Exact reference overrides global preference',resolve(sample,{preferred:'01',fallback:'240'}).hit===a);
+      const fresh=`(01)${gtin}(240)ZX123`;
+      check(out,'Preferred field and fallback apply to unknown labels',resolve(fresh).ref==='ZX123'&&
+        resolve(fresh,{preferred:'01',fallback:'240'}).ref===gtin&&resolve(`(01)${gtin}`).ref===gtin);
+      const select={when:'starts',value:'AA',field:'240',op:'keep'};
+      check(out,'Lot rule precedes other conditions and default identifier',withRules(sample,[{when:'always',field:'01',op:'keep'},select]).ref==='R100'&&
+        withRules(sample.replace('AA','ZZ'),[select]).ref===gtin);
+      check(out,'Remove prefix on matching lot only',withRules('(240)XXR100(10)AA123',[{...select,op:'strip',arg:'XX'}]).hit===a&&
+        !withRules('(240)XXR100(10)BB123',[{...select,op:'strip',arg:'XX'}]).hit);
+      const slice={field:'raw',op:'slice',arg:'3',count:'4'};
+      check(out,'Format and length conditions extract a range',
+        withRules('XXR100FF',[{...slice,when:'mask',value:'XXR###??'}]).hit===a&&
+        withRules('XXR100FF',[{...slice,when:'length',value:'8'}]).hit===a);
+      check(out,'Absent field can trigger a rule',withRules('(241)XXR100',[{when:'missing',value:'240',field:'241',op:'strip',arg:'XX'}]).hit===a);
+      const map={field:'01',op:'fixed',when:'gtin',value:gtin,arg:'R100'};
+      check(out,'GTIN can map to catalog without claiming unrelated codes',
+        withRules(`(01)${gtin}`,[map]).hit===a&&!withRules('(01)11111111111111',[map]).hit);
+      let written;
+      desk.save=async data=>{written=structuredClone(data);return {ok:true}};
+      go('settings');$('#settingsTab-scanning').click();
+      scan('#bcTest',sample);
+      check(out,'Scanning test identifies a reagent without saving',!written&&$('#bcOutput').textContent.includes('Alpha'));
+      change('#bcPreferred','01');
+      $('#bcSave').click();await tick();
+      check(out,'Shared preference stored and fallback kept distinct',written?.settings.scanning.preferred==='01'&&written.settings.scanning.fallback!=='01');
+      editCat('a');scan('#catScan',sample);
+      $('#bcSample [value="01"]').click();$('#bcSample [data-teach]').click();
+      $('#bcAdd').click();change('#bcRules [data-key=value]','AA');
+      check(out,'Teaching changes only the item draft',$('#cCatalog').value==='R100'&&!db.settings.scanning.profiles.a);
+      $('#catForm').requestSubmit();await tick();
+      const only=`(01)${gtin}(10)AA12(17)311231`;
+      check(out,'Teaching persists by item id, separate from catalog',written?.settings.scanning.profiles.a?.keys[0]?.value===gtin&&
+        item('a').catalog==='R100'&&Barcode.resolve(only).hit?.id==='a'&&Barcode.resolve(sample).ref==='R100');
+      check(out,'Turning off profiles bypasses taught codes',!Barcode.resolve(only,{...db.settings.scanning,enabled:false}).hit);
+      check(out,'Plain taught GTIN works without a lot',Barcode.resolve(gtin).hit?.id==='a');
+      accessState.locked=['scanning'];Barcode.updateAccess();
+      check(out,'Standard users can test locked rules but cannot change them',
+        $('#bcConfig').inert&&$('#bcDefaults').inert&&!$('#bcTest').closest('[inert]'));
+      accessState.locked=[];Barcode.updateAccess();
+      editCat('a');
+      check(out,'Rules reopen for editing',$('#bcRules [data-key=value]')?.value==='AA'&&$('#bcSource').value==='01');
+      $('#catClose').click();
+      const conflict=sample.replace('R100','Q450');
+      batchAddScan(conflict);
+      check(out,'Conflicting identifiers never auto-queue a transaction',!batchQueue.length&&$('#confirmModal.open')&&$('#cfOk').disabled);
+      $('#cfCancel').click();
+      check(out,'Cancel keeps the batch unchanged',!batchQueue.length);
+      batchAddScan(conflict);
+      $('#cfExtra input[name=scanMatch]').click();$('#cfOk').click();
+      check(out,'Explicit choice queues just the chosen item',batchQueue.length===1&&batchQueue[0].itemId==='a');
+      scan('#bulkScan',only);
+      check(out,'Single scan resolves taught key and lot',bulkSelectedItemId==='a'&&$('#bulkLot').value==='AA12');
+      go('dashboard');scan('#dashSearch',only);
+      check(out,'Dashboard can open the taught stock card',sel==='a'&&$('#itemModal.open'));
+      scan('#scanIn',only);
+      check(out,'Stock card uses the same taught key',$('#inLot').value==='AA12');
+      scan('#scanIn','(240)Q450(10)OTHER(17)311231');
+      check(out,'Wrong product cannot overwrite the lot',$('#inLot').value==='AA12');
+      closeItemModal();
+      go('stockcount');scan('#scSearch',only);
+      check(out,'Count jumps to the taught item',document.activeElement.closest('tr')?.dataset.id==='a');
+      editCat('a');
+      $('#bcEditor').open=true;
+      $('#bcKeys [data-forget]').click();
+      desk.save=async()=>({ok:false,error:'Test failed write'});
+      $('#catForm').requestSubmit();await tick();
+      check(out,'Failed write preserves taught code and editor',Barcode.resolve(only).hit?.id==='a'&&$('#catModal.open'));
+    }finally{
+      $('#cfCancel').click();$('#catModal').classList.remove('open');closeItemModal();
+      $('#clearBulkScan').click();$('#bcTest').value='';$('#bcFilter').value='';
+      ({db,st,batchQueue,accessState,bulkSelectedItemId,bulkLastParsed}=saved);desk.save=saved.save;
+      Barcode.refresh();reindex();renderBatchQueue();go('dashboard');render();
+    }
+  },
+
   async batchLots(out) {
     const saved = {db, st, batchQueue, save:desk.save, by:$('#batchBy').value, scan:$('#batchScan').value};
     try {
@@ -1014,6 +1119,10 @@ const groups = {
     }
   },
   async toolbar(out) {
+    const pendingSave = prefSaveTimer;
+    renderDensity();
+    check(out,'Applying startup table density does not schedule a preference save',
+      $('#activity').classList.contains('compactTable') && prefSaveTimer === pendingSave);
     if (typeof go === 'function') go('dashboard');
     const bar = $('.viewBar');
     check(out, '.dashSearchRow removed', !$('.dashSearchRow'));

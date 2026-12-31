@@ -1,6 +1,7 @@
 fn main() {
     println!("cargo:rerun-if-changed=assets/icon.ico");
     println!("cargo:rerun-if-changed=ui/index.html");
+    println!("cargo:rerun-if-changed=ui/barcodes.js");
 
     // Build date shown in Settings ▸ Updates (UTC, YYYY-MM-DD).
     let build_date = utc_date();

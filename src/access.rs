@@ -22,7 +22,7 @@ use windows_sys::Win32::{
 
 const SETTINGS: &[&str] = &[
     "name", "backup", "restore", "import", "delete", "order", "scope", "timeout", "updates",
-    "history",
+    "history", "scanning",
 ];
 const INITIAL: [u8; 32] = [
     144, 168, 103, 126, 63, 97, 109, 132, 142, 57, 110, 59, 136, 131, 23, 225, 211, 185, 184, 169,
@@ -174,6 +174,7 @@ impl Policy {
             ("name", "/settings/appName", json!("")),
             ("backup", "/settings/backupDir", json!("")),
             ("order", "/settings/quickLogoutMode", json!("fefo")),
+            ("scanning", "/settings/scanning", Value::Null),
             ("timeout", "/settings/preferences/idleWarnMin", json!(15)),
             ("timeout", "/settings/preferences/idleGraceMin", json!(15)),
             ("scope", "/settings/preferences/dataScope", json!("1y")),
@@ -447,6 +448,20 @@ fn admin_session_and_windows_registration() {
             .unwrap()["admin"],
         true
     );
+}
+
+#[test]
+fn scanning_lock_protects_defaults_and_reagent_rules() {
+    let mut policy = Policy::default();
+    let old = json!({"settings":{}});
+    let defaults = json!({"settings":{"scanning":{"preferred":"01"}}});
+    let mut rules = defaults.clone();
+    rules["settings"]["scanning"]["profiles"] = json!({"a":{"source":"240"}});
+    assert!(policy.permits(&old, &defaults));
+    policy.locked.push("scanning".into());
+    assert!(!policy.permits(&old, &defaults));
+    assert!(!policy.permits(&defaults, &rules));
+    assert!(policy.permits(&rules, &rules));
 }
 
 #[test]

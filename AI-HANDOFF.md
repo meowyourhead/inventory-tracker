@@ -429,8 +429,11 @@ SheetJS code:
   there is no pre-fill and no separate "Counted?" checkbox (the ✓ button sets
   the count to the system quantity). The draft is saved to localStorage
   `invCountDraft` on every change and restored by `scRestoreDraft()` after the
-  first load. `#scSearch` + Enter accepts a barcode (`parseScan` →
-  `matchItemByRef`) and focuses that row. `scShowMode` filters All / Not
+  first load. `#scSearch` + Enter accepts a barcode through `Barcode.use`
+  and focuses that row. The embedded `ui/barcodes.js` handles recognition
+  and conflict prompts across workflows. It uses the existing `parseScan`
+  supplier logic and shared `settings.scanning` profiles keyed by item ID.
+  `scShowMode` filters All / Not
   counted / Differences. Apply shows a per-item change table, then writes
   adjustment transactions and `db.settings.countHistory` (shown in the
   collapsible `<details id="scHistCard">`).

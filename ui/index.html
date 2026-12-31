@@ -1397,6 +1397,58 @@ html[data-family=zzz] .lotWrap .inlineClearBtn{right:44px}
 #catModal label{margin-bottom:3px}
 #catModal input,#catModal select{height:34px;padding:6px 9px}
 #catScanResult{margin-top:0}
+#bcSample[hidden]{display:none}
+#catModal>.modal:has(#bcEditor[open]){max-width:640px!important}
+#catModal>.modal{max-height:calc(var(--vh-fix,100vh) - 36px)}
+@media(min-width:960px){
+  #catModal>.modal:has(#bcEditor[open]){max-width:min(1060px,96vw)!important}
+  #catForm:has(#bcEditor[open]){
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);column-gap:18px;
+    grid-template-rows:auto auto auto 1fr;align-items:start;
+  }
+  #catForm:has(#bcEditor[open])>:not(#bcEditor){grid-column:1;min-width:0}
+  #catForm #bcEditor[open]{
+    grid-column:2;grid-row:1/5;margin:0;padding:0 6px 0 18px;border:0;border-left:1px solid var(--line);
+    max-height:calc(var(--vh-fix,100vh) - 155px);overflow:auto;overscroll-behavior:contain;
+  }
+}
+#bcEditor select{width:100%}
+#bcEditor .bcKeys:empty{display:none}
+#bcEditor .bcSample small,#bcEditor .bcLine small{line-height:1.4}
+#bcEditor summary{overflow-wrap:anywhere}
+#catForm .bcIdentity details{margin-bottom:9px;font-size:12px}
+#bcEditor{border-block:1px solid var(--line);margin:6px 0 10px}
+#bcEditor summary,.bcManage summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:650}
+#bcBadge{margin-left:8px;font-size:11px;color:var(--muted)}
+.bcPanel,.bcRows{display:grid;gap:10px;min-width:0}
+.bcPanel{padding-bottom:12px}
+.bcLine,.bcChoice{display:flex;align-items:center;gap:9px;min-width:0}
+.bcLine{justify-content:space-between;flex-wrap:wrap}
+.bcLine>input:not([type=checkbox]),.bcLine>.inlineClearWrap{flex:1;min-width:140px}
+.bcPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.bcPair>*{min-width:0}
+.bcPanel label,.bcPair label{font-size:12px;font-weight:600;line-height:1.4}
+.bcPair select,.bcPair input{margin-top:4px;width:100%}
+#catModal .bcPanel :is(input:not([type=radio],[type=checkbox]),select),#settings-scanning :is(input:not([type=checkbox]),select){min-height:38px;line-height:1.3;padding-block:6px}
+#catModal .bcPanel select,#settings-scanning select{padding-right:25px}
+.bcChoice{padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-sm,8px);cursor:pointer;overflow-wrap:anywhere}
+.bcChoice:has(:checked){border-color:var(--accent);background:var(--soft)}
+.bcChoice:has(:disabled){opacity:.58}
+.bcChoice small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+#catModal .bcChoice input,#cfExtra .bcChoice input{width:16px;height:16px;margin:0;flex:none;accent-color:var(--accent)}
+#cfExtra .bcChoice{margin-block:6px}
+.bcRule,.bcSample{background:var(--soft);border-radius:var(--radius,10px);padding:12px;display:grid;gap:8px;font-size:13px;overflow-wrap:anywhere}
+.bcRule>.bcLine strong{margin-right:auto}
+.bcReport{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.bcReport:empty,.bcRows:empty{display:none}
+.bcKeys{display:flex;gap:6px;flex-wrap:wrap}
+.bcKeys button{overflow-wrap:anywhere;white-space:normal;max-width:100%}
+#settings-scanning .bcPanel{padding:0}
+#bcItems{max-height:32vh;overflow:auto;margin-top:10px}
+#bcItems button{width:100%;border:0;border-bottom:1px solid var(--line);text-align:left;background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;padding:10px 5px}
+#bcItems button:hover{background:var(--soft)}
+#bcItems button small{color:var(--muted)}
+#bcItems button span{flex:1;overflow-wrap:anywhere}
 
 /* ============================================================
    Settings, Scan workspace, History and card-view refinements
@@ -2978,6 +3030,7 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
         <div id="settingsTabs" role="tablist" aria-label="Settings">
           <button type="button" id="settingsTab-general" role="tab" aria-controls="settings-general" aria-selected="true" tabindex="0">General</button>
           <button type="button" id="settingsTab-appearance" role="tab" aria-controls="settings-appearance" aria-selected="false" tabindex="-1">Appearance</button>
+          <button type="button" id="settingsTab-scanning" role="tab" aria-controls="settings-scanning" aria-selected="false" tabindex="-1">Scanning</button>
           <button type="button" id="settingsTab-data" role="tab" aria-controls="settings-data" aria-selected="false" tabindex="-1">Data &amp; backup</button>
           <button type="button" id="settingsTab-admin" role="tab" aria-controls="settings-admin" aria-selected="false" tabindex="-1">Admin access</button>
           <button type="button" id="settingsTab-updates" role="tab" aria-controls="settings-updates" aria-selected="false" tabindex="-1">Updates</button>
@@ -3020,6 +3073,33 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
                 <div id="appIcons" role="group" aria-label="Choose the inventory window and taskbar icon"></div>
               </div>
 </div>
+        </div>
+        <div class="settingsPage" role="tabpanel" id="settings-scanning" aria-labelledby="settingsTab-scanning" hidden>
+          <div class="card settingsCard">
+            <h3>Barcode recognition</h3>
+            <div id="bcDefaults" class="bcPanel">
+              <label>Catalog recognition<select id="bcMode"><option value="auto">Automatic</option><option value="pair">Preferred and fallback only</option></select></label>
+              <div class="bcPair"><label>Preferred identifier<select id="bcPreferred"></select></label><label>Fallback identifier<select id="bcFallback"></select></label></div>
+              <div class="settingsNote">Used after reagent rules and exact matches. Automatic also checks other identifiers and supplier references.</div>
+              <label class="switch"><input id="bcEnabled" type="checkbox"><span class="track"></span>Apply reagent rules and taught codes</label>
+              <label class="switch"><input id="bcWarn" type="checkbox"><span class="track"></span>Suggest similar codes for confirmation</label>
+              <div class="settingsNote">Conflicting matches always require confirmation.</div>
+              <div class="bcLine"><button type="button" class="btn small" id="bcReset">Reset defaults</button><button type="button" class="btn small primary write" id="bcSave">Save settings</button></div>
+            </div>
+            <small class="settingsNote" id="bcLock"></small>
+          </div>
+          <div class="card settingsCard">
+            <h3>Test a barcode</h3>
+            <div class="bcPanel">
+              <div class="bcLine"><input id="bcTest" aria-label="Test barcode" placeholder="Scan or paste a label"><button type="button" id="bcRun" class="btn small">Test</button></div>
+              <div class="settingsNote">Preview these settings without changing stock.</div>
+              <div class="bcReport" id="bcOutput" role="status"></div>
+              <details class="bcManage" open><summary>Manage reagent rules <span id="bcCount" class="muted"></span></summary>
+                <input id="bcFilter" placeholder="Find a reagent or catalog number" aria-label="Find a reagent or catalog number">
+                <div id="bcItems"></div>
+              </details>
+            </div>
+          </div>
         </div>
         <div class="settingsPage" role="tabpanel" id="settings-data" aria-labelledby="settingsTab-data" hidden>
           <div class="card settingsCard dataBackupCard">
@@ -3163,6 +3243,21 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
       <input id="cId" type="hidden">
       <div class="scanRow"><input id="catScan" class="scanField" placeholder="Scan UDI / Barcode"></div>
       <div id="catScanResult" class="scanResult"></div>
+      <details id="bcEditor"><summary>Barcode recognition <span id="bcBadge"></span></summary>
+        <div class="bcPanel">
+          <div id="bcSample" class="bcSample" hidden></div>
+          <div id="bcConfig" class="bcRows">
+            <label>Default identifier<select id="bcSource"></select></label>
+            <div id="bcKeys" class="bcKeys"></div>
+            <div class="bcLine"><strong>Custom rules</strong><button class="btn small" id="bcAdd" type="button">+ Add rule</button></div>
+            <div id="bcRules" class="bcRows"></div>
+          </div>
+          <div class="settingsNote" id="bcHint"></div>
+          <div class="bcReport" id="bcPreview" role="status"></div>
+          <div class="bcLine"><button type="button" id="bcTry" class="btn small">Test sample</button><small class="muted">Save this item to keep changes.</small></div>
+        </div>
+      </details>
+      <div class="bcIdentity">
       <details><summary style="cursor:pointer">Additional barcodes</summary><input id="cAliases" aria-label="Additional barcodes" placeholder="Separate codes with commas"></details>
       <div class="grid g2split"><div class="field"><label>Name</label><input id="cName" required></div><div class="field"><label>Catalog number</label><input id="cCatalog" placeholder="e.g. 10376853"><div id="cCatalogWarn" class="fieldWarn"></div></div></div>
       <div class="grid g2"><div class="field"><label>Category</label><div class="categoryColorRow"><select id="cCategory"><option value="">No category</option><option value="__new__">+ New category…</option></select><button id="colorMenuBtn" type="button" class="colorMenuBtn" title="Choose item colour"><span id="colorPreview"></span></button><div id="colorMenu" class="colorMenu"><div class="colorMenuLabel">Category colour</div><div id="presetColors" class="presetColors"></div><div class="colorMenuFoot"><label class="customColorLabel"><span class="customSwatch"><input id="cColor" type="color" value="#0f766e" aria-label="Custom colour"></span>Custom</label><button id="clearItemColor" type="button" class="btn">Automatic</button></div></div></div><input id="cCategoryNew" placeholder="e.g. Reagents" hidden style="margin-top:8px"></div>
@@ -3170,6 +3265,7 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
       <div class="grid g2split"><div class="field"><label>Pack</label><input id="cPack" class="opt" placeholder="e.g. box of 4 or pack of 6"></div>
       <div class="field"><label>Par level</label><input id="cReorder" class="opt" type="number" min="0" placeholder="e.g. 10" value=""></div></div>
       <div class="grid g2"><div class="field"><label>Lead time (days)</label><input id="cLt" class="opt" type="number" min="0" step="1" placeholder="e.g. 14"></div><div class="field noExpField"><label for="cNoExp">No expiry</label><label class="switch" title="Never expires - log-in defaults its expiry to 31 Dec 9999."><input type="checkbox" id="cNoExp"><span class="track"></span></label></div></div>
+      </div>
       <button class="btn primary write" style="width:100%;justify-content:center">Save</button>
     </form>
   </div>
@@ -3444,6 +3540,7 @@ html[data-family=genshin] .findMenu{background:var(--g-panel-solid)}
   }
 })();
 </script>
+<script src="/barcodes.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 window.addEventListener('contextmenu',event=>event.preventDefault(),true);
@@ -3632,10 +3729,11 @@ function toast(msg,undo=false,opt={}){
 }
 function fmtDateTime(v){if(!v)return'';const d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+', '+time12(d)}
 function renderLockBanner(){const b=$('#lockBanner');if(!b)return;const other=!st.owned&&st.lock;if(!other){b.classList.remove('show');return}const started=fmtDateTime(st.lock.startedAt||st.lock.createdAt||st.lock.ts||st.lock.time),refreshed=lastDataRefresh?fmtDateTime(lastDataRefresh):'';$('#lockOwner').textContent=`Read-only: ${st.lock.user||'another user'} is editing.`;$('#lockMeta').textContent=[started&&`Lock started ${started}`,refreshed&&`Data refreshed ${refreshed}`].filter(Boolean).join(' · ');b.classList.add('show')}
-function statusUI(){const e=st.owned;$('#main').classList.toggle('readOnly',!e);$('#edit').classList.toggle('hide',e);$('#stop').classList.toggle('hide',!e);if(!e)closeIdleWarn();$('#bulkBy').placeholder=$('#batchBy').placeholder=st.user||'';$('#bulkBy').title=$('#batchBy').title=st.user?`Leave blank to record ${st.user}`:'';renderLockBanner();updateBatchDeleteBtn();if(accessState)renderAccessStatus(accessState)}
+function statusUI(){Barcode.updateAccess();const e=st.owned;$('#main').classList.toggle('readOnly',!e);$('#edit').classList.toggle('hide',e);$('#stop').classList.toggle('hide',!e);if(!e)closeIdleWarn();$('#bulkBy').placeholder=$('#batchBy').placeholder=st.user||'';$('#bulkBy').title=$('#batchBy').title=st.user?`Leave blank to record ${st.user}`:'';renderLockBanner();updateBatchDeleteBtn();if(accessState)renderAccessStatus(accessState)}
 /* ============ RENDER ============ */
 let _idleTok=0;function scheduleIdle(fn){const t=++_idleTok;(window.requestIdleCallback||((f)=>setTimeout(f,1)))(()=>{if(t===_idleTok)fn()},{timeout:400})}
 function render(){
+  if($('#settings.active')&&!$('#settings-scanning').hidden)Barcode.refresh();
   reindex();
   _alertCache=null;
   statusUI();computeItemColors();renderCatControls();
@@ -5032,8 +5130,12 @@ document.addEventListener('mousedown',e=>{if(!e.target.closest('#bulkColorMenu')
 $('#bulkEditForm').onsubmit=async e=>{e.preventDefault();if(!st.owned)return toast('Enable editing to batch edit items');const rows=scanCatFiltered();if(!rows.length)return toast('No catalog items match the current search or filter');const patch={};let cat=$('#bCategory').value;if(cat==='__new__')cat=$('#bCategoryNew').value.trim();if($('#bCategory').value==='__new__'){const error=categoryNameError(cat);if(error)return toast(error)}if(cat)patch.category=cat;const ship=$('#bShip').value;if(ship)patch.shipmentAction=ship;const pack=$('#bPack').value.trim();if(pack)patch.pack=pack;const ro=$('#bReorder').value.trim();if(ro!=='')patch.reorder=+ro;const lt=$('#bLt').value.trim();if(lt!=='')patch.lt=+lt;if(bulkColorState!==null)patch.color=bulkColorState;if($('#bNoExp').checked)patch.noEx=true;if(!Object.keys(patch).length)return toast('Nothing to change - set at least one field');const snapshots=rows.map(i=>({id:i.id,category:catOf(i),color:i.color||'',shipmentAction:i.shipmentAction||'none',pack:i.pack||'',reorder:+i.reorder||0,lt:i.lt??undefined,noEx:!!i.noEx}));confirmAction(`Batch edit ${rows.length} item${rows.length===1?'':'s'}?`,`Set ${Object.keys(patch).join(', ')} on every catalog item matching the current search and category filter (including pages not shown)? You can undo afterwards.`,async()=>{if(!await safetyCopy())return;rows.forEach(i=>Object.assign(i,patch));const log=logCatalogEvent('cat_bulk_edit',rows[0],{_snapshots:snapshots,_count:rows.length});await commit();$('#bulkModal').classList.remove('open');toast(`Updated ${rows.length} item${rows.length===1?'':'s'}`,true,{title:'Batch edit applied',icon:'ok',onUndo:()=>window.restoreBulkEdit(log.id)})})};
 function checkDupCatalog(){const id=$('#cId').value,catalogNo=$('#cCatalog').value.trim(),warn=$('#cCatalogWarn'),dup=catalogNo?db.items.find(i=>i.id!==id&&(i.catalog||'').trim().toLowerCase()===catalogNo.toLowerCase()):null;if(dup){warn.textContent=`Already used by "${dup.name}"`;warn.classList.add('show')}else warn.classList.remove('show')}
 $('#cCatalog').addEventListener('input',checkDupCatalog);
-window.editCat=id=>{let i=item(id);$('#catScan').value='';$('#catScanResult').textContent='';$('#cId').value=i.id;$('#cAliases').value=(i.aliases||[]).join(', ');$('#cName').value=i.name;$('#cCategory').value=i.category||'';setCatalogColor(i.color||'');$('#cNoExp').checked=!!i.noEx;$('#cShip').value=i.shipmentAction||'none';$('#cCatalog').value=i.catalog||'';$('#cPack').value=i.pack||'';$('#cReorder').value=i.reorder||0;$('#cLt').value=i.lt??'';renderCatControls();checkDupCatalog();$('#catModal').classList.add('open')};
-function logCatalogEvent(type,it,extra){db.catalogLog=db.catalogLog||[];const entry=Object.assign({id:uid(),type,itemId:it.id,itemName:it.name,category:catOf(it),date:today(),by:st.user||'',ts:Date.now()},extra||{});db.catalogLog.push(entry);return entry}
+window.editCat=id=>{let i=item(id);Barcode.reset(i);$('#catScan').value='';$('#catScanResult').textContent='';$('#cId').value=i.id;$('#cAliases').value=(i.aliases||[]).join(', ');$('#cName').value=i.name;$('#cCategory').value=i.category||'';setCatalogColor(i.color||'');$('#cNoExp').checked=!!i.noEx;$('#cShip').value=i.shipmentAction||'none';$('#cCatalog').value=i.catalog||'';$('#cPack').value=i.pack||'';$('#cReorder').value=i.reorder||0;$('#cLt').value=i.lt??'';renderCatControls();checkDupCatalog();$('#catModal').classList.add('open')};
+function logCatalogEvent(type,it,extra,target=db){
+  const entry={id:uid(),type,itemId:it.id,itemName:it.name,category:catOf(it),date:today(),by:st.user||'',ts:Date.now(),...extra};
+  (target.catalogLog??=[]).push(entry);
+  return entry;
+}
 window.removeCat=id=>{
   if(!st.owned)return toast('Enable editing to remove items');
   const it=item(id);if(!it)return;
@@ -5094,13 +5196,29 @@ $('#catForm').onsubmit=async e=>{e.preventDefault();if(!st.owned)return toast('E
   const id=$('#cId').value||uid(),old=item(id),isNew=!old,
   aliases=[...new Set($('#cAliases').value.split(/[,;]+/).map(s=>s.trim()).filter(Boolean))],
   catalogNo=$('#cCatalog').value.trim();
+  if(!Barcode.validate(id,catalogNo,aliases))return;
   const clash=db.items.find(i=>i.id!==id&&(aliases.some(a=>codes(i).some(c=>normRef(c)===normRef(a)))||[i.gtin,...(i.aliases||[])].some(c=>c&&normRef(c)===normRef(catalogNo))));
   if(clash)return toast('Barcode already assigned to '+clash.name);
-  const dup=catalogNo?db.items.find(i=>i.id!==id&&(i.catalog||'').trim().toLowerCase()===catalogNo.toLowerCase()):null,same=db.items.filter(i=>i.id!==id&&catOf(i)===(category||'Uncategorized')),apply=async()=>{const o={id,aliases,name,category,color:catalogColor||'',shipmentAction:$('#cShip').value,catalog:$('#cCatalog').value,pack:$('#cPack').value,reorder:+$('#cReorder').value,lt:($('#cLt').value.trim()===''?undefined:+$('#cLt').value),noEx:$('#cNoExp').checked};old?Object.assign(old,o):db.items.push(o);same.forEach(i=>i.color=catalogColor||'');if(isNew)logCatalogEvent('cat_add',o);if(await commit())$('#catModal').classList.remove('open')},afterDupCheck=()=>{const affected=same.filter(i=>(i.color||'')!==(catalogColor||''));if(affected.length)confirmAction('Apply category colour?',`Changing this colour will also update ${affected.length} other item${affected.length===1?'':'s'} in the ${category||'Uncategorized'} category. Continue?`,apply);else apply()};if(dup)confirmAction('Duplicate catalog number?',`Catalog number "${catalogNo}" is already used by "${dup.name}". Scan matching relies on this being unique — continue saving anyway?`,afterDupCheck);else afterDupCheck()};
+  const dup=catalogNo?db.items.find(i=>i.id!==id&&(i.catalog||'').trim().toLowerCase()===catalogNo.toLowerCase()):null,same=db.items.filter(i=>i.id!==id&&catOf(i)===(category||'Uncategorized')),apply=async()=>{const o={id,aliases,name,category,color:catalogColor||'',shipmentAction:$('#cShip').value,catalog:$('#cCatalog').value,pack:$('#cPack').value,reorder:+$('#cReorder').value,lt:($('#cLt').value.trim()===''?undefined:+$('#cLt').value),noEx:$('#cNoExp').checked};
+    const updated={...old,...o};
+    const next={
+      ...db,settings:Barcode.withProfile(id),
+      items:db.items.map(it=>it.id===id?updated:same.includes(it)?{...it,color:catalogColor||''}:it)
+    };
+    if(isNew){
+      next.items.push(updated);
+      next.catalogLog=[...(db.catalogLog||[])];
+      logCatalogEvent('cat_add',updated,{},next);
+    }
+    if(await saveStaged(next)){
+      $('#catModal').classList.remove('open');
+      render();
+    }
+  },afterDupCheck=()=>{const affected=same.filter(i=>(i.color||'')!==(catalogColor||''));if(affected.length)confirmAction('Apply category colour?',`Changing this colour will also update ${affected.length} other item${affected.length===1?'':'s'} in the ${category||'Uncategorized'} category. Continue?`,apply);else apply()};if(dup)confirmAction('Duplicate catalog number?',`Catalog number "${catalogNo}" is already used by "${dup.name}". Scan matching relies on this being unique — continue saving anyway?`,afterDupCheck);else afterDupCheck()};
 $('#addItem').onclick=()=>startCatalogItem($('#catalogCategory').value);
 function startCatalogItem(category){
   if(!st.owned)return toast('Enable editing to add an item');
-  $('#catForm').reset();$('#catScanResult').textContent='';$('#cId').value='';setCatalogColor('');$('#cShip').value='none';renderCatControls();
+  $('#catForm').reset();Barcode.reset();$('#catScanResult').textContent='';$('#cId').value='';setCatalogColor('');$('#cShip').value='none';renderCatControls();
   $('#cCategory').value=category;
   $('#cCategory').onchange();
   $('#cCatalogWarn').classList.remove('show');$('#catModal').classList.add('open');setTimeout(()=>$(category==='__new__'?'#cCategoryNew':'#catScan').focus(),0)
@@ -5139,14 +5257,15 @@ function parseScanBase(raw){
     return res;
   }
   s=s.replace(/\s/g,'');
-  if(s.includes('(')){const re=/\((\d{2,4})\)([^(]*)/g;let m;while(m=re.exec(s)){const ai=m[1],v=m[2].replace(/\x1d/g,'').trim();if(ai==='01'){res.gtin=v.slice(0,14);res.ref=res.gtin}else if(ai==='17')res.exp=gs1Date(v.slice(0,6));else if(ai==='10')res.lot=v;else if(ai==='240'){res.ref=v;res.gsi240=v}else if(ai==='21')res.serial=v;else if(['241','243'].includes(ai)&&!res.ref)res.ref=v}return res}
+  if(s.includes('(')){const re=/\((\d{2,4})\)([^(]*)/g;let m;while(m=re.exec(s)){const ai=m[1],v=m[2].replace(/\x1d/g,'').trim();if(['241','243'].includes(ai))res['gsi'+ai]=v;if(ai==='01'){res.gtin=v.slice(0,14);res.ref=res.gtin}else if(ai==='17')res.exp=gs1Date(v.slice(0,6));else if(ai==='10')res.lot=v;else if(ai==='240'){res.ref=v;res.gsi240=v}else if(ai==='21')res.serial=v;else if(['241','243'].includes(ai)&&!res.ref)res.ref=v}return res}
   const fixed={'01':14,'11':6,'13':6,'15':6,'17':6,'20':2};let i=0,guard=0;
   while(i<s.length&&guard++<80){const ai=s.slice(i,i+2);
+    if(s[i]===GS){i++;continue}
     if(fixed[ai]!==undefined){const len=fixed[ai],v=s.slice(i+2,i+2+len);i+=2+len;if(ai==='01'){res.gtin=v;res.ref=res.ref||v}else if(ai==='17')res.exp=gs1Date(v)}
     else if(ai==='10'||ai==='21'){
       let end=s.indexOf(GS,i+2);if(end<0)end=findStrongBoundary(s,i+3,i+2);let v=end>=0?s.slice(i+2,end):s.slice(i+2);v=v.replace(/\x1d/g,'');
       if(ai==='10')res.lot=v;else res.serial=v;i=end>=0?(s[end]===GS?end+1:end):s.length;
-    }else if(['24','25'].includes(ai.slice(0,2))&&['240','241','242','243'].includes(s.slice(i,i+3))){const vai=s.slice(i,i+3),start=i+3;let end=s.indexOf(GS,start);if(end<0)end=s.length;const v=s.slice(start,end);if(vai==='240'&&v){res.ref=v;res.gsi240=v}else if(['241','243'].includes(vai)&&v&&!res.ref)res.ref=v;i=end+(s[end]===GS?1:0)}
+    }else if(['24','25'].includes(ai.slice(0,2))&&['240','241','242','243'].includes(s.slice(i,i+3))){const vai=s.slice(i,i+3),start=i+3;let end=s.indexOf(GS,start);if(end<0)end=s.length;const v=s.slice(start,end);if(['241','243'].includes(vai))res['gsi'+vai]=v;if(vai==='240'&&v){res.ref=v;res.gsi240=v}else if(['241','243'].includes(vai)&&v&&!res.ref)res.ref=v;i=end+(s[end]===GS?1:0)}
     else break;
   }
   if(!res.lot&&!res.exp)res.lot=original.replace(/\x1d/g,'');return res;
@@ -5165,29 +5284,72 @@ function parseScan(raw){
   const gtin=String(res.gtin||'').replace(/\D/g,'');
   if(gtin&&PRODUCT_CATALOG_ALIASES[gtin])res.ref=PRODUCT_CATALOG_ALIASES[gtin];
   const dp=original.match(EI_REF_RE);if(dp)res.ref=dp[1].replace(/\s+/g,' ').toUpperCase();
-  if(gtin==='08800037002808'&&res.lot&&/^DDK/i.test(res.lot))res.lot='11'+res.lot;
+  if(gtin==='08800037002808'&&res.lot&&/^DDK/i.test(res.lot)){res.rawLot=res.lot;res.lot='11'+res.lot}
   return res;
 }
 function offerNoExpiry(inputId,after){
   confirmAction('No expiry detected','No expiry date was recognized. Set the expiry to 31 Dec 9999 for a non-expiring item?',()=>{const el=$('#'+inputId);if(el){el.value='9999-12-31';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}if(after)after()});
 }
 function refScore(query,candidate){const q=normRef(query),c=normRef(candidate);if(!q||!c)return 0;if(q===c)return 100;if(q.includes(c)||c.includes(q))return 85;let same=0;for(let i=0;i<Math.min(q.length,c.length);i++)if(q[i]===c[i])same++;return Math.round(70*same/Math.max(q.length,c.length))}
-function matchItemByRef(ref){if(!ref)return null;const exact=exactCode(ref);if(exact)return exact;return db.items.map(i=>({i,score:Math.max(refScore(ref,i.catalog),refScore(ref,i.gtin))})).sort((a,b)=>b.score-a.score)[0]?.score>=55?db.items.map(i=>({i,score:Math.max(refScore(ref,i.catalog),refScore(ref,i.gtin))})).sort((a,b)=>b.score-a.score)[0].i:null}
 
-function itemRefMismatch(p){const it=item(sel),scanRef=p.ref||p.gtin;if(!it||!scanRef)return false;if(exactCode(scanRef)?.id===it.id)return false;return Math.max(refScore(scanRef,it.catalog),refScore(scanRef,it.gtin))<85}
-function applyScanIn(){const v=$('#scanIn').value;if(!v)return;const p=parseScan(v),got=[];if(p.lot){$('#inLot').value=p.lot;got.push('lot')}if(p.exp){$('#inExp').value=p.exp;got.push('expiry')}else if(item(sel)?.noEx)$('#inExp').value='9999-12-31';else offerNoExpiry('inExp');$('#scanIn').value='';if(itemRefMismatch(p))toast(`Scanned ref ${p.ref||p.gtin} does not match this item (${item(sel).catalog})`,false,{title:'Ref mismatch'});else if(got.length){toast(`${got.join(' + ')} filled in`,false,{title:'Scanned',icon:'ok'});$('#inQty').focus()}else toast('Could not read lot/expiry — enter manually')}
-function applyScanOut(){const v=$('#scanOut').value;if(!v)return;const p=parseScan(v);$('#scanOut').value='';if(itemRefMismatch(p))toast(`Scanned ref ${p.ref||p.gtin} does not match this item (${item(sel).catalog})`,false,{title:'Ref mismatch'});if(!p.lot)return toast('Could not read a lot number from that scan');const opts=[...$('#outEntry').options],match=opts.find(o=>o.textContent.toLowerCase().includes(p.lot.toLowerCase()));if(match){$('#outEntry').value=match.value;toast(`Matched open entry for lot ${p.lot}`,false,{title:'Scanned',icon:'ok'});$('#outQty').focus()}else toast(`No open entry matches lot ${p.lot}`)}
-$('#scanIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyScanIn()}});
-$('#scanIn').addEventListener('input',()=>{if($('#scanIn').value.includes('\x1d'))applyScanIn()});
-$('#scanOut').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyScanOut()}});
-$('#scanOut').addEventListener('input',()=>{if($('#scanOut').value.includes('\x1d'))applyScanOut()});
+function bindBarcodeInput(id,submit){
+  const field=document.getElementById(id);
+  let timer;
+  field.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);submit()}
+  });
+  field.addEventListener('input',()=>{
+    clearTimeout(timer);
+    if(field.value.includes('\x1d'))timer=setTimeout(()=>{
+      if(field.getClientRects().length)submit();
+    },120);
+  });
+}
+function applyScanIn(){
+  const field=$('#scanIn'),raw=field.value;
+  if(!raw)return;
+  field.value='';
+  Barcode.use(raw,p=>{
+    const got=[];
+    if(p.lot){$('#inLot').value=p.lot;got.push('lot')}
+    if(p.exp){$('#inExp').value=p.exp;got.push('expiry')}
+    else if(item(sel)?.noEx)$('#inExp').value='9999-12-31';
+    else offerNoExpiry('inExp');
+    if(got.length){
+      toast(`${got.join(' + ')} filled in`,false,{title:'Scanned',icon:'ok'});
+      if(!$('#confirmModal.open'))$('#inQty').focus();
+    }else toast('Could not read lot/expiry — enter manually');
+  },{target:sel});
+}
+function applyScanOut(){
+  const field=$('#scanOut'),raw=field.value;
+  if(!raw)return;
+  field.value='';
+  Barcode.use(raw,p=>{
+    if(!p.lot)return toast('Could not read a lot number from that scan');
+    const match=entries(sel).find(en=>en.lot?.trim().toLowerCase()===p.lot.toLowerCase()&&(!p.exp||p.exp===en.exp));
+    if(!match)return toast('No open entry matches lot '+p.lot);
+    $('#outEntry').value=match.id;
+    toast(`Matched open entry for lot ${p.lot}`,false,{title:'Scanned',icon:'ok'});
+    $('#outQty').focus();
+  },{target:sel});
+}
+bindBarcodeInput('scanIn',applyScanIn);
+bindBarcodeInput('scanOut',applyScanOut);
 $('#resetScanIn').onclick=()=>{['scanIn','inLot','inRemarks','inBy'].forEach(id=>$('#'+id).value='');$('#inExp').value=today();$('#inQty').value=1;$('#inDate').value=today();$('#scanIn').focus()};
 $('#resetScanOut').onclick=()=>{['scanOut','outRemarks','outBy'].forEach(id=>$('#'+id).value='');$('#outQty').value=1;$('#outDate').value=today();renderItem();$('#scanOut').focus()};
 
 /* ============ SCAN LOGIN / OUT WORKSPACE ============ */
 let bulkMode='in',bulkLastParsed=null,bulkSelectedItemId='',scanCatSort={key:'name',dir:1},scanHistSort={key:'date',dir:-1},scanCatPage=1;
 function bulkItemLabel(i){return `${i.catalog||'No ref'} - ${i.name}`}
-function findBulkItem(v){const q=String(v||'').trim().toLowerCase();return exactCode(v)||db.items.find(i=>i.id===v||bulkItemLabel(i).toLowerCase()===q)||db.items.find(i=>[i.name,i.catalog].some(x=>String(x||'').toLowerCase()===q))||null}
+function findBulkItem(value){
+  const q=String(value||'').trim().toLowerCase();
+  if(!q)return null;
+  const code=normRef(q);
+  const matches=db.items.filter(i=>[i.id,bulkItemLabel(i),i.name].some(x=>String(x||'').toLowerCase()===q)||
+    (code&&codes(i).some(x=>normRef(x)===code)));
+  return matches.length===1?matches[0]:null;
+}
 function fillBulkCatalog(){const cat=$('#scanRecentCategory').value,id=$('#scanRecentItem').value;const opts=db.items.slice().sort((a,b)=>(a.catalog||'').localeCompare(b.catalog||''));$('#scanRecentCategory').innerHTML='<option value="">All categories</option>'+distinctCategories().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('#scanRecentItem').innerHTML='<option value="">All items</option>'+opts.map(i=>`<option value="${i.id}">${esc(i.catalog||'No ref')} - ${esc(i.name)}</option>`).join('');
   $('#scanRecentCategory').value=opts.some(i=>catOf(i)===cat)?cat:'';
   $('#scanRecentItem').value=opts.some(i=>i.id===id)?id:'';
@@ -5195,12 +5357,33 @@ function fillBulkCatalog(){const cat=$('#scanRecentCategory').value,id=$('#scanR
 function setBulkItem(it){if(!it)return false;bulkSelectedItemId=it.id;$('#bulkRef').value=bulkItemLabel(it);syncBulkNoExpiry(it);updateBulkActions();return true}
 /* Mirror the dashboard: a no-expiry item gets 31 Dec 9999 pre-filled; switching to a normal item clears that placeholder. */
 function syncBulkNoExpiry(it){const el=$('#bulkExp');if(it?.noEx){if(!el.value)el.value='9999-12-31'}else if(el.value==='9999-12-31'&&!bulkLastParsed?.exp)el.value=''}
-function bulkCurrentItem(){return item(bulkSelectedItemId)||findBulkItem($('#bulkRef').value)||matchItemByRef($('#bulkRef').value)}
-function bulkResolve(){const v=$('#bulkRef').value,it=findBulkItem(v)||matchItemByRef(v);if(it)setBulkItem(it);return it}
-function applyBulkScan(){const raw=$('#bulkScan').value;if(!raw)return;const p=parseScan(raw),got=[],missing=[];bulkLastParsed=p;$('#bulkScan').value='';bulkSelectedItemId='';$('#bulkRef').value=$('#bulkLot').value=$('#bulkExp').value='';const ref=[raw,p.ref,p.gtin].find(exactCode)||p.ref||p.gtin;if(ref){$('#bulkRef').value=ref;got.push('ref')}else missing.push('catalog/ref');if(p.lot&&!(exactCode(raw)&&p.lot===raw.trim())){$('#bulkLot').value=p.lot;got.push('lot')}else missing.push('lot');if(p.exp){$('#bulkExp').value=p.exp;got.push('expiry')}else{const noExItem=ref?matchItemByRef(ref):null;if(noExItem?.noEx)$('#bulkExp').value='9999-12-31';else{missing.push('expiry');offerNoExpiry('bulkExp',updateBulkActions)}};const it=ref?matchItemByRef(ref):null;if(it)setBulkItem(it);else if(ref)missing.push('catalog match');const r=$('#bulkScanResult');r.className='scanResult scanResultSlot '+(missing.length?'warn':'good');r.textContent=missing.length?`Recognized ${got.join(', ')||'nothing'}. Check manually: ${missing.join(', ')}.`:`Ready: ${it.name}, lot ${p.lot}, exp ${fmt(p.exp)}.`;if(missing.length)toast(`Please check: ${missing.join(', ')}`,false,{title:'Scan incomplete'});updateBulkActions()}
-function applyCatalogScan(){const raw=$('#catScan').value;if(!raw)return;const p=parseScan(raw),got=[];$('#catScan').value='';const ref=p.ref||p.gtin;if(ref){$('#cCatalog').value=ref;got.push('catalog/ref')}if(p.gtin)got.push('GTIN');const existing=ref?matchItemByRef(ref):null;const r=$('#catScanResult');r.className='scanResult '+(ref?'good':'warn');r.textContent=ref?(existing?`Scanned ${ref}. Existing match: ${existing.name}.`:`Catalog/ref ${ref} captured.`):'No catalog/ref detected. Enter it manually.';if(ref)$('#cName').focus();else $('#cCatalog').focus()}
-$('#catScan').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCatalogScan()}});
-$('#catScan').addEventListener('input',()=>{if($('#catScan').value.includes('\x1d'))applyCatalogScan()});
+function bulkCurrentItem(){return item(bulkSelectedItemId)||findBulkItem($('#bulkRef').value)}
+function bulkResolve(){const it=bulkCurrentItem();if(it)setBulkItem(it);return it}
+function applyBulkScan(){
+  const raw=$('#bulkScan').value;
+  if(!raw)return;
+  $('#bulkScan').value='';
+  bulkSelectedItemId='';
+  $('#bulkRef').value=$('#bulkLot').value=$('#bulkExp').value='';
+  $('#bulkScanResult').textContent='';
+  updateBulkActions();
+  Barcode.use(raw,(p,it)=>{
+    const got=[],missing=[];
+    bulkLastParsed=p;
+    if(it){setBulkItem(it);got.push('ref')}
+    else missing.push(p.ref?`catalog match for ${p.ref}`:'catalog/ref');
+    if(p.lot){$('#bulkLot').value=p.lot;got.push('lot')}else missing.push('lot');
+    if(p.exp){$('#bulkExp').value=p.exp;got.push('expiry')}
+    else if(it?.noEx)$('#bulkExp').value='9999-12-31';
+    else{missing.push('expiry');offerNoExpiry('bulkExp',updateBulkActions)}
+    const r=$('#bulkScanResult');
+    r.className='scanResult scanResultSlot '+(missing.length?'warn':'good');
+    r.textContent=missing.length?`Recognized ${got.join(', ')||'nothing'}. Check manually: ${missing.join(', ')}.`:`Ready: ${it.name}, lot ${p.lot}, exp ${fmt(p.exp)}.`;
+    if(missing.length)toast(`Please check: ${missing.join(', ')}`,false,{title:'Scan incomplete'});
+    updateBulkActions();
+  });
+}
+bindBarcodeInput('catScan',Barcode.sampleScan);
 function setBulkMode(mode){bulkMode=mode;$('#bulkDateLabel').textContent='Date'}
 /* Open lots for the chosen item, earliest expiry first. Clicking one fills
    Lot and Expiry, so logging out never needs the lot typed or scanned. */
@@ -5209,7 +5392,7 @@ function renderBulkLots(it){const el=$('#bulkLots');const open=it?entries(it.id)
 $('#bulkLots').addEventListener('click',e=>{const b=e.target.closest('.lotChip');if(!b)return;$('#bulkLot').value=b.dataset.lot;if(b.dataset.exp)$('#bulkExp').value=b.dataset.exp;updateBulkActions();$('#bulkQty').focus();try{$('#bulkQty').select()}catch{}});
 $$('.qtyStep').forEach(b=>b.onclick=()=>{const q=$('#bulkQty');q.value=Math.max(1,(Math.round(+q.value)||1)+(+b.dataset.step))});
 function updateBulkActions(){renderBulkLots(bulkCurrentItem());const it=bulkCurrentItem(),itemOk=!!it,lotOk=!!$('#bulkLot').value.trim(),expOk=!!$('#bulkExp').value||!!it?.noEx;$('#checkItem').classList.toggle('ok',itemOk);$('#checkLot').classList.toggle('ok',lotOk);$('#checkExp').classList.toggle('ok',expOk);$('#bulkLogin').disabled=!(itemOk&&lotOk&&expOk);/* Log out uses the open entry's own expiry, so it never needs one here. */$('#bulkLogout').disabled=!(itemOk&&lotOk)}
-$('#bulkScan').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyBulkScan()}});$('#bulkScan').addEventListener('input',()=>{if($('#bulkScan').value.includes('\x1d'))applyBulkScan()});
+bindBarcodeInput('bulkScan',applyBulkScan);
 $('#clearBulkRef').onclick=()=>{$('#bulkRef').value='';bulkSelectedItemId='';updateBulkActions();$('#bulkRef').focus()};
 /* Inset "Nil" toggle on lot fields: sets the lot to Nil, or clears it if already Nil. */
 const NIL_LOT='Nil',isNilLot=v=>/^nil$/i.test((v||'').trim());
@@ -5219,7 +5402,7 @@ document.addEventListener('input',e=>{if(e.target.matches?.('.lotWrap input'))sy
 /* Fields filled from code (scan parse, lot chips, reset, edit dialog) skip input events, so watch their value setter too. */
 {const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');['bulkLot','inLot','heLot'].forEach(id=>{const el=document.getElementById(id);if(el)Object.defineProperty(el,'value',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v);syncNilBtn(this)}})})}
 $('#clearBulkScan').onclick=()=>{bulkLastParsed=null;bulkSelectedItemId='';['bulkScan','bulkRef','bulkLot','bulkExp','bulkRemarks'].forEach(id=>$('#'+id).value='');$('#bulkQty').value=1;$('#bulkDate').value=today();$('#bulkScanResult').className='scanResult scanResultSlot';$('#bulkScanResult').innerHTML='';updateBulkActions();$('#bulkScan').focus()};
-$('#bulkRef').addEventListener('input',()=>{const it=findBulkItem($('#bulkRef').value)||matchItemByRef($('#bulkRef').value);bulkSelectedItemId=it?.id||'';syncBulkNoExpiry(it);updateBulkActions()});$('#bulkRef').addEventListener('change',()=>{bulkResolve();updateBulkActions()});$('#bulkRef').addEventListener('blur',()=>{bulkResolve();updateBulkActions()});['bulkLot','bulkExp'].forEach(id=>$('#'+id).addEventListener('input',updateBulkActions));
+$('#bulkRef').addEventListener('input',()=>{const it=findBulkItem($('#bulkRef').value);bulkSelectedItemId=it?.id||'';syncBulkNoExpiry(it);updateBulkActions()});$('#bulkRef').addEventListener('change',()=>{bulkResolve();updateBulkActions()});$('#bulkRef').addEventListener('blur',()=>{bulkResolve();updateBulkActions()});['bulkLot','bulkExp'].forEach(id=>$('#'+id).addEventListener('input',updateBulkActions));
 let bulkRefOpen=false,bulkRefHighlight=-1,bulkRefOptions=[];
 function bulkRefFilteredItems(){const q=String($('#bulkRef').value||'').trim().toLowerCase(),opts=db.items.slice().sort((a,b)=>(a.catalog||'').localeCompare(b.catalog||''));if(!q)return opts;return opts.filter(i=>codes(i).some(c=>String(c).toLowerCase().includes(q))||bulkItemLabel(i).toLowerCase().includes(q)||(i.name||'').toLowerCase().includes(q)||(i.catalog||'').toLowerCase().includes(q))}
 function renderBulkRefDropdown(){const dd=$('#bulkRefDropdown');bulkRefOptions=bulkRefFilteredItems().slice(0,50);dd.innerHTML=bulkRefOptions.length?bulkRefOptions.map((i,idx)=>`<button type="button" class="comboOption${idx===bulkRefHighlight?' hl':''}" data-idx="${idx}"><span class="comboMain">${esc(i.name)}</span><span class="comboSub">${esc(i.catalog||'No ref')}</span></button>`).join(''):'<div class="comboEmpty">No matching catalog items</div>';dd.querySelectorAll('.comboOption').forEach(b=>{b.onmousedown=e=>{e.preventDefault();const it=bulkRefOptions[+b.dataset.idx];if(it){setBulkItem(it);closeBulkRefDropdown()}}})}
@@ -5228,7 +5411,21 @@ function openBulkRefDropdown(){bulkRefHighlight=-1;renderBulkRefDropdown();posit
 function closeBulkRefDropdown(){$('#bulkRefDropdown').classList.remove('open');$('.comboWrap').classList.remove('open');bulkRefOpen=false}
 $('#bulkRef').addEventListener('focus',openBulkRefDropdown);
 $('#bulkRef').addEventListener('input',()=>{if(bulkRefOpen){bulkRefHighlight=-1;renderBulkRefDropdown();positionBulkRefDropdown()}else openBulkRefDropdown()});
-$('#bulkRef').addEventListener('keydown',e=>{if(!bulkRefOpen&&(e.key==='ArrowDown'||e.key==='ArrowUp')){openBulkRefDropdown();e.preventDefault();return}if(!bulkRefOpen)return;if(e.key==='ArrowDown'){bulkRefHighlight=Math.min(bulkRefOptions.length-1,bulkRefHighlight+1);renderBulkRefDropdown();e.preventDefault()}else if(e.key==='ArrowUp'){bulkRefHighlight=Math.max(0,bulkRefHighlight-1);renderBulkRefDropdown();e.preventDefault()}else if(e.key==='Enter'){if(bulkRefHighlight>=0){const it=bulkRefOptions[bulkRefHighlight];if(it){e.preventDefault();setBulkItem(it);closeBulkRefDropdown()}}}else if(e.key==='Escape'){closeBulkRefDropdown()}});
+$('#bulkRef').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&bulkRefHighlight<0&&e.target.value.trim()){
+    e.preventDefault();
+    const raw=e.target.value;
+    closeBulkRefDropdown();
+    if(!bulkResolve()){
+      const {p}=Barcode.resolve(raw);
+      if(p.ref||p.exp||raw.includes('\x1d')){
+        $('#bulkScan').value=raw;
+        applyBulkScan();
+      }else Barcode.use(raw,(_,it)=>it?setBulkItem(it):openBulkRefDropdown());
+    }
+    return;
+  }
+  if(!bulkRefOpen&&(e.key==='ArrowDown'||e.key==='ArrowUp')){openBulkRefDropdown();e.preventDefault();return}if(!bulkRefOpen)return;if(e.key==='ArrowDown'){bulkRefHighlight=Math.min(bulkRefOptions.length-1,bulkRefHighlight+1);renderBulkRefDropdown();e.preventDefault()}else if(e.key==='ArrowUp'){bulkRefHighlight=Math.max(0,bulkRefHighlight-1);renderBulkRefDropdown();e.preventDefault()}else if(e.key==='Enter'){if(bulkRefHighlight>=0){const it=bulkRefOptions[bulkRefHighlight];if(it){e.preventDefault();setBulkItem(it);closeBulkRefDropdown()}}}else if(e.key==='Escape'){closeBulkRefDropdown()}});
 $('#bulkRef').addEventListener('blur',()=>setTimeout(()=>{if(bulkRefOpen)closeBulkRefDropdown()},130));
 $('#bulkRefToggle').onclick=()=>{if(bulkRefOpen)closeBulkRefDropdown();else{$('#bulkRef').focus();openBulkRefDropdown()}};
 addEventListener('resize',()=>{if(bulkRefOpen)positionBulkRefDropdown()});
@@ -5255,9 +5452,10 @@ function batchFindEntry(itemId,lot,exp){
 }
 function batchSetResult(cls,msg){const r=$('#batchScanResult');if(!r)return;r.className='scanResult scanResultSlot '+(cls||'');r.textContent=msg||''}
 function batchAddScan(raw){
-  const p=parseScan(raw)||{},ref=[raw,p.ref,p.gtin].find(exactCode)||p.ref||p.gtin;
-  const lookup=findBulkItem(raw);
-  const it=(ref&&(findBulkItem(ref)||matchItemByRef(ref)))||lookup;
+  Barcode.use(raw,(p,it)=>queueBarcode(raw,p,it));
+}
+function queueBarcode(raw,p,it){
+  const ref=p.ref,lookup=findBulkItem(raw);
   if(!it){batchSetResult('warn',ref?`No catalog item matched ${ref}.`:'No catalog item matched. Add it to the catalog first.');toast('No matching catalog item',false,{title:'Not found'});return}
   // Plain item lookups can be returned as a fallback lot by the label parser.
   const plain=String(raw).trim().replace(/\x1d/g,'');
@@ -5279,8 +5477,7 @@ function batchAddScan(raw){
   const row={key:uid(),itemId:it.id,dir,qty:1,lot:selectedLot,
     exp:entry?.exp||p.exp||(it.noEx?'9999-12-31':''),entryId:entry?.id||''};
   batchQueue.push(row);renderBatchQueue();
-  const refOk=ref?exactCode(ref)?.id===it.id||Math.max(refScore(ref,it.catalog||''),refScore(ref,it.gtin||''))>=55:true,miss=[];
-  if(ref&&!refOk)miss.push('catalog match');
+  const miss=[];
   if(dir==='in'){if(!row.lot)miss.push('lot');if(!row.exp)miss.push('expiry')}
   batchSetResult(miss.length?'warn':'good',miss.length?`Matched ${it.name}. Check: ${miss.join(', ')}.`:`Matched ${it.name} · ${dir==='in'?'log in':'log out'} · lot ${row.lot||'—'}${row.exp?` · exp ${fmt(row.exp)}`:''}`);
   if(miss.length)toast(`Please check: ${miss.join(', ')}`,false,{title:'Scan incomplete'});else toast(`${it.name} added to batch`,false,{title:'Scanned',icon:dir});
@@ -6422,13 +6619,15 @@ $('#scResetFilters').onclick=()=>{
 let _scSearchT;$('#scSearch').oninput=()=>{clearTimeout(_scSearchT);_scSearchT=setTimeout(renderStockCount,120)};
 /* Enter in the search box accepts a barcode scan or a typed name: it jumps
    to that item's Counted box, ready for the quantity. */
-$('#scSearch').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const raw=$('#scSearch').value;if(!raw.trim())return;const p=parseScan(raw),ref=[raw,p.ref,p.gtin].find(exactCode)||p.ref||p.gtin,hit=ref?matchItemByRef(ref):null;
+$('#scSearch').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const raw=$('#scSearch').value;if(!raw.trim())return;Barcode.use(raw,focusCountMatch)});
+function focusCountMatch(p,hit){
+  const ref=p.ref;
   if(hit){$('#scSearch').value='';if($('#scCategoryFilter').value&&catOf(hit)!==$('#scCategoryFilter').value)$('#scCategoryFilter').value='';scShowMode='all'}
   clearTimeout(_scSearchT);renderStockCount();
   const lotRow=hit&&p.lot&&$$('#scBody tr[data-group]').find(r=>r.dataset.id===hit.id&&r.dataset.lot.toLowerCase()===p.lot.toLowerCase()&&(!p.exp||p.exp===r.dataset.exp));
   const target=lotRow?lotRow.querySelector("input"):hit?$('#scBody').querySelector(`.scCountInput[data-id="${hit.id}"]`):$('#scBody').querySelector('.scCountInput');
   if(target){target.focus();try{target.select()}catch{}target.closest('tr').scrollIntoView({block:'center'});target.closest('tr').classList.add('scFlash');setTimeout(()=>target.closest('tr')?.classList.remove('scFlash'),900)}
-  else toast(ref?`No catalog item matches ${ref}`:'No items match this search',false,{title:'Stock count'})});
+  else toast(ref?`No catalog item matches ${ref}`:'No items match this search',false,{title:'Stock count'})}
 function scClear(){lotDraft={};scCounts={};scUndoStack=[];scSaveDraft();renderStockCount()}
 $('#scDiscard').onclick=()=>{if(!scActive())return;const n=Object.keys({...scCounts,...lotDraft}).length;confirmAction('Discard this count?',`The ${n} counted quantit${n===1?'y':'ies'} will be cleared. Stock levels are not changed.`,scClear)};
 $('#scUndo').onclick=()=>{const h=scUndoStack.pop();if(!h)return;if(h.lots)lotDraft[h.id]=h.lots;else delete lotDraft[h.id];if(h.prev===undefined)delete scCounts[h.id];else scCounts[h.id]=h.prev;scSaveDraft();renderStockCount();toast(`${item(h.id)?.name||'Item'}: ${h.prev===undefined?'count cleared':`back to ${h.prev}`}`,false,{title:'Undone',icon:'ok'})};
@@ -6518,30 +6717,29 @@ $('#scReviewRows').addEventListener('keydown',e=>{
     status.textContent=message;
     field.value='';
   }
-  const p=parseScan(raw),refs=[p.ref,p.gtin].filter(Boolean);
-  const it=item(id),keys=codes(it).map(c=>normRef(c));
-  if(refs.some(ref=>exactCode(ref)&&!keys.includes(normRef(ref)))||
-     (keys.length&&refs.length&&!refs.some(ref=>keys.includes(normRef(ref))))||
-     (!refs.length&&exactCode(raw)))return report('Product code mismatch or missing lot. Check the label.');
-  if(!p.lot&&!p.exp)return report('No lot or expiry found. Enter the details manually.');
-  if(delta>0){
-    const lot=section.querySelector('[name=lot]'),expiry=section.querySelector('[name=expiry]');
-    if((p.lot&&lot.value&&lot.value!==p.lot)||(p.exp&&expiry.value&&expiry.value!==p.exp))
-      return report('Different details already entered. Clear them before rescanning.');
-    if(p.lot)lot.value=p.lot;
-    if(p.exp)expiry.value=p.exp;
-    else if(it.noEx&&!expiry.value)expiry.value='9999-12-31';
-    for(const el of [lot,expiry])el.dispatchEvent(new Event('input',{bubbles:true}));
-    return report('Scanned. Check the lot and expiry below.',true);
+  Barcode.use(raw,applyAdjustment,{target:id,report});
+  function applyAdjustment(p){
+    const it=item(id);
+    if(!p.lot&&!p.exp)return report('No lot or expiry found. Enter the details manually.');
+    if(delta>0){
+      const lot=section.querySelector('[name=lot]'),expiry=section.querySelector('[name=expiry]');
+      if((p.lot&&lot.value&&lot.value!==p.lot)||(p.exp&&expiry.value&&expiry.value!==p.exp))
+        return report('Different details already entered. Clear them before rescanning.');
+      if(p.lot)lot.value=p.lot;
+      if(p.exp)expiry.value=p.exp;
+      else if(it.noEx&&!expiry.value)expiry.value='9999-12-31';
+      for(const el of [lot,expiry])el.dispatchEvent(new Event('input',{bubbles:true}));
+      return report('Scanned. Check the lot and expiry below.',true);
+    }
+    const matches=lots.map((en,i)=>({en,i})).filter(({en})=>p.lot&&
+      en.lot?.toLowerCase()===p.lot.toLowerCase()&&(!p.exp||en.exp===p.exp));
+    if(matches.length!==1)return report(matches.length?'Multiple receipts match. Choose one below.':'No matching lot and expiry. Check the label.');
+    const input=inputs[matches[0].i];
+    if(inputs.some(el=>!el.validity.valid)||inputs.reduce((n,el)=>n+Number(el.value),0)>=-delta)
+      return report('Check the existing allocation. No quantities changed.');
+    input.closest('.scLotRow').querySelector('[data-allocate]').click();
+    report('Lot '+p.lot+' · '+input.value+' assigned for removal.',true);
   }
-  const matches=lots.map((en,i)=>({en,i})).filter(({en})=>p.lot&&
-    en.lot?.toLowerCase()===p.lot.toLowerCase()&&(!p.exp||en.exp===p.exp));
-  if(matches.length!==1)return report(matches.length?'Multiple receipts match. Choose one below.':'No matching lot and expiry. Check the label.');
-  const input=inputs[matches[0].i];
-  if(inputs.some(el=>!el.validity.valid)||inputs.reduce((n,el)=>n+Number(el.value),0)>=-delta)
-    return report('Check the existing allocation. No quantities changed.');
-  input.closest('.scLotRow').querySelector('[data-allocate]').click();
-  report('Lot '+p.lot+' · '+input.value+' assigned for removal.',true);
 });
 function closeScReview(){
   $('#scReview').classList.remove('open');
@@ -6864,6 +7062,7 @@ function syncTitleSearch(all=false){
   }
 }
 function selectSettingsTab(tab){
+  if(tab.id==='settingsTab-scanning')Barcode.refresh();
   if(tab.id!=='settingsTab-admin')for(const input of $$('#adminCard input[type=password]'))input.value='';
   for(const button of $$('#settingsTabs button')){
     const active=button===tab;
@@ -6983,8 +7182,9 @@ function settingsEntries(match){
     for(const el of blocks.length?blocks:[card]){
       const heading=el.querySelector('h3');
       const label=heading?.firstChild?.textContent.trim()||tab.textContent;
-      const terms=[...el.querySelectorAll('label,summary,button:not(.helpDot),.grLabel')].map(b=>b.textContent.trim()).join(' ');
-      const keywords=el.querySelector('#themeGrid')?FAMILIES.map(f=>f.label).join(' ')+' dark light appearance':
+      const terms=[...el.querySelectorAll('label,summary,button:not(.helpDot),.grLabel')].filter(b=>!b.closest('#bcItems')).map(b=>b.textContent.trim()).join(' ');
+      const keywords=el.querySelector('#bcDefaults')?'GS1 GTIN UDI 240 241 01 scan and teach':
+        el.querySelector('#themeGrid')?FAMILIES.map(f=>f.label).join(' ')+' dark light appearance':
         el.id==='adminCard'?'password permissions login locks users':el.querySelector('#appIcons')?'animal '+[...el.querySelectorAll('button')].map(b=>b.title).join(' '):'';
       if(!match(label,tab.textContent,terms,keywords))continue;
       entries.push({label,detail:tab.textContent,open:()=>{
@@ -7181,7 +7381,10 @@ function initTitleTools(){
 }
 
 function go(view){
-  if(view==='settings')adminRequest('status');
+  if(view==='settings'){
+    adminRequest('status');
+    if(!$('#settings-scanning').hidden)Barcode.refresh();
+  }
   else for(const input of $$('#adminCard input[type=password]'))input.value='';
   if(scTour.open)scTour.close();
   closeStockMenu();
@@ -7328,7 +7531,7 @@ $('#allCategory').onchange=()=>{allCat=$('#allCategory').value;renderAllModal();
 $('#allClose').onclick=()=>$('#allModal').classList.remove('open');
 $('#catFilter').addEventListener('click',e=>{const tk=e.target.closest('.catToken');if(!tk)return;prefs.catFilter=tk.dataset.cat;prefs.usageCategory=prefs.topCategory=prefs.coverCategory=prefs.catFilter;savePrefs();renderCatControls();renderItems();renderAllModal();renderUsage();renderMonthly();renderExpiry();renderTop();renderCover();renderStock();renderNotif();updateBadges()});
 let _dashSearchT;$('#dashSearch').oninput=()=>{clearTimeout(_dashSearchT);_dashSearchT=setTimeout(renderItems,140)};
-function renderDensity(){prefs.activityDensity='compact';prefs.catalogDensity='compact';$('#activity').classList.add('compactTable');savePrefs()}
+function renderDensity(){$('#activity').classList.add('compactTable')}
 function pickHistoryDates(){
   const start=actFilter.from||today(),end=actFilter.to||start;
   confirmAction('Custom date range','Both dates are included. Choose the same date twice for a single day.',()=>{
@@ -7827,7 +8030,8 @@ const permissions={
   scope:['Global data scope','.scopeBody'],
   timeout:['Editing timeout','.idleSet'],
   updates:['Automatic updates','#updAutoToggle'],
-  history:['Scan history tab','#scanHistoryToggle']
+  history:['Scan history tab','#scanHistoryToggle'],
+  scanning:['Barcode recognition and reagent rules','#bcDefaults,#bcConfig']
 };
 function showScanHistory(show){
   const tab=$('#rightViewTabs [data-right-view=historyView]');
@@ -7890,6 +8094,7 @@ async function adminRequest(action,fields={}){
     $('#adminError').textContent='';
     if(action!=='status'||JSON.stringify(state)!==JSON.stringify(accessState))displayAccess(state);
     accessState=state;
+    Barcode.updateAccess();
     if(action==='login')$('#passwordDetails').open=state.initial;
     if(action==='password'){$('#passwordDetails').open=false;$('#adminChange').reset()}
     if(action==='addWindows')$('#adminWindows').reset();
@@ -7899,6 +8104,7 @@ async function adminRequest(action,fields={}){
     $('#adminError').textContent=error.message;
     if(action==='status'){
       accessState=null;
+      Barcode.updateAccess();
       displayAccess({admin:false,user:st.user||'Windows user',locked:Object.keys(permissions)});
     }
   }finally{adminBusy=false}
@@ -7924,6 +8130,7 @@ $('#adminWindows').onsubmit=async e=>{
 $('#adminLogout').onclick=()=>adminRequest('logout');
 $('#saveLocks').onclick=()=>adminRequest('locks',{locked:$$('#accessLocks input:checked').map(b=>b.value)});
 setInterval(()=>{if($('#settings.active'))adminRequest('status')},15000);
+Barcode.init();
 (async()=>{applyScale();initEffects();initGenshinBlur();fixViewportHeight();installInlineClearButtons();initTitleTools();setupDelegation();initWindowChrome();renderBackupHealth();renderBackupDir();renderColPick();renderScaleSel();renderDensity();$('#inDate').value=$('#outDate').value=$('#inExp').value=$('#bulkDate').value=today();setBulkMode('in');updateBulkActions();if(window.desk?.resizeWindow){const f=getUiScaleFactor();if(Math.abs(f-1)>0.001){await desk.resizeWindow(f);fixViewportHeight()}}await load();showScanHistory(localStorage.getItem(localKey("scanHistory"))==="1");await adminRequest("status");scRestoreDraft();recoverBatch();scheduleBackup();checkStorage();setInterval(checkStorage,60000);await tryEnableEdit(true);renderScopeSel()})();
 </script>
 </body>

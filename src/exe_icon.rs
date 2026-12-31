@@ -3,13 +3,21 @@
 use crate::{app_name::move_exe, APP_ICONS};
 use image::GenericImageView;
 use serde_json::{json, Value};
-use std::{fs, io, os::windows::ffi::OsStrExt, path::Path, ptr};
+use std::{
+    fs, io,
+    os::windows::{ffi::OsStrExt, fs::MetadataExt},
+    path::Path,
+    ptr,
+};
 use windows::{
     core::PCWSTR,
     Win32::UI::Shell::{BHID_SFUIObject, IExtractIconW, IShellItem, SHCreateItemFromParsingName},
 };
 use windows_sys::Win32::{
     Foundation::{FreeLibrary, HMODULE},
+    Storage::FileSystem::{
+        SetFileAttributesW, FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_REPARSE_POINT,
+    },
     System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED},
     System::LibraryLoader::{
         BeginUpdateResourceW, EndUpdateResourceW, FindResourceW, LoadLibraryExW, LoadResource,
@@ -301,7 +309,55 @@ fn verify(path: &Path, frames: &[Vec<u8>]) -> io::Result<()> {
     Ok(())
 }
 
+const ICON_PREFIX: &str = ".inventory-icon-";
+
+fn set_stage_hidden(path: &Path, hidden: bool) -> io::Result<()> {
+    let meta = fs::symlink_metadata(path)?;
+    let attrs = meta.file_attributes();
+    if !meta.is_dir() || attrs & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+        return Ok(());
+    }
+    let next = if hidden {
+        attrs | FILE_ATTRIBUTE_HIDDEN
+    } else {
+        attrs & !FILE_ATTRIBUTE_HIDDEN
+    };
+    // SAFETY: wide supplies a NUL-terminated buffer valid for the call.
+    if next != attrs && unsafe { SetFileAttributesW(wide(path).as_ptr(), next) } == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+fn hide_empty_icon_folders(dir: &Path) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(suffix) = name.to_str().and_then(|s| s.strip_prefix(ICON_PREFIX)) else {
+            continue;
+        };
+        if suffix.len() != 6 || !suffix.bytes().all(|b| b.is_ascii_alphanumeric()) {
+            continue;
+        }
+        let path = entry.path();
+        if entry.metadata().is_ok_and(|m| {
+            m.is_dir()
+                && m.file_attributes() & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_REPARSE_POINT) == 0
+        }) && fs::read_dir(&path).is_ok_and(|mut files| files.next().is_none())
+        {
+            let _ = set_stage_hidden(&path, true);
+        }
+    }
+}
+
 pub fn sync_on_launch(index: usize) -> io::Result<()> {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            hide_empty_icon_folders(dir);
+        }
+    }
     let expected = if index == 0 {
         images(0)?.pop().unwrap()
     } else {
@@ -327,8 +383,10 @@ fn replace(current: &Path, index: usize, save: impl FnOnce() -> Value) -> io::Re
         .parent()
         .ok_or_else(|| io::Error::other("Missing app folder"))?;
     let work = tempfile::Builder::new()
-        .prefix(".inventory-icon-")
+        .prefix(ICON_PREFIX)
         .tempdir_in(dir)?;
+    // Some shared folders disallow attribute changes. Icon changes still work there.
+    let _ = set_stage_hidden(work.path(), true);
     let staged = work.path().join("new.exe");
     let old = work.path().join("original.exe");
     let frames = images(index)?;
@@ -351,6 +409,7 @@ fn replace(current: &Path, index: usize, save: impl FnOnce() -> Value) -> io::Re
         .and_then(|()| move_exe(&old, current));
         if let Err(e) = restored {
             let backup = work.keep();
+            let _ = set_stage_hidden(&backup, false);
             return Err(io::Error::other(format!(
                 "Original saved in {}. {e}",
                 backup.display()
@@ -373,6 +432,27 @@ fn replace(current: &Path, index: usize, save: impl FnOnce() -> Value) -> io::Re
 mod tests {
     use super::*;
     use std::{env, process::Command};
+
+    #[test]
+    fn hide_only_empty_icon_staging_folders() {
+        let root = tempfile::tempdir().unwrap();
+        let empty = root.path().join(".inventory-icon-mh1oCm");
+        let recovery = root.path().join(".inventory-icon-a2cDeF");
+        let other = root.path().join(".inventory-icon-backups");
+        for folder in [&empty, &recovery, &other] {
+            fs::create_dir(folder).unwrap();
+        }
+        fs::write(recovery.join("original.exe"), b"backup").unwrap();
+        hide_empty_icon_folders(root.path());
+        let hidden = |path: &Path| {
+            fs::metadata(path).unwrap().file_attributes() & FILE_ATTRIBUTE_HIDDEN != 0
+        };
+        assert!(hidden(&empty));
+        assert!(!hidden(&recovery));
+        assert!(!hidden(&other));
+        set_stage_hidden(&empty, false).unwrap();
+        assert!(!hidden(&empty));
+    }
 
     #[test]
     fn fonts_survive_two_updates_and_icon_changes() {

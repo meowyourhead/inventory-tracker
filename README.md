@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.28** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.29** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -104,6 +104,21 @@ replacement with the public build does not carry over personal embedded fonts.
   and inventory. Review it before confirming or use Clear to discard it.
   In a catalog item, expand **Additional barcodes** for comma-separated
   aliases. Each code identifies the same item without changing pack size.
+- **Catalog → Edit item → Barcode recognition** lets you scan a label,
+  select its product reference (240), GTIN (01) or customer code (241),
+  and choose **Remember selected code**. Save the item to teach the
+  inventory. An existing catalog number stays unchanged.
+  Use **Add rule** for exceptions. For example, when the lot starts with
+  AA, read (240) and remove the prefix XX. The resulting code should
+  match this item's catalog number, alias or taught identifier. For a
+  barcode format, use `#` for one digit and `?` for one character.
+  Character positions start at 1. Test a sample before saving.
+- **Settings → Scanning** previews a barcode without changing stock,
+  lists configured reagents first and controls shared recognition defaults.
+  Lot conditions run before other rules, followed by the reagent default,
+  exact matches and global preferences. Conflicting products require a
+  choice before a scan is applied. Admins can lock shared defaults and
+  reagent rules in **Admin access**. Existing supplier mappings still work.
 - Expired units remain in physical balances. Routine log-out blocks them
   and quick log-out skips them. Use a stock count to record a disposal.
 - **Dashboard → ⋯** includes recent cards and Clear filters. Copy codes
@@ -143,7 +158,7 @@ replacement with the public build does not carry over personal embedded fonts.
   first** or **Oldest first** to change the order. In History, Catalog and Categories,
   the page icon next to the page number opens **Detailed rows**, **Compact
   view** and **Continuous scrolling**. Each view remembers its own choices.
-- Settings groups controls under **General**, **Appearance**, **Data &
+- Settings groups controls under **General**, **Appearance**, **Scanning**, **Data &
   backup**, **Admin access** and **Updates**. Search for a setting to open
   the corresponding card. Search Charts by chart or item name.
 - The progress bar on an **Undo** notification counts down for 12 seconds.

@@ -341,6 +341,10 @@ fn static_asset(path: &str) -> Option<(&'static [u8], &'static str)> {
         return Some((*bytes, "image/png"));
     }
     Some(match path {
+        "/barcodes.js" => (
+            include_bytes!("../ui/barcodes.js").as_slice(),
+            "text/javascript",
+        ),
         #[cfg(windows)]
         "/fonts/tiempos-headline.otf" => (exe_icon::font(701)?, "font/otf"),
         #[cfg(windows)]
@@ -527,9 +531,9 @@ fn read_xlsm(body: &[u8]) -> Value {
     }
 }
 
-/// Defense in depth for the single-file UI: no remote scripts, frames,
+/// Defense in depth for the embedded UI: no remote scripts, frames,
 /// plugins or form posts, and `fetch` may only reach the app's own origin.
-/// Inline script/style stay allowed because the UI is one self-contained file.
+/// Inline scripts and styles are also used in the embedded HTML.
 const CSP: &str = "default-src 'self'; \
     script-src 'self' 'unsafe-inline'; \
     style-src 'self' 'unsafe-inline'; \
