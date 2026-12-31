@@ -178,6 +178,9 @@ const Barcode = (()=>{
     const message=locked()?'Sign in as an admin to edit barcode recognition.':!st.owned?'Enable editing to save barcode rules.':'';
     $('#bcLock').textContent=message;
     $('#bcDefaults').inert=$('#bcConfig').inert=!allowed();
+    $('#bcBatchOpen').disabled=!allowed()||!db.items.length;
+    $('#bcBatchOpen').title=message||'Edit barcode rules for whole categories';
+    if(!allowed())$('#bcBatchModal').classList.remove('open');
     $('#bcHint').textContent=message||(!settings().enabled?'Reagent rules are off in Settings. Testing still previews them.':
       'Scan above to teach a code. Lot rules run first, then other rules from top to bottom.');
     if($('#bcSample [data-teach]'))$('#bcSample [data-teach]').disabled=!allowed();
@@ -282,7 +285,7 @@ const Barcode = (()=>{
     drawKeys();mark();
     $('#bcSample [data-teach]').textContent='Added · save item';
   }
-  function ruleHTML(rule,index){
+  function ruleHTML(rule,index,bulk=false){
     const {when,value,field,op,arg,count}=rule;
     const input=(key,val,label,type='text')=>`<label>${label}<input data-key="${key}" type="${type}" value="${esc(val)}" ${type==='number'?'min="1" step="1"':''}></label>`;
     const select=(key,val,label,map)=>`<label>${label}<select data-key="${key}">${options(map,val)}</select></label>`;
@@ -293,23 +296,28 @@ const Barcode = (()=>{
       </div>
       <div class="bcPair">${select('when',when,'When',conditions)}
         ${when==='always'?'':when==='missing'?select('value',value,'Field',idFields):input('value',value,when==='mask'?'# digit · ? any character':'Value',when==='length'?'number':'text')}</div>
-      <div class="bcPair">${op==='fixed'?'':select('field',field,'Read',fields)}${select('op',op,'Action',operations)}</div>
+      <div class="bcPair">${op==='fixed'?'':select('field',field,'Read',fields)}${select('op',op,'Action',bulk?sharedOperations:operations)}</div>
       ${op==='keep'?'':`<div class="bcPair">${input('arg',arg,op==='strip'?'Prefix':op==='slice'?'Start at (first = 1)':'Catalog number or alias',op==='slice'?'number':'text')}${op==='slice'?input('count',count,'Character count','number'):''}</div>`}
       ${op==='fixed'?'<small>Use a code for this reagent. Match by GTIN, barcode text or format, or include a known product identifier.</small>':''}
     </div>`;
   }
+  // A fixed replacement is a specific item's code, never a category-wide value.
+  const sharedOperations=Object.fromEntries(Object.entries(operations).filter(([key])=>key!=='fixed'));
   function drawRules(){
-    $('#bcRules').innerHTML=draft.rules.map(ruleHTML).join('');
+    $('#bcRules').innerHTML=draft.rules.map((r,i)=>ruleHTML(r,i)).join('');
+  }
+  function invalidRule(rules,targets=[]){
+    const positive=n=>/^[1-9]\d*$/.test(n);
+    return rules.findIndex(r=>
+      (r.when!=='always'&&!r.value.trim())||(r.when==='length'&&!positive(r.value))||
+      (r.when==='gtin'&&!/^\d{14}$/.test(r.value))||(r.op!=='keep'&&!r.arg.trim())||
+      (r.op==='slice'&&(!positive(r.arg)||!positive(r.count)))||
+      (r.op==='fixed'&&!targets.some(c=>same(r.arg,c))));
   }
   function validate(id,catalog,aliases){
     if(JSON.stringify(draft)===originalDraft)return true;
     if(!allowed()){toast('Sign in as an admin to save these rules.');return false}
-    const positive=n=>/^[1-9]\d*$/.test(n);
-    const bad=draft.rules.findIndex(r=>
-      (r.when!=='always'&&!r.value.trim())||(r.when==='length'&&!positive(r.value))||
-      (r.when==='gtin'&&!/^\d{14}$/.test(r.value))||(r.op!=='keep'&&!r.arg.trim())||
-      (r.op==='slice'&&(!positive(r.arg)||!positive(r.count)))||
-      (r.op==='fixed'&&![catalog,item(id)?.gtin,...aliases,...draft.keys.map(k=>k.value)].some(c=>same(r.arg,c))));
+    const bad=invalidRule(draft.rules,[catalog,item(id)?.gtin,...aliases,...draft.keys.map(k=>k.value)]);
     if(bad<0)return true;
     $('#bcEditor').open=true;
     $('#bcRules').children[bad].scrollIntoView({block:'center'});
@@ -374,34 +382,8 @@ const Barcode = (()=>{
       draft.keys.splice(+b.dataset.forget,1);
       drawKeys();mark();
     };
-    $('#bcAdd').onclick=()=>{
-      draft.rules.push({when:'starts',value:'',field:'240',op:'keep',arg:'',count:''});
-      drawRules();mark();
-      $('#bcRules').lastElementChild.querySelector('input').focus();
-    };
-    $('#bcRules').onclick=e=>{
-      const b=e.target.closest('[data-bc-action]');
-      if(!b)return;
-      const index=Number(b.closest('.bcRule').dataset.index),[rule]=draft.rules.splice(index,1);
-      if(b.dataset.bcAction==='up')draft.rules.splice(index-1,0,rule);
-      drawRules();mark();
-    };
-    $('#bcRules').oninput=e=>{
-      const key=e.target.dataset.key;
-      if(!key)return;
-      const rule=draft.rules[+e.target.closest('.bcRule').dataset.index];
-      rule[key]=e.target.value;
-      if(key==='when')rule.value=rule.when==='missing'?'240':'';
-      if(key==='op'){rule.arg=rule.op==='fixed'?$('#cCatalog').value.trim():'';rule.count=''}
-      if(key==='when'||key==='op')drawRules();
-      mark();
-    };
-    $('#bcRules').onkeydown=e=>{
-      if(e.key==='Enter'&&e.target.matches('input')){
-        e.preventDefault();
-        preview();
-      }
-    };
+    bindRules($('#bcRules'),$('#bcAdd'),()=>draft.rules,drawRules,mark);
+    initBatch();
     for(const input of $$('#cName,#cCatalog,#cAliases'))input.addEventListener('input',()=>{if(sample)preview()});
     $('#dashSearch').addEventListener('keydown',e=>{
       const raw=e.target.value.trim();
@@ -415,6 +397,164 @@ const Barcode = (()=>{
         openItem(hit.id);
       });
     });
+  }
+  function bindRules(box,add,getRules,draw,changed){
+    add.onclick=()=>{
+      getRules().push({when:'starts',value:'',field:'240',op:'keep',arg:'',count:''});
+      draw();changed();
+      box.lastElementChild.querySelector('input').focus();
+    };
+    box.onclick=e=>{
+      const b=e.target.closest('[data-bc-action]');
+      if(!b)return;
+      const rules=getRules(),index=Number(b.closest('.bcRule').dataset.index),[rule]=rules.splice(index,1);
+      if(b.dataset.bcAction==='up')rules.splice(index-1,0,rule);
+      draw();changed();
+    };
+    box.oninput=e=>{
+      const key=e.target.dataset.key;
+      if(!key)return;
+      const rule=getRules()[+e.target.closest('.bcRule').dataset.index];
+      rule[key]=e.target.value;
+      if(key==='when')rule.value=rule.when==='missing'?'240':'';
+      if(key==='op'){rule.arg=rule.op==='fixed'?$('#cCatalog').value.trim():'';rule.count=''}
+      if(key==='when'||key==='op')draw();
+      changed();
+    };
+    box.onkeydown=e=>{
+      if(e.key==='Enter'&&e.target.matches('input')){
+        e.preventDefault();
+        changed();
+      }
+    };
+  }
+  function initBatch(){
+    const modal=$('#bcBatchModal'),form=$('#bcBatchForm'),list=$('#bcBatchCategories');
+    const source=$('#bcBatchSource'),mode=$('#bcBatchMode'),box=$('#bcBatchRules'),add=$('#bcBatchAdd');
+    const all=$('#bcBatchAll'),search=$('#bcBatchSearch'),info=$('#bcBatchInfo'),apply=$('#bcBatchApply');
+    let rules=[];
+    const editingRules=()=>['add','replace'].includes(mode.value);
+    const draw=()=>box.innerHTML=editingRules()?rules.map((r,i)=>ruleHTML(r,i,true)).join(''):'';
+    const shown=()=>[...list.querySelectorAll('label:not([hidden]) input')];
+    const sameRule=(a,b)=>['when','value','field','op','arg','count'].every(k=>a[k]===b[k]);
+    function describeRule(r){
+      const value=r.when==='missing'?fields[r.value]:r.value;
+      const read=r.op==='fixed'?r.arg:fields[r.field];
+      const action=r.op==='strip'?' minus prefix '+r.arg:
+        r.op==='slice'?' · characters '+r.arg+'–'+(+r.arg+Number(r.count)-1):'';
+      return [conditions[r.when],value].filter(Boolean).join(' ')+' → '+read+action;
+    }
+    function describeChanges(before,next){
+      const lines=[];
+      if(before.source!==next.source)lines.push((fields[before.source]||'Automatic')+' → '+(fields[next.source]||'Automatic'));
+      if(before.rules.length!==next.rules.length||before.rules.some((rule,i)=>!sameRule(rule,next.rules[i]))){
+        for(const [label,pr] of [['Before',before],['After',next]]){
+          lines.push(label+' · '+(pr.rules.map(describeRule).join(' / ')||'No custom rules'));
+        }
+      }
+      return lines.map(line=>`<small>${esc(line)}</small>`).join('');
+    }
+    function filter(){
+      const query=upper(search.value);
+      for(const el of list.querySelectorAll('input'))el.closest('label').hidden=!upper(el.value).includes(query);
+      const visible=shown();
+      all.disabled=!visible.length;
+      const deselect=visible.length&&visible.every(el=>el.checked);
+      all.textContent=(deselect?'Deselect':'Select')+(query?' shown':' all');
+      list.querySelector('small').hidden=!!visible.length;
+    }
+    function plan(){
+      const selected=new Set([...list.querySelectorAll('input:checked')].map(el=>el.value));
+      const cfg=settings(),profiles={...cfg.profiles},changes=[];
+      let total=0,overwritten=0;
+      for(const it of db.items){
+        if(!selected.has(catOf(it)))continue;
+        total++;
+        const before=profile(cfg,it.id);
+        const next={...before,source:source.value||before.source};
+        if(mode.value==='clear')next.rules=[];
+        if(mode.value==='replace')next.rules=rules;
+        if(mode.value==='add')next.rules=[...rules,...before.rules.filter(old=>!rules.some(r=>sameRule(r,old)))];
+        const different=before.rules.length!==next.rules.length||before.rules.some((r,i)=>!sameRule(r,next.rules[i]));
+        if(!different&&before.source===next.source)continue;
+        if(different&&before.rules.length&&['replace','clear'].includes(mode.value))overwritten++;
+        if(configured(next))profiles[it.id]=structuredClone(next);
+        else delete profiles[it.id];
+        changes.push({it,before,next});
+      }
+      return {cfg:{...cfg,profiles},changes,total,overwritten,categories:selected.size};
+    }
+    function review(){
+      const {cfg,changes,total,categories,overwritten}=plan();
+      const bad=editingRules()?invalidRule(rules):-1;
+      const error=!categories?'Choose one or more categories.':
+        editingRules()&&!rules.length?'Add a rule to continue.':
+        bad>=0?'Check the values in rule '+(bad+1)+'.':
+        !source.value&&mode.value==='keep'?'Choose an identifier or change the custom rules.':
+        !changes.length?'All selected reagents already match.':'';
+      const scope=categories?`${categories} ${categories===1?'category':'categories'} · ${total} ${total===1?'reagent':'reagents'}`:'';
+      const warning=overwritten?`Existing rules will change for ${overwritten}.`:'';
+      info.textContent=[scope,error||warning,!cfg.enabled?'Reagent rules are currently off.':''].filter(Boolean).join(' · ');
+      apply.disabled=!!error||!allowed();
+      apply.textContent=apply.disabled?'Apply changes':`Apply to ${changes.length}`;
+      $('#bcBatchChanges').hidden=!!error;
+      $('#bcBatchCount').textContent=`Preview changes (${changes.length})`;
+      $('#bcBatchPreview').innerHTML=error?'':changes.map(({it,before,next})=>`<div><strong>${esc(it.name)}</strong> · ${esc(catOf(it))}
+        ${describeChanges(before,next)}</div>`).join('');
+    }
+    bindRules(box,add,()=>rules,draw,review);
+    $('#bcBatchOpen').onclick=()=>{
+      if(!allowed())return;
+      rules=[];
+      search.value='';
+      source.innerHTML=options({'':'No change',auto:'Automatic',...fields},'');
+      mode.value='keep';add.hidden=true;draw();
+      const counts=new Map();
+      for(const it of db.items)counts.set(catOf(it),(counts.get(catOf(it))||0)+1);
+      list.innerHTML=distinctCategories().map(name=>`<label><input type="checkbox" value="${esc(name)}"><span>${esc(name)}</span><b class="muted">${counts.get(name)}</b></label>`).join('')+
+        '<small class="muted" hidden>No matching categories</small>';
+      $('#bcBatchChanges').open=false;
+      search.dispatchEvent(new Event('input'));
+      review();
+      modal.classList.add('open');
+      form.querySelector('.panel').scrollTop=list.scrollTop=0;
+      search.focus();
+    };
+    search.oninput=filter;
+    search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+    list.onchange=()=>{filter();review()};
+    all.onclick=()=>{
+      const visible=shown(),checked=!visible.every(el=>el.checked);
+      for(const el of visible)el.checked=checked;
+      filter();review();
+    };
+    source.onchange=review;
+    mode.onchange=()=>{
+      add.hidden=!editingRules();
+      if(editingRules()&&!rules.length)add.click();
+      else {draw();review()}
+    };
+    $('#bcBatchCancel').onclick=()=>modal.classList.remove('open');
+    form.onsubmit=e=>{
+      e.preventDefault();
+      review();
+      if(apply.disabled||form.inert||!modal.classList.contains('open'))return;
+      const {cfg,changes,overwritten}=plan();
+      const save=async()=>{
+        if(!allowed()||!modal.classList.contains('open')||form.inert)return;
+        form.inert=true;
+        try{
+          if(await saveStaged({...db,settings:{...db.settings,scanning:cfg}})){
+            modal.classList.remove('open');
+            refresh();
+            if(dirtySettings)testSettings();
+            toast(`Updated scanning for ${changes.length} ${changes.length===1?'reagent':'reagents'}`,false,{icon:'ok'});
+          }
+        }finally{form.inert=false}
+      };
+      if(overwritten)confirmAction('Change existing rules?',`This will ${mode.value==='clear'?'remove':'replace'} custom rules for ${overwritten} of ${changes.length} affected reagents. Taught codes will stay unchanged.`,save);
+      else save();
+    };
   }
   return {init,resolve,use,refresh,updateAccess,reset,validate,withProfile,sampleScan};
 })();

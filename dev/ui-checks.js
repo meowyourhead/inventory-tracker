@@ -892,6 +892,66 @@ const groups = {
     }
   },
 
+  async categoryScanning(out) {
+    const saved={db,st,accessState,save:desk.save};
+    const change=(selector,value)=>{
+      const el=$(selector);
+      el.value=value;
+      for(const type of ['input','change'])el.dispatchEvent(new Event(type,{bubbles:true}));
+    };
+    let writes=0;
+    try{
+      st={...st,owned:true};accessState={admin:false,locked:[]};
+      const items=['Lab A','Lab A','Lab B','Other'].map((category,n)=>({category,id:'item'+n,catalog:'R'+n,name:'Kit '+n}));
+      const rule={when:'starts',value:'OLD',field:'241',op:'keep',arg:'',count:''};
+      const key={field:'01',value:'12345678901234'};
+      const prior={source:'240',keys:[key],rules:[rule]};
+      db={items,transactions:[],catalogLog:[],settings:{scanning:{profiles:{item0:prior}}}};
+      desk.save=async()=>{writes++;return {ok:true}};
+      reindex();go('settings');$('#settingsTab-scanning').click();
+      const open=$('#bcBatchOpen'),apply=$('#bcBatchApply');
+      open.click();
+      check(out,'Batch opens with no selected categories or pending changes',!!$('#bcBatchModal.open')&&apply.disabled&&!$('#bcBatchCategories input:checked'));
+      change('#bcBatchSearch','Lab');
+      $('#bcBatchAll').click();
+      change('#bcBatchSource','01');
+      check(out,'Category selection previews only matching reagents',$$('#bcBatchPreview>div').length===3&&!$('#bcBatchPreview').textContent.includes('Kit 3')&&!writes);
+      apply.click();await tick();
+      const profiles=db.settings.scanning.profiles;
+      check(out,'One save updates both categories and preserves taught codes and rules',
+        writes===1&&profiles.item0.source==='01'&&profiles.item0.keys[0].value===key.value&&profiles.item0.rules[0].value==='OLD'&&
+        profiles.item1.source==='01'&&profiles.item2.source==='01'&&!profiles.item3&&db.items===items&&prior.source==='240');
+      open.click();
+      $('#bcBatchCategories input').click();
+      change('#bcBatchMode','add');
+      check(out,'Incomplete batch rules cannot be saved',apply.disabled);
+      change('#bcBatchRules [data-key=value]','NEW');
+      apply.click();await tick();
+      check(out,'Custom rules precede old rules only in selected category',writes===2&&db.settings.scanning.profiles.item0.rules.length===2&&
+        !db.settings.scanning.profiles.item2.rules.length&&Barcode.resolve('(01)12345678901234(240)R0(10)NEW123').ref==='R0');
+      open.click();$('#bcBatchCategories input').click();change('#bcBatchMode','clear');
+      apply.click();
+      check(out,'Removing custom rules requests confirmation',!!$('#confirmModal.open')&&writes===2);
+      $('#cfCancel').click();
+      const before=db;
+      desk.save=async()=>({ok:false,error:'Test failed write'});
+      apply.click();$('#cfOk').click();await tick();
+      check(out,'Failed batch leaves active rules and editor intact',db===before&&!!$('#bcBatchModal.open')&&!apply.disabled);
+      desk.save=async()=>({ok:true});
+      apply.click();$('#cfOk').click();await tick();
+      check(out,'Removing custom rules keeps learned codes and source',
+        !db.settings.scanning.profiles.item0.rules.length&&db.settings.scanning.profiles.item0.keys[0].value===key.value&&db.settings.scanning.profiles.item0.source==='01');
+      accessState.locked=['scanning'];Barcode.updateAccess();
+      check(out,'Scanning lock also protects batch changes',open.disabled);
+      st.owned=false;accessState.locked=[];Barcode.updateAccess();
+      check(out,'Read-only users cannot batch edit scan rules',open.disabled);
+    }finally{
+      $('#cfCancel').click();$('#bcBatchCancel').click();
+      ({db,st,accessState}=saved);desk.save=saved.save;
+      reindex();Barcode.refresh();go('dashboard');render();
+    }
+  },
+
   async barcodeRules(out) {
   const saved={db,st,save:desk.save,batchQueue,accessState,bulkSelectedItemId,bulkLastParsed};
     const scan=(field,raw)=>{

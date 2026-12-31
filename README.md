@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.29** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.30** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -119,6 +119,11 @@ replacement with the public build does not carry over personal embedded fonts.
   exact matches and global preferences. Conflicting products require a
   choice before a scan is applied. Admins can lock shared defaults and
   reagent rules in **Admin access**. Existing supplier mappings still work.
+- In **Settings → Scanning → Batch by category**, select one or more
+  categories and change the default identifier, custom rules, or both.
+  Preview the affected reagents before applying. Changes apply once to
+  current items. Taught codes and catalog numbers are preserved. Fixed
+  replacement codes are specific to individual reagents.
 - Expired units remain in physical balances. Routine log-out blocks them
   and quick log-out skips them. Use a stock count to record a disposal.
 - **Dashboard → ⋯** includes recent cards and Clear filters. Copy codes
