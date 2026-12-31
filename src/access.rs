@@ -14,8 +14,8 @@ use windows_sys::Win32::{
             BCryptDeriveKeyPBKDF2, BCryptGenRandom, BCRYPT_HMAC_SHA256_ALG_HANDLE,
             BCRYPT_USE_SYSTEM_PREFERRED_RNG,
         },
-        GetLengthSid, GetTokenInformation, LookupAccountNameW, SidTypeUser, TokenUser,
-        SECURITY_MAX_SID_SIZE, TOKEN_USER,
+        GetLengthSid, GetTokenInformation, LookupAccountNameW, LookupAccountSidW, SidTypeUser,
+        TokenUser, SECURITY_MAX_SID_SIZE, TOKEN_USER,
     },
     System::WindowsProgramming::GetUserNameW,
 };
@@ -50,6 +50,55 @@ impl Default for Policy {
 struct Account {
     name: String,
     sid: Vec<u8>,
+}
+
+impl Account {
+    // Older self-registrations stored the username alone. Resolve by SID to
+    // avoid confusing identically named accounts on different computers.
+    fn display_name(&self) -> String {
+        if self.name.contains('\\') {
+            return self.name.clone();
+        }
+        let mut sid = [0u32; SECURITY_MAX_SID_SIZE as usize / 4];
+        if self.sid.len() < 8
+            || self.sid.len() > size_of_val(&sid)
+            || self.sid[0] != 1
+            || self.sid.len() != 8 + 4 * usize::from(self.sid[1])
+        {
+            return self.name.clone();
+        }
+        for (word, bytes) in sid.iter_mut().zip(self.sid.chunks_exact(4)) {
+            *word = u32::from_ne_bytes(bytes.try_into().unwrap());
+        }
+        let mut name = [0u16; 257];
+        let mut domain = [0u16; 257];
+        let mut n = name.len() as u32;
+        let mut d = domain.len() as u32;
+        let mut kind = 0;
+        // SAFETY: the SID size was checked against the aligned buffer and its
+        // subauthority count. Both writable UTF-16 buffers have explicit bounds.
+        unsafe {
+            if LookupAccountSidW(
+                std::ptr::null(),
+                sid.as_mut_ptr().cast(),
+                name.as_mut_ptr(),
+                &mut n,
+                domain.as_mut_ptr(),
+                &mut d,
+                &mut kind,
+            ) != 0
+                && d > 0
+                && kind == SidTypeUser
+            {
+                return format!(
+                    "{}\\{}",
+                    String::from_utf16_lossy(&domain[..d as usize]),
+                    String::from_utf16_lossy(&name[..n as usize])
+                );
+            }
+        }
+        self.name.clone()
+    }
 }
 
 fn resolve_user(domain: &str, username: &str) -> Result<Account, String> {
@@ -251,9 +300,10 @@ impl Access {
         owned: impl FnOnce() -> bool,
         input: Value,
     ) -> Result<Value, String> {
+        let mut user = identity().ok_or("Cannot identify Windows account")?;
+        user.name = user.display_name();
         let mut session = self.0.lock().unwrap();
         let mut p = Policy::load(path).map_err(|_| "Cannot read inventory.access.json")?;
-        let user = identity().ok_or("Cannot identify Windows account")?;
         let password = input["password"].as_str().unwrap_or("");
         if password.len() > 512 {
             return Err("Password is too long".into());
@@ -347,13 +397,14 @@ impl Access {
             }
         }
         let admin = session.admin(&p);
+        drop(session);
         let accounts: Vec<_> = p
             .accounts
             .iter()
             .filter(|_| admin)
             .map(|a| {
                 json!({
-                    "name":a.name,"sid":a.sid,"current":a.sid==user.sid
+                    "name":a.display_name(),"sid":a.sid,"current":a.sid==user.sid
                 })
             })
             .collect();
@@ -421,7 +472,10 @@ fn admin_session_and_windows_registration() {
     let status = next.handle(&path, || false, json!({})).unwrap();
     assert_eq!(status["admin"], true);
     assert_eq!(status["locked"], json!(["delete"]));
-    assert_eq!(status["accounts"][0]["name"], identity().unwrap().name);
+    let account = identity().unwrap();
+    assert_eq!(status["accounts"][0]["name"], account.display_name());
+    assert!(account.display_name().contains('\\'));
+    assert_eq!(status["user"], status["accounts"][0]["name"]);
     assert_eq!(
         next.handle(
             &path,

@@ -225,6 +225,8 @@ impl AppState {
             write_json_atomic(&self.data_file, &Self::empty_data())
                 .map_err(|e| format!("Cannot create {}:\n{e}", self.data_file.display()))?;
         }
+        set_file_hidden(&self.data_file, true);
+        set_file_hidden(&self.data_dir.join("inventory.access.json"), true);
         // Best effort: make the configured backup folder visible/ready. A
         // missing network path must not stop the app from opening.
         let _ = fs::create_dir_all(self.backup_dir());
@@ -597,7 +599,7 @@ impl AppState {
         let Some(path) = dialog.save_file() else {
             return json!({ "canceled": true });
         };
-        match fs::copy(&self.data_file, &path) {
+        match copy_backup(&self.data_file, &path) {
             Ok(_) => json!({ "ok": true, "path": path.to_string_lossy() }),
             Err(e) => json!({ "ok": false, "error": e.to_string() }),
         }
@@ -740,7 +742,7 @@ impl AppState {
         let stamp = chrono::Local::now().format("%Y-%m-%d_%H-%M-%S");
         let user = sanitize_user(&self.user);
         let dest = backup_dir.join(format!("inventory-backup_{stamp}_by-{user}.json"));
-        if fs::copy(&self.data_file, dest).is_ok() {
+        if copy_backup(&self.data_file, &dest).is_ok() {
             self.prune_auto_backups(&backup_dir, 30);
         }
     }
@@ -1022,6 +1024,55 @@ pub fn write_json_atomic(path: &Path, value: &Value) -> std::io::Result<()> {
     write_bytes_atomic(path, &body)
 }
 
+// Windows copies the source attributes along with the bytes. Keep backups visible.
+fn copy_backup(source: &Path, dest: &Path) -> std::io::Result<()> {
+    fs::copy(source, dest)?;
+    set_file_hidden(dest, false);
+    Ok(())
+}
+
+#[cfg(windows)]
+fn set_file_hidden(path: &Path, hidden: bool) {
+    use std::os::windows::{ffi::OsStrExt, fs::MetadataExt};
+    use windows_sys::Win32::Storage::FileSystem::{
+        SetFileAttributesW, FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_REPARSE_POINT,
+    };
+    let Ok(meta) = fs::symlink_metadata(path) else { return };
+    let attrs = meta.file_attributes();
+    if !meta.is_file() || attrs & FILE_ATTRIBUTE_REPARSE_POINT != 0
+        || (attrs & FILE_ATTRIBUTE_HIDDEN != 0) == hidden
+    {
+        return;
+    }
+    let name: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    // SAFETY: name is NUL-terminated. Attribute restrictions on shared drives
+    // must not interfere with reading or saving inventory.
+    unsafe { SetFileAttributesW(name.as_ptr(), attrs ^ FILE_ATTRIBUTE_HIDDEN); }
+}
+
+#[cfg(not(windows))]
+fn set_file_hidden(_: &Path, _: bool) {}
+
+#[cfg(all(test, windows))]
+#[test]
+fn inventory_files_stay_hidden_but_backups_remain_visible() {
+    use std::os::windows::fs::MetadataExt;
+    use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_HIDDEN;
+    let root = tempfile::tempdir().unwrap();
+    let hidden = |p: &Path| fs::metadata(p).unwrap().file_attributes() & FILE_ATTRIBUTE_HIDDEN != 0;
+    for name in ["inventory.json", "inventory.access.json"] {
+        let path = root.path().join(name);
+        for n in 0..2 {
+            write_json_atomic(&path, &json!(n)).unwrap();
+            assert!(hidden(&path));
+        }
+        let backup = root.path().join(format!("backup-{name}"));
+        copy_backup(&path, &backup).unwrap();
+        assert!(!hidden(&backup));
+        assert_eq!(fs::read(&backup).unwrap(), b"1");
+    }
+}
+
 fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     // Unique temp name: lock heartbeat writes can race with data saves from
     // separate backend threads.
@@ -1038,6 +1089,9 @@ fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         file.write_all(bytes)?;
         file.flush()?;
         file.sync_all().ok();
+    }
+    if matches!(path.file_name().and_then(|s| s.to_str()), Some("inventory.json" | "inventory.access.json")) {
+        set_file_hidden(&tmp, true);
     }
     swap_file(&tmp, path).inspect_err(|_| {
         let _ = fs::remove_file(&tmp);

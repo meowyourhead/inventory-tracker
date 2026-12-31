@@ -4,7 +4,7 @@ A portable laboratory inventory application for Windows. The complete desktop
 host is written in Rust; the original HTML interface runs inside the Microsoft
 Edge WebView2 control. Release builds run without a console window.
 
-Current version: **1.0.30** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
+Current version: **1.0.31** (see [Releases](https://github.com/meowyourhead/inventory-tracker/releases)).
 
 ## Quick start
 
@@ -182,7 +182,7 @@ replacement with the public build does not carry over personal embedded fonts.
   a solid bar and **Overview** uses segments coloured by expiry. Both show
   the log-in date and user. Expand a receipt for signed log-ins and log-outs.
   The **Classic** and **Overview** choice stays on this computer.
-- With editing enabled, choose **Settings → Appearance → App icon** to save one of ten
+- With editing enabled, choose **Settings → Appearance → App icon** to save one of eleven
   animal portraits with the inventory. This changes the running
   window, taskbar and the launched executable in File Explorer. The folder
   must be writable. Selecting the same portrait again refreshes the file.

@@ -498,7 +498,7 @@ mod tests {
             let fail = replace(&renamed, 2, || json!({"ok":false})).unwrap();
             assert_eq!(fail["ok"], false);
             assert_eq!(original, fs::read(&renamed).unwrap());
-            for index in [3, 1, 0, 2] {
+            for index in [3, 1, APP_ICONS.len() - 1, 0, 2] {
                 let result = replace(&renamed, index, || json!({"ok":true})).unwrap();
                 assert_eq!(result["ok"], true);
                 verify(&renamed, &images(index).unwrap()).unwrap();

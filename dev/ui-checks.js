@@ -796,7 +796,8 @@ const groups = {
       go('settings');
       const choices=[...document.querySelectorAll('#appIcons button')];
       await Promise.all(choices.map(b=>b.querySelector('img').decode()));
-      check(out,'Ten unique app portraits load',new Set(choices.map(b=>b.querySelector('img').src)).size===10);
+      check(out,'Eleven unique app portraits load including the Chinese dragon',
+        new Set(choices.map(b=>b.querySelector('img').src)).size===11&&choices.some(b=>b.dataset.icon==='dragon'));
       let written;
       desk.saveIcon=async data=>{written=data.settings.appIcon;return {ok:true}};
       for(const b of [...choices,choices[0]]){

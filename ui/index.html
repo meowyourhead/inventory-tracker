@@ -2416,7 +2416,7 @@ html[data-family=cyberpunk] #dashChartsToggle{border-radius:3px;color:var(--cp-c
   html[data-family=genshin] nav button{flex:1 0 auto;width:auto;justify-content:center}
 }
 #appIconName{font-size:12px;color:var(--muted);font-weight:500}
-#appIcons{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:630px}
+#appIcons{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;max-width:694px}
 #appIcons button{position:relative;padding:3px;min-width:0;background:transparent;border:2px solid transparent;border-radius:24%;cursor:pointer}
 #appIcons button:hover{background:var(--soft);border-color:var(--line)}
 #appIcons button[aria-pressed=true]{border-color:var(--accent)}
@@ -6369,7 +6369,7 @@ $$('#qlMode button').forEach(b=>b.onclick=async()=>{db.settings.quickLogoutMode=
 const appIcons=new Map([
   ['tabby','Silver tabby'],['shiba','Shiba Inu'],['golden','Golden Retriever'],['orange-tabby','Orange tabby'],
   ['wolf','Grey wolf'],['rabbit','White rabbit'],['red-panda','Red panda'],['panda','Giant panda'],
-  ['otter','River otter'],['owl','Snowy owl']
+  ['otter','River otter'],['owl','Snowy owl'],['dragon','Chinese dragon']
 ]);
 $('#appIcons').innerHTML=[...appIcons].map(([id,label])=>
   `<button type="button" class="write" data-icon="${id}" aria-label="${label}" title="${label}"><img src="/animals/${id}.png" alt="" draggable="false"></button>`
@@ -8126,7 +8126,8 @@ function displayAccess(state){
   $('#adminAccounts').replaceChildren();
   for(const account of state.accounts){
     const row=document.createElement('div'),remove=document.createElement('button');
-    row.className='adminAccount';row.textContent=account.name+(account.current?' · This account':'');
+    row.className='adminAccount';
+    row.textContent=account.name+(account.name.includes('\\')?'':' · Domain unavailable')+(account.current?' · This account':'');
     row.title='Windows account ID '+account.sid.map(n=>n.toString(16).padStart(2,'0')).join('');
     remove.className='btn small danger write';remove.textContent='Remove';
     remove.onclick=()=>confirmAction('Remove admin access?',account.name+' will need the admin password to sign in.',()=>adminRequest('remove',{sid:account.sid}));

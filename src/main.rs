@@ -53,6 +53,7 @@ const APP_ICONS: &[(&str, &[u8])] = &[
     ("panda", include_bytes!("../assets/animals/panda.png")),
     ("otter", include_bytes!("../assets/animals/otter.png")),
     ("owl", include_bytes!("../assets/animals/owl.png")),
+    ("dragon", include_bytes!("../assets/animals/dragon.png")),
 ];
 const CYBERPUNK_LOGO: &[u8] = include_bytes!("../assets/cyberpunk-logo.svg");
 const GENSHIN_LOGO: &[u8] = include_bytes!("../assets/genshin-logo.svg");
@@ -736,7 +737,7 @@ fn personal_fonts_are_embedded() {
 
 #[test]
 fn bundled_icons_load_for_windows_and_settings() {
-    assert_eq!(APP_ICONS.len(), 10);
+    assert_eq!(APP_ICONS.len(), 11);
     assert_eq!(icon_index(&json!({})), 0);
     assert_eq!(icon_index(&json!({"settings":{"appIcon":"unknown"}})), 0);
     for (index, (id, bytes)) in APP_ICONS.iter().enumerate() {
