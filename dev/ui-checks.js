@@ -1303,6 +1303,49 @@ const groups = {
     if (typeof applyGraphics === 'function') { applyGraphics(); applyMotion(); }
   },
 
+  async redraws(out) {
+    const saved={db,st,prefs,dirtyBackup,stockSelId,save:desk.save,view:$('.view.active').id,query:$('#dashSearch').value};
+    const writes=[];
+    try {
+      st={...st,owned:true};
+      db={...db,settings:{...db.settings},catalogLog:[],transactions:[],items:[
+        {id:'a',name:'Alpha',category:'A',reorder:1},
+        {id:'b',name:'Beta',category:'B',reorder:1}
+      ]};
+      prefs={...PREFD};
+      desk.save=async data=>{writes.push(data.settings.preferences.catFilter);return {ok:true}};
+      $('#dashSearch').value='';
+      go('dashboard');render();
+      check(out,'Both categories initially contribute alerts',$('#bellBadge').textContent==='2');
+      $('#catFilter [data-cat="A"]').click();
+      $('#catFilter [data-cat="B"]').click();
+      const card=$('#items [data-id="b"]');
+      check(out,'Category changes immediately refresh the badge and alert list',
+        $('#bellBadge').textContent==='1'&&$('#notifPanel .notifItem')?.dataset.open==='b');
+      await new Promise(resolve=>setTimeout(resolve,320));
+      check(out,'Rapid filter changes persist the final choice once',writes.length===1&&writes[0]==='B');
+      check(out,'Saving preferences keeps the displayed cards intact',card&&card===$('#items [data-id="b"]'));
+
+      const pointer={clientX:80,clientY:160};
+      showTip('<b>Alpha</b>',pointer);
+      const label=$('#tip b');
+      showTip('<b>Alpha</b>',{...pointer,clientX:120});
+      check(out,'Moving within a lot reuses the tooltip label',label&&label===$('#tip b'));
+      showTip('<b>Beta</b>',pointer);
+      check(out,'Moving to another lot replaces the tooltip text',$('#tip').textContent==='Beta');
+      const dates=['',null,'invalid','2024-02-29','2026-09-30','9999-12-31'];
+      check(out,'Displayed dates match the original format including missing and invalid dates',
+        dates.every(x=>fmt(x)===(x?new Date(x+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—')));
+    } finally {
+      clearTimeout(prefSaveTimer);
+      hideTip();
+      ({db,st,prefs,dirtyBackup,stockSelId}=saved);
+      desk.save=saved.save;
+      $('#dashSearch').value=saved.query;
+      render();go(saved.view);
+    }
+  },
+
   async tabs(out) {
     const paint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const spy = names => { const n = {}, orig = {}; names.forEach(f => { n[f] = 0; orig[f] = window[f]; window[f] = function (...a) { n[f]++; return orig[f].apply(this, a); }; }); return { n, restore: () => names.forEach(f => window[f] = orig[f]) }; };

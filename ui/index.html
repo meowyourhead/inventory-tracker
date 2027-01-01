@@ -1406,7 +1406,9 @@ html[data-family=zzz] .lotWrap .inlineClearBtn{right:44px}
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);column-gap:18px;
     grid-template-rows:auto auto auto 1fr;align-items:start;
   }
-  #catForm:has(#bcEditor[open])>:not(#bcEditor){grid-column:1;min-width:0}
+  /* Only the open editor uses a grid. Keeping :has() off the child rule
+     avoids a document-wide style pass when unrelated lists change. */
+  #catForm>:not(#bcEditor){grid-column:1;min-width:0}
   #catForm #bcEditor[open]{
     grid-column:2;grid-row:1/5;margin:0;padding:0 6px 0 18px;border:0;border-left:1px solid var(--line);
     max-height:calc(var(--vh-fix,100vh) - 155px);overflow:auto;overscroll-behavior:contain;
@@ -3597,7 +3599,13 @@ window.addEventListener('contextmenu',event=>event.preventDefault(),true);
 let db={items:[],transactions:[],settings:{}},st={},sel=null,lastActive=Date.now(),lastAction=null,lastDataRefresh=null,itemColorMap={},itemHueMap={},categoryColorMap={},_armDelete=0,statKind=null,statUsageM=6,statExpWin='all',statMonthlyQuery='';
 let actFilter={action:'',category:'',item:'',by:'',date:'1m'},actSort={key:'ts',dir:-1};let mainHistPage=1,scanHistPage=1;
 const uid=()=>crypto.randomUUID(),today=()=>new Date().toISOString().slice(0,10);
-const fmt=x=>x?new Date(x+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+function fmt(x){
+  if(!x)return '—';
+  const date=new Date(x+'T00:00:00');
+  // Intl.format throws for an invalid date. Keep the original display for imported data.
+  return Number.isNaN(date.getTime())?date.toString():dateFormat.format(date);
+}
 function time12(d){let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap}
 function fmtDT(t){if(!t)return'\u2014';const base=fmt(t.date);if(!t.ts)return base;const dt=new Date(t.ts);const time=time12(dt);return base==='\u2014'?time:base+' '+time}
 function fmtNum(n){n=+n||0;return n.toLocaleString('en-US')}
@@ -3608,7 +3616,17 @@ const PREFD={catView:'card',catFilter:'',catCols:{category:true,catalog:false,ba
 let prefs=Object.assign({},PREFD);
 function hydratePrefs(){const p=db.settings?.preferences||{};prefs=Object.assign({},PREFD,p);prefs.catCols=Object.assign({},PREFD.catCols,p.catCols||{});prefs.catSort=Object.assign({},PREFD.catSort,p.catSort||{});if(['today','7d','1m'].includes(prefs.dataScope))prefs.dataScope='all';if(typeof renderIdleSet==='function')renderIdleSet()}
 let prefSaveTimer=null;
-function savePrefs(){db.settings??={};db.settings.preferences=JSON.parse(JSON.stringify(prefs));clearTimeout(prefSaveTimer);prefSaveTimer=setTimeout(async()=>{if(st.owned)await commit();else toast('Enable editing once to save this setting for every computer.',false,{title:'Setting not yet saved'})},180)}
+function savePrefs(){
+  db.settings??={};
+  db.settings.preferences=JSON.parse(JSON.stringify(prefs));
+  clearTimeout(prefSaveTimer);
+  // The control already redraws its affected views. Persist the same snapshot
+  // without rebuilding the transaction index and the UI a second time.
+  prefSaveTimer=setTimeout(async()=>{
+    if(st.owned)await saveData(db);
+    else toast('Enable editing once to save this setting for every computer.',false,{title:'Setting not yet saved'});
+  },180);
+}
 try{const a=JSON.parse(localStorage.invAct||'{}');if(a.filter)actFilter=Object.assign(actFilter,a.filter);if(a.sort)actSort=a.sort}catch{}
 function saveAct(){try{localStorage.invAct=JSON.stringify({filter:actFilter,sort:actSort})}catch{}}
 const FAMILIES=[
@@ -3649,8 +3667,9 @@ function rangeFor(val){const d=new Date(),iso=x=>x.toISOString().slice(0,10),ago
   if(val==='custom')return{start:prefs.scopeFrom||null,end:prefs.scopeTo||null};
   return{};
 }
-function inRange(dateStr,val){if(!dateStr)return true;const {start,end}=rangeFor(val);if(start&&dateStr<start)return false;if(end&&dateStr>end)return false;return true}
-function inScope(dateStr){return inRange(dateStr,prefs.dataScope)}
+// Resolve relative dates once per filter pass, never across renders or day changes.
+function inRange(dateStr,{start,end}){if(!dateStr)return true;if(start&&dateStr<start)return false;if(end&&dateStr>end)return false;return true}
+function inScope(dateStr){return inRange(dateStr,rangeFor(prefs.dataScope))}
 function txYears(){const ys=new Set();db.transactions.forEach(t=>{if(t.date)ys.add(t.date.slice(0,4))});return [...ys].sort().reverse()}
 /* ============ CORE DATA ============ */
 /* Single-pass index over items+transactions, rebuilt at the top of every render().
@@ -4811,7 +4830,8 @@ $('#historyOrder').onchange=()=>{
 function renderHist(refit=true){
   $('#activity').classList.add('compactTable');prefs.activityDensity='compact';
   const allTx=[...(Array.isArray(db.transactions)?db.transactions.filter(t=>t&&t.undone!==true):[]),...(db.catalogLog||[])];
-  const activeTx=allTx.filter(t=>inScope(t.date));
+  const scope=rangeFor(prefs.dataScope);
+  const activeTx=allTx.filter(t=>inRange(t.date,scope));
   const validItems=new Set(activeTx.map(t=>String(t.itemId||''))),validBy=new Set(activeTx.map(t=>String(t.by||''))),validCats=new Set(db.items.map(catOf));
   if(!['all','today','7d','1m','6m','1y','custom'].includes(actFilter.date))actFilter.date='1m';
   if(!['','in','out','cat_add','cat_remove','cat_bulk_edit'].includes(actFilter.action))actFilter.action='';
@@ -4819,12 +4839,12 @@ function renderHist(refit=true){
   if(actFilter.item&&!validItems.has(String(actFilter.item)))actFilter.item='';
   if(actFilter.by&&!validBy.has(String(actFilter.by)))actFilter.by='';
   const q=String($('#search').value||'').trim().toLowerCase();
+  const dates=rangeFor(actFilter.date);
   let rows=activeTx.filter(t=>{
     const it=item(t.itemId),name=t.itemName||it?.name||'',category=t.category||catOf(it||{}),date=String(t.date||'');
-    if(!inScope(date))return false;
     if(actFilter.date==='custom'){
       if(!date||date<actFilter.from||date>actFilter.to)return false;
-    }else if(!inRange(date,actFilter.date))return false;
+    }else if(!inRange(date,dates))return false;
     if(actFilter.action&&t.type!==actFilter.action)return false;
     if(actFilter.category&&category!==actFilter.category)return false;
     if(actFilter.item&&String(t.itemId)!==String(actFilter.item))return false;
@@ -4847,7 +4867,7 @@ function renderHist(refit=true){
   }
   order.title='History order';
   order.title=key==='date'&&dir===-1?'Show oldest first':'Show newest first';
-  mountListing($('#hist'),rows,mainHistPage,histPageSize,p=>mainHistPage=p,()=>renderHist(),(t,index=0)=>{const it=item(t.itemId)||{},name=t.itemName||it.name||'Unknown item',category=t.category||catOf(it),isCat=t.type==='cat_add'||t.type==='cat_remove'||t.type==='cat_bulk_edit',action=histRowActions(t),editable=t.type==='in'||t.type==='out';return `<tr data-history-id="${esc(t.id)}" data-rank="#${index+1}"${editable?` class="clickRow" data-tx="${t.id}"`:''}><td class="dateCell" title="${fmtDT(t)}">${fmtDT(t)}</td><td>${actionPill(t.type)}</td><td>${stockItemCell(it,name)}</td><td>${categoryPill({category})}</td><td class="mono" title="${isCat?'':esc(t.lot||'')}">${isCat?'—':esc(t.lot||'')}</td><td class="mono">${isCat?'—':Number(t.qty)||0}</td><td>${esc(t.by||'')}</td><td>${esc(t.remarks||'')}</td><td>${action}</td></tr>`},'<tr><td colspan="9"><div class="emptyState">No matching activity.</div></td></tr>');
+  mountListing($('#hist'),rows,mainHistPage,histPageSize,p=>mainHistPage=p,()=>renderHist(),(t,index=0)=>{const it=item(t.itemId)||{},name=t.itemName||it.name||'Unknown item',category=t.category||catOf(it),isCat=t.type==='cat_add'||t.type==='cat_remove'||t.type==='cat_bulk_edit',action=histRowActions(t),editable=t.type==='in'||t.type==='out',date=fmtDT(t);return `<tr data-history-id="${esc(t.id)}" data-rank="#${index+1}"${editable?` class="clickRow" data-tx="${t.id}"`:''}><td class="dateCell" title="${date}">${date}</td><td>${actionPill(t.type)}</td><td>${stockItemCell(it,name)}</td><td>${categoryPill({category})}</td><td class="mono" title="${isCat?'':esc(t.lot||'')}">${isCat?'—':esc(t.lot||'')}</td><td class="mono">${isCat?'—':Number(t.qty)||0}</td><td>${esc(t.by||'')}</td><td>${esc(t.remarks||'')}</td><td>${action}</td></tr>`},'<tr><td colspan="9"><div class="emptyState">No matching activity.</div></td></tr>');
   const itemOptions=[...new Set(activeTx.map(t=>String(t.itemId||'')).filter(Boolean))].map(id=>({id,name:item(id)?.name||'Unknown item'})).sort((a,b)=>a.name.localeCompare(b.name));
   $('#fCategory').innerHTML='<option value="">All categories</option>'+distinctCategories().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('#fCategory').value=actFilter.category;
   $('#fItem').innerHTML='<option value="">All items</option>'+itemOptions.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');$('#fItem').value=actFilter.item;
@@ -5649,7 +5669,12 @@ $('#batchConfirm').onclick=()=>{
 };
 function renderScanRecent(){
   if(!$('#scanHistoryToggle').checked)return;
-  const q=($('#scanRecentSearch').value||'').toLowerCase(),dateFilter=$('#scanRecentDate').value,act=$('#scanRecentAction').value,category=$('#scanRecentCategory').value,iid=$('#scanRecentItem').value,k=scanHistSort.key,d=scanHistSort.dir,vals={date:t=>t.date,action:t=>t.type,item:t=>(t.itemName||item(t.itemId)?.name||'').toLowerCase(),lot:t=>(t.lot||'').toLowerCase(),qty:t=>+t.qty||0,by:t=>(t.by||'').toLowerCase()};const allRows=[...db.transactions.filter(t=>!t.undone),...(db.catalogLog||[])].filter(t=>inScope(t.date));let rows=allRows.filter(t=>{const name=t.itemName||item(t.itemId)?.name||'',cat=t.category||catOf(item(t.itemId)||{});return inRange(t.date,dateFilter)&&(!act||t.type===act)&&(!category||cat===category)&&(!iid||t.itemId===iid)&&(!q||[name,t.category||item(t.itemId)?.catalog,t.lot,t.by].join(' ').toLowerCase().includes(q))}).sort((a,b)=>{const x=vals[k](a),y=vals[k](b);if(x<y)return-d;if(x>y)return d;const at=+a.ts||0,bt=+b.ts||0;if(at<bt)return-d;if(at>bt)return d;return 0});const totalRows=rows.length,pageSize=scanHistPageSize;scanHistPage=Math.min(scanHistPage,Math.max(1,Math.ceil(totalRows/pageSize)));rows=rows.slice((scanHistPage-1)*pageSize,scanHistPage*pageSize);$$('#scanHistoryHead th[data-scan-hist-sort]').forEach(th=>{const key=th.dataset.scanHistSort,label=th.textContent.replace(/[ ▲▼]$/,'');th.innerHTML=label+(key===k?` <span class="arw">${d>0?'▲':'▼'}</span>`:'')});$('#scanRecent').innerHTML=rows.map(t=>{const name=t.itemName||item(t.itemId)?.name||'',cat=t.category||catOf(item(t.itemId)||{}),isCat=t.type==='cat_add'||t.type==='cat_remove'||t.type==='cat_bulk_edit',action=histRowActions(t),editable=t.type==='in'||t.type==='out';return `<tr${editable?` class="clickRow" data-tx="${t.id}"`:''}><td title="${fmtDT(t)}">${fmtDT(t)}</td><td>${actionPill(t.type,true)}</td><td>${stockItemCell(item(t.itemId),name)}</td><td>${categoryPill({category:cat})}</td><td class="mono">${isCat?'—':esc(t.lot||'')}</td><td>${isCat?'—':t.qty}</td><td>${esc(t.by||'')}</td><td>${action}</td></tr>`}).join('')||'<tr><td colspan="8"><div class="emptyState">No activity matches. Clear filters or widen the date range.</div></td></tr>';scanHistPage=renderPager($('#scanHistPager'),totalRows,scanHistPage,pageSize,p=>{scanHistPage=p;renderScanRecent()})}
+  const q=($('#scanRecentSearch').value||'').toLowerCase(),dateFilter=$('#scanRecentDate').value,act=$('#scanRecentAction').value,category=$('#scanRecentCategory').value,iid=$('#scanRecentItem').value,k=scanHistSort.key,d=scanHistSort.dir,vals={date:t=>t.date,action:t=>t.type,item:t=>(t.itemName||item(t.itemId)?.name||'').toLowerCase(),lot:t=>(t.lot||'').toLowerCase(),qty:t=>+t.qty||0,by:t=>(t.by||'').toLowerCase()};
+  const scope=rangeFor(prefs.dataScope),dates=rangeFor(dateFilter);
+  const allRows=[...db.transactions.filter(t=>!t.undone),...(db.catalogLog||[])].filter(t=>inRange(t.date,scope));
+  let rows=allRows.filter(t=>{const name=t.itemName||item(t.itemId)?.name||'',cat=t.category||catOf(item(t.itemId)||{});return inRange(t.date,dates)&&(!act||t.type===act)&&(!category||cat===category)&&(!iid||t.itemId===iid)&&(!q||[name,t.category||item(t.itemId)?.catalog,t.lot,t.by].join(' ').toLowerCase().includes(q))}).sort((a,b)=>{const x=vals[k](a),y=vals[k](b);if(x<y)return-d;if(x>y)return d;const at=+a.ts||0,bt=+b.ts||0;if(at<bt)return-d;if(at>bt)return d;return 0});
+  const totalRows=rows.length,pageSize=scanHistPageSize;scanHistPage=Math.min(scanHistPage,Math.max(1,Math.ceil(totalRows/pageSize)));rows=rows.slice((scanHistPage-1)*pageSize,scanHistPage*pageSize);$$('#scanHistoryHead th[data-scan-hist-sort]').forEach(th=>{const key=th.dataset.scanHistSort,label=th.textContent.replace(/[ ▲▼]$/,'');th.innerHTML=label+(key===k?` <span class="arw">${d>0?'▲':'▼'}</span>`:'')});
+  $('#scanRecent').innerHTML=rows.map(t=>{const name=t.itemName||item(t.itemId)?.name||'',cat=t.category||catOf(item(t.itemId)||{}),isCat=t.type==='cat_add'||t.type==='cat_remove'||t.type==='cat_bulk_edit',action=histRowActions(t),editable=t.type==='in'||t.type==='out',date=fmtDT(t);return `<tr${editable?` class="clickRow" data-tx="${t.id}"`:''}><td title="${date}">${date}</td><td>${actionPill(t.type,true)}</td><td>${stockItemCell(item(t.itemId),name)}</td><td>${categoryPill({category:cat})}</td><td class="mono">${isCat?'—':esc(t.lot||'')}</td><td>${isCat?'—':t.qty}</td><td>${esc(t.by||'')}</td><td>${action}</td></tr>`}).join('')||'<tr><td colspan="8"><div class="emptyState">No activity matches. Clear filters or widen the date range.</div></td></tr>';scanHistPage=renderPager($('#scanHistPager'),totalRows,scanHistPage,pageSize,p=>{scanHistPage=p;renderScanRecent()})}
 let _scanRecentSearchT;$('#scanRecentSearch').oninput=()=>{clearTimeout(_scanRecentSearchT);_scanRecentSearchT=setTimeout(()=>{scanHistPage=1;renderScanRecent()},120)};$('#scanRecentDate').onchange=()=>{scanHistPage=1;renderScanRecent()};$('#scanRecentCategory').onchange=()=>{scanHistPage=1;renderScanRecent()};$('#scanRecentAction').onchange=()=>{scanHistPage=1;renderScanRecent()};$('#scanRecentItem').onchange=()=>{scanHistPage=1;renderScanRecent()};
 $$('#scanCatHead th[data-scan-cat-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.scanCatSort;if(scanCatSort.key===k)scanCatSort.dir*=-1;else scanCatSort={key:k,dir:1};renderCat()});$$('#scanHistoryHead th[data-scan-hist-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.scanHistSort;if(scanHistSort.key===k)scanHistSort.dir*=-1;else scanHistSort={key:k,dir:k==='date'?-1:1};renderScanRecent()});
 $$('#rightViewTabs button').forEach(b=>b.onclick=()=>{$$('#rightViewTabs button').forEach(x=>x.classList.toggle('active',x===b));$$('.rightViewPane').forEach(p=>p.classList.toggle('active',p.id===b.dataset.rightView));syncTitleSearch();requestAnimationFrame(renderScanPane);$(b.dataset.rightView==='categoriesView'?'#categorySearch':b.dataset.rightView==='catalogView'?'#catalogSearch':'#scanRecentSearch').focus()});
@@ -7289,7 +7314,8 @@ function lookupGroups(raw,all,view){
       go('scanops');
       $('#rightViewTabs [data-right-view=categoriesView]').click();
     }})));
-    const history=[...db.transactions,...(db.catalogLog||[])].filter(t=>t&&!t.undone&&inScope(t.date)&&
+    const scope=rangeFor(prefs.dataScope);
+    const history=[...db.transactions,...(db.catalogLog||[])].filter(t=>t&&!t.undone&&inRange(t.date,scope)&&
       match(t.itemName||item(t.itemId)?.name,t.category,t.lot,t.by,t.date,t.remarks,ACT_LABELS[t.type]));
     history.sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.ts-a.ts);
     add('History',history.map(t=>({label:t.itemName||item(t.itemId)?.name||'Unknown item',
@@ -7454,7 +7480,8 @@ function go(view){
     fillBulkCatalog();
   }
   if(view==='activity'){fixViewportHeight();remeasureMainHist();requestAnimationFrame(renderHist)}
-  if(view==='stockcount'){fixViewportHeight();renderStockCount()}
+  // Replace the previous lot rows before measuring, so we lay out the table just once.
+  if(view==='stockcount'){renderStockCount();fixViewportHeight()}
   if(view==='charts')dashChartsFresh=false;
   if(view==='dashboard'){
     if(dashDay!==today())staleDashboard();
@@ -7579,7 +7606,15 @@ $('#expandAll').onclick=()=>{closeMoreMenu();allLayout=prefs.catView;allQuery=''
 let _allSearchT;$('#allSearch').oninput=()=>{clearTimeout(_allSearchT);_allSearchT=setTimeout(()=>{allQuery=$('#allSearch').value;renderAllModal();const pn=$('#allModal>.modal>.panel');if(pn)pn.scrollTop=0},140)};
 $('#allCategory').onchange=()=>{allCat=$('#allCategory').value;renderAllModal();const pn=$('#allModal>.modal>.panel');if(pn)pn.scrollTop=0};
 $('#allClose').onclick=()=>$('#allModal').classList.remove('open');
-$('#catFilter').addEventListener('click',e=>{const tk=e.target.closest('.catToken');if(!tk)return;prefs.catFilter=tk.dataset.cat;prefs.usageCategory=prefs.topCategory=prefs.coverCategory=prefs.catFilter;savePrefs();renderCatControls();renderItems();renderAllModal();renderUsage();renderMonthly();renderExpiry();renderTop();renderCover();renderStock();renderNotif();updateBadges()});
+$('#catFilter').addEventListener('click',e=>{
+  const tk=e.target.closest('.catToken');if(!tk)return;
+  prefs.catFilter=tk.dataset.cat;
+  prefs.usageCategory=prefs.topCategory=prefs.coverCategory=prefs.catFilter;
+  _alertCache=null;
+  savePrefs();renderCatControls();renderItems();renderAllModal();
+  renderUsage();renderMonthly();renderExpiry();renderTop();renderCover();renderStock();
+  renderNotif();updateBadges();
+});
 let _dashSearchT;$('#dashSearch').oninput=()=>{clearTimeout(_dashSearchT);_dashSearchT=setTimeout(renderItems,140)};
 function renderDensity(){$('#activity').classList.add('compactTable')}
 function pickHistoryDates(){
@@ -7631,7 +7666,12 @@ function moveTip(e){
   if(y+h>vh-pad)y=e.clientY/zoom-h-14;
   tip.style.left=Math.max(pad,x)+'px';tip.style.top=Math.max(pad,y)+'px';
 }
-function showTip(html,e){const tip=$('#tip');tip.innerHTML=html;tip.classList.remove('hide');moveTip(e)}
+let tipMarkup;
+function showTip(html,e){
+  const tip=$('#tip');
+  if(html!==tipMarkup){tip.innerHTML=html;tipMarkup=html}
+  tip.classList.remove('hide');moveTip(e);
+}
 function hideTip(){$('#tip').classList.add('hide')}
 function uSegTip(s){
   const i=item(s.dataset.uItem);if(!i)return'';
